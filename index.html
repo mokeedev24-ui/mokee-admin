@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="app-version" content="42"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
-<title>MOKEE Administratif</title>
+<title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
 :root{--bg:#f3f5f8;--sf:#fff;--tx:#14213d;--mu:#5b6579;--pr:#0b2a5b;--tile:#e6ecf5;--bd:#d9dfe9;--hd:#0b2a5b;--tf:#e6ecf5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -2133,6 +2133,7 @@ function buildPDF(L,t,w){const es=[...new Set((L||[]).map(o=>String(o.ent||'').t
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
+<script>try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}</script>
 </body>
 </html>
 
