@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="42"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="43"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -372,7 +372,7 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{
 /* Menu latéral */
 const MENU=[
 ['Principal',[['Accueil','home',"go('home')"],['Tableau de bord','chart',"go('dsel')"],['Notifications','bell',"go('notif')",1]]],
-['Opérations',[['Chantier','site',"go('mod',{t:'chantier'})"],['Maintenance','wrench',"go('mod',{t:'maintenance'})"],['Urgence','alert',"go('mod',{t:'urgence'})"],['Plainte','complaint',"go('pl')"]]],
+['Opérations',[['Chantier','site',"go('mod',{t:'chantier'})"],['Maintenance','wrench',"go('mod',{t:'maintenance'})"],['Urgence','alert',"go('mod',{t:'urgence'})"],['Plainte','complaint',"go('pl')"],['Réalisation prestataire','users',"go('prh')"]]],
 ['Gestion',[['Planning des tâches','cal',"go('crud',{k:'tasks'})"],['Biens immobiliers','bld',"go('crud',{k:'biens'})"],['Contacts et techniciens','users',"go('crud',{k:'contacts'})"],['Recherche et historique','search',"go('hist')"]]],
 ['Analyse',[['Rapports PDF','doc',"go('rap')"],['Statistiques','bars',"go('stat')"]]],
 ['Aide',[['Guide d’utilisation','help',"go('aide')"]]],
@@ -2129,6 +2129,125 @@ const xr=out.length;out+=`xref\n0 ${offs.length+1}\n0000000000 65535 f \n`+offs.
 const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
 function bpSeq(L,t,w){const hasD=(L||[]).some(o=>d2Txt(o.d2));const r=buildPDF0(L,t,w,1);const parts=[{k:'r',pages:r.pages,IMG:r.IMG}];if(hasD)parts.push({k:'x',pages:richExtra(L),IMG:null});return bpAsm(parts)}
 function buildPDF(L,t,w){const es=[...new Set((L||[]).map(o=>String(o.ent||'').trim()).filter(Boolean))];return withEnt(es.join(' / '),()=>bpSeq(L,t,w))}
+
+/* ===== V43 : Réalisation prestataire (rapports d'interventions, tableau de bord, PDF) ===== */
+S.pr=S.pr||[];S.prg=S.prg||[];
+{const _n=norm;norm=function(x){x=_n(x);x.pr=x.pr||[];x.prg=x.prg||[];return x}}
+Object.assign(TRK,{pr:'Intervention prestataire',prg:'Rapport prestataire'});
+{const _t=trT2;trT2=function(t){const r=t.rec||{};if(t.k==='prg')return 'Rapport prestataire – '+((r.g&&r.g.name)||'')+' ('+((r.items||[]).length)+' intervention(s))';if(t.k==='pr')return 'Intervention prestataire – '+(r.dom||'')+' – '+(r.site||'');return _t(t)}}
+{const _b=trBack;trBack=function(id){const t=(S.trash||[]).find(x=>x.id===id);if(t&&t.k==='prg'){const r=t.rec;if(!S.prg.some(x=>x.id===r.g.id))S.prg.push(r.g);(r.items||[]).forEach(o=>{if(!S.pr.some(x=>x.id===o.id))S.pr.push(o)});S.trash=S.trash.filter(x=>x.id!==id);logA('Restauration – '+trT2(t));save();toast('Élément restauré');return render()}return _b(id)}}
+const PRDOM=['Électricien','Plombier','Mécanicien','Maçon','Peintre','Menuisier','Carreleur','Soudeur','Frigoriste / climatisation','Serrurier','Vitrier','Jardinier','Technicien informatique'];
+const sd=s=>s?String(s).split('-').reverse().join('/'):'';
+const prEt=e=>e==='cx'?'Situation complexe':'Résolu avec succès';
+const prDur=v=>{const x=n(v);return x?String(x).replace('.',',')+(x>1?' jours':' jour'):'-'};
+const prG=id=>S.prg.find(g=>g.id===id);
+const prSorted=L=>[...L].sort((a,b)=>String(a.date).localeCompare(String(b.date))||n(a.n)-n(b.n));
+function prPer(per){const t=today(),d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));const ms=ymd(d);return S.pr.filter(p=>per==='tout'||(per==='jour'&&p.date===t)||(per==='semaine'&&p.date>=ms&&p.date<=t)||(per==='mois'&&String(p.date).slice(0,7)===t.slice(0,7)))}
+function prSyn(L){const r={n:L.length,ok:0,cx:0,pay:0,unp:0,days:0,pre:{},site:{},dom:{}};L.forEach(p=>{if(p.etat==='cx')r.cx++;else r.ok++;if(p.paye==='oui')r.pay++;else r.unp++;r.days+=n(p.jours);
+const a=r.pre[p.prest||'-']=r.pre[p.prest||'-']||{n:0,d:0};a.n++;a.d+=n(p.jours);r.site[p.site||'-']=(r.site[p.site||'-']||0)+1;r.dom[p.dom||'-']=(r.dom[p.dom||'-']||0)+1});return r}
+const prSynTxt=s=>{const f=o=>Object.entries(o).map(([k,v])=>k+' : '+v).join(' ; ');return [['Nombre d’interventions',String(s.n)],['Résolues avec succès',String(s.ok)],['Situation complexe',String(s.cx)],['Prestataire payé / non payé',s.pay+' / '+s.unp],['Durée totale des travaux',prDur(s.days)],['Par prestataire',Object.entries(s.pre).map(([k,v])=>k+' : '+v.n+' intervention(s), '+prDur(v.d)).join(' ; ')],['Par site',f(s.site)],['Par domaine',f(s.dom)]]};
+/* ---------- PDF (paysage) ---------- */
+function prPDF(L,title,sub){const W=842,H=595,M=30,NAVY=[11,42,91],GR=[90,100,120],LG=[232,236,244],pages=[],imgs=[];let cs=[],y=M,pu=[];
+const ws=(s,z,b)=>awid(fx(s),z,b,0,0),es=s=>fx(s).replace(/[\\()]/g,'\\$&'),col=c=>c.map(v=>(v/255).toFixed(3)).join(' ');
+const tx=(x,yy,s,z,b,c)=>cs.push(`BT /${b?'F2':'F1'} ${z} Tf ${col(c||[0,0,0])} rg ${x.toFixed(1)} ${(H-yy).toFixed(1)} Td (${es(s)}) Tj ET`);
+const fillR=(x,yy,w,h,c)=>cs.push(`${col(c)} rg ${x.toFixed(1)} ${(H-yy-h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
+const boxR=(x,yy,w,h)=>cs.push(`0.5 w ${col([120,130,150])} RG ${x.toFixed(1)} ${(H-yy-h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re S`);
+const wrap=(s,z,b,mw)=>{const o=[];let cu='';for(let w of fx(s).split(/\s+/)){if(!w)continue;while(ws(w,z,b)>mw){let k=w.length;while(k>1&&ws(w.slice(0,k),z,b)>mw)k--;if(cu){o.push(cu);cu=''}o.push(w.slice(0,k));w=w.slice(k)}
+const t=cu?cu+' '+w:w;if(ws(t,z,b)<=mw)cu=t;else{o.push(cu);cu=w}}if(cu)o.push(cu);return o.length?o:['']};
+const np=()=>{pages.push({cs,pu});cs=[];pu=[];y=M};const need=h=>{if(y+h>H-M-12)np()};
+const bn=pdfEnt()||'MOKEE-ADMIN',t2=fx(title);fillR(M,y,W-2*M,28,NAVY);let bz=13;while(bz>8&&ws(bn,bz,true)+ws(t2,10,true)+40>W-2*M)bz--;tx(M+10,y+19,bn,bz,true,[255,255,255]);tx(W-M-10-ws(t2,10,true),y+18,t2,10,true,[255,255,255]);y+=40;
+(sub||[]).forEach(([k,v])=>{const lw=ws(k+' : ',10,true);tx(M,y+10,k+' : ',10,true,GR);wrap(v||'-',10,false,W-2*M-lw).forEach((l,i)=>{tx(M+lw,y+10,l,10);y+=13});});y+=6;
+const C=[['N°',22],['Date',50],['Domaine / Prestataire',84],['Intervention',150],['Site',56],['Appart. n° / villa',50],['Personne chez qui il a travaillé',68],['Arrivée / Départ',48],['Durée',38],['Payé',32],['État',62],['Signature',72]];
+const tw=C.reduce((a,c)=>a+c[1],0),sc=(W-2*M)/tw,cw=C.map(c=>c[1]*sc);
+const hd=()=>{const hl=C.map((c,i)=>wrap(c[0],7,true,cw[i]-6)),hh=Math.max(...hl.map(l=>l.length))*9+8;fillR(M,y,W-2*M,hh,NAVY);let x=M;hl.forEach((l,i)=>{l.forEach((s,k)=>tx(x+3,y+11+k*9,s,7,true,[255,255,255]));x+=cw[i]});y+=hh};need(60);hd();
+let idx=0,lastG=null;const multi=new Set(L.map(p=>p.gid)).size>1;
+L.forEach(p=>{if(multi&&p.gid!==lastG){lastG=p.gid;const g=prG(p.gid),cnt=L.filter(q=>q.gid===p.gid).length;if(y+16+40>H-M-12){np();hd()}fillR(M,y,W-2*M,16,LG);tx(M+4,y+11,'Rapport : '+(g?g.name:'')+'  ('+cnt+' intervention(s))',9,true,NAVY);y+=16}
+idx++;const P=[[[String(idx)]],[[sd(p.date)]],[[p.dom||'-',1],[p.prest||'-']].concat(p.saisi?[['Saisi par : '+p.saisi]]:[]),[[p.interv||'-']],[[p.site||'-']],[[p.apt||'-']],[[p.pers||'-']],[[(p.h1||'-')+' / '+(p.h2||'-')]],[[prDur(p.jours)]],[[p.paye==='oui'?'Oui':'Non']],[[prEt(p.etat)]]];
+const Ls=P.map((c,i)=>{const o=[];c.forEach(([t,b])=>{wrap(t,8,!!b,cw[i]-6).forEach(l=>o.push([l,!!b]))});return o});
+const sw=cw[11]-8,sh=sw*0.375;let h=Math.max(...Ls.map(l=>l.length))*10+8;if(p.sig)h=Math.max(h,sh+8);else h=Math.max(h,22);
+if(y+h>H-M-12){np();hd()}let x=M;Ls.forEach((l,i)=>{boxR(x,y,cw[i],h);l.forEach(([s,b],k)=>tx(x+3,y+11+k*10,s,8,b,p.etat==='cx'&&i===10?[180,35,24]:null));x+=cw[i]});
+boxR(x,y,cw[11],h);if(p.sig){const bin=sigBin(p.sig);if(bin){const k=imgs.length;imgs.push(bin);pu.push(k);cs.push(`q ${sw.toFixed(1)} 0 0 ${sh.toFixed(1)} ${(x+4).toFixed(1)} ${(H-y-4-sh).toFixed(1)} cm /I${k} Do Q`)}}y+=h});
+y+=10;const sy=prSynTxt(prSyn(L));need(24+sy.length*14);fillR(M,y,W-2*M,18,NAVY);tx(M+6,y+13,'SYNTHÈSE POUR L’ÉVALUATION',10,true,[255,255,255]);y+=24;
+sy.forEach(([k,v])=>{const lw=170,Lw=wrap(v,9,false,W-2*M-lw-8);need(Lw.length*12+4);tx(M+4,y+9,k,9,true,GR);Lw.forEach((l,i)=>tx(M+lw,y+9+i*12,l,9));y+=Lw.length*12+4});
+pages.push({cs,pu});const N=pages.length,B=5+2*N;let out='%PDF-1.4\n';const offs=[];const add=b=>{offs.push(out.length);out+=`${offs.length} 0 obj\n${b}\nendobj\n`};
+add('<< /Type /Catalog /Pages 2 0 R >>');add(`<< /Type /Pages /Kids [${pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}] /Count ${N} >>`);
+add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+pages.forEach((p,i)=>{const s=p.cs.concat([`BT /F1 8 Tf ${col(GR)} rg ${W/2-24} 16 Td (Page ${i+1} / ${N}) Tj ET`]).join('\n');const xo=p.pu.length?` /XObject << ${p.pu.map(k=>`/I${k} ${B+k} 0 R`).join(' ')} >>`:'';
+add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${6+2*i} 0 R >>`);add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`)});
+imgs.forEach(b=>add(`<< /Type /XObject /Subtype /Image /Width 400 /Height 150 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${b.length} >>\nstream\n${b}\nendstream`));
+const xr=out.length;out+=`xref\n0 ${offs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${offs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
+function prBuild(L,title,sub){return withEnt(entsOf(L),()=>prPDF(prSorted(L),title,sub))}
+function prPdfRep(sh){const g=prG(V.gid);if(!g)return;const L=prSorted(S.pr.filter(p=>p.gid===g.id));if(!L.length)return toast('Aucune intervention à télécharger');
+const t='RÉALISATION PRESTATAIRE';const nm='Mokee-Admin_Prestataire_'+String(g.name).replace(/[^\w]+/g,'_').slice(0,40);
+listPdf(sh,t,nm,()=>prBuild(L,t,[['Rapport',g.name],['Date d’édition',fd(today())]]),'Bonjour,\nVoici le rapport « '+g.name+' » : '+L.length+' intervention(s) réalisée(s) par les prestataires.\nLe PDF est joint.')}
+function prPdfDash(sh){const per=V.per||'jour',pp=V.pp||'',L=prSorted(prPer(per).filter(p=>!pp||p.prest===pp));if(!L.length)return toast('Aucune intervention à télécharger');
+const t='RÉALISATION PRESTATAIRE – '+PER[per].replace('RAPPORT ','');const nm='Mokee-Admin_Prestataire_'+per+(pp?'_'+pp.replace(/[^\w]+/g,'_').slice(0,20):'');
+const grp=[...L].sort((a,b)=>S.prg.findIndex(g=>g.id===a.gid)-S.prg.findIndex(g=>g.id===b.gid));
+listPdf(sh,t,nm,()=>withEnt(entsOf(L),()=>prPDF(grp,t,[['Date d’édition',fd(today())]].concat(pp?[['Prestataire',pp]]:[]))),'Bonjour,\nVoici le '+t.toLowerCase()+' du '+dLong()+' ('+L.length+' intervention(s)).\nLe PDF est joint.')}
+/* ---------- Vues ---------- */
+const prBlk=(h,c)=>`<div class=c style="border-left:6px solid var(--pr)" onclick="${h}"><b>${c[0]}</b><br><small>${c[1]}</small>${c[2]||''}</div>`;
+VIEWS.prh=function(){const L=S.prg;const add=V.add?`<div class=c><label>Nom du rapport (ex : Rapport prestataire – mois de décembre)</label><input id=prn><button class="b ok" onclick="prNewRep()">Continuer</button></div>`:'';
+return `<button class=bk onclick="go('home')">← Retour</button><h1>Réalisation prestataire</h1><p class=small>Un rapport regroupe toutes les interventions d’un prestataire (ou d’un mois). Ouvrez-le chaque jour pour y ajouter les nouvelles interventions.</p><button class=b onclick="V.add=!V.add;render()">+ Nouveau rapport</button>${add}
+${L.map(g=>{const k=S.pr.filter(p=>p.gid===g.id).length;return `<div class="c click" onclick="go('prg',{gid:'${g.id}'})"><b>${esc(g.name)}</b><br><small>${k} intervention(s)</small><button class=sm style="margin-left:6px" onclick="event.stopPropagation();prDelG('${g.id}')">${V.arm==='pg'+g.id?'Confirmer ?':ic('x',13)+' Supprimer'}</button></div>`}).join('')||'<p class=mu>Aucun rapport. Touchez « + Nouveau rapport ».</p>'}
+<div class="c click" onclick="go('dpr',{per:'mois',pp:''})"><b>Voir le tableau de bord</b><br><small>Interventions du jour, de la semaine, du mois, avec le PDF à télécharger.</small></div>`};
+function prNewRep(){const nm=$('#prn').value.trim();if(!nm)return toast('Écrivez le nom du rapport');const g={id:uid(),name:nm};S.prg.push(g);logA('Nouveau rapport prestataire – '+nm);save();go('prg',{gid:g.id})}
+function prDelG(id){const g=prG(id);if(!g)return;if(V.arm!=='pg'+id){V.arm='pg'+id;toast('Touchez encore « Confirmer ? » : le rapport et ses interventions iront dans Éléments supprimés (récupérables).',4500);return render()}
+const items=S.pr.filter(p=>p.gid===id);trashAdd('prg',{g,items});S.pr=S.pr.filter(p=>p.gid!==id);S.prg=S.prg.filter(x=>x.id!==id);logA('Suppression – rapport prestataire : '+g.name);V.arm=null;save();toast('Supprimé. Récupérable dans Paramètres › Éléments supprimés.',4000);go('prh')}
+const prOpt=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+VIEWS.prg=function(){const g=prG(V.gid);if(!g)return VIEWS.prh();const L=prSorted(S.pr.filter(p=>p.gid===g.id)),e=V.add&&V.pe?S.pr.find(x=>x.id===V.pe):null,gv=f=>e?esc(e[f]||''):'';
+const doms=[...new Set(PRDOM.concat(S.pr.map(p=>p.dom).filter(Boolean)))],sites=[...new Set(S.pr.map(p=>p.site).filter(Boolean))],pres=[...new Set(S.pr.map(p=>p.prest).filter(Boolean))];
+const num=e?e.n:(Math.max(0,...S.pr.filter(p=>p.gid===g.id).map(p=>n(p.n)))+1);
+const f=V.add?`<div class=c>${e?`<div class=note>${isAdmin()?'Administrateur principal : modifications sans limite.':`Modification n°${editsToday(e)+1} sur 3 aujourd’hui (maximum 3 par formulaire et par jour).`}</div>`:''}
+${entFld('pr_en',e?e.ent:'')}
+<label>N° de l’intervention</label><input id=pr_n value="${num}" readonly>
+<label>Domaine (ex : électricien, plombier, mécanicien)</label><input id=pr_d list=prdl value="${gv('dom')}" placeholder="Écrivez ou choisissez"><datalist id=prdl>${doms.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+<label>Nom du prestataire</label><input id=pr_p list=prpl value="${gv('prest')}"><datalist id=prpl>${pres.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+<label>Noté par (nom du gérant qui enregistre, facultatif)</label><input id=pr_sb value="${gv('saisi')}">
+<label>Date</label><input type=date id=pr_dt value="${e?esc(e.date):today()}" max="${today()}">
+<div class=r2><div><label>Heure d’arrivée</label><input type=time id=pr_h1 value="${gv('h1')}"></div><div><label>Heure de départ</label><input type=time id=pr_h2 value="${gv('h2')}"></div></div>
+<label>Durée des travaux (nombre de jours)</label><input type=number id=pr_j min=0 step=0.5 inputmode=decimal value="${gv('jours')}" placeholder="Ex : 1 ou 2,5">
+<label>Intervention (ce qui a été réalisé)</label><textarea id=pr_i rows=4 placeholder="Ex : Connexion du groupe électrogène">${gv('interv')}</textarea>
+<label>Site (ex : Mamancc, Mokeeka)</label><input id=pr_s list=prsl value="${gv('site')}"><datalist id=prsl>${sites.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+<label>Appartement n° / villa</label><input id=pr_a value="${gv('apt')}" placeholder="Ex : Appartement 4B ou Villa 12">
+<label>Nom de la personne chez qui il a travaillé</label><input id=pr_pe value="${gv('pers')}">
+<label>Signature de cette personne <small>(avec le doigt)</small></label><canvas id=prsg width=400 height=150 style="width:100%;max-width:400px;border:1px dashed #5b6579;background:#fff;touch-action:none;border-radius:8px;display:block"></canvas><button class=sm type=button onclick="prPadClear()">Effacer la signature</button>
+<label>Le prestataire a-t-il été payé ?</label><select id=pr_py><option value="non" ${!e||e.paye!=='oui'?'selected':''}>Non, pas encore payé</option><option value="oui" ${e&&e.paye==='oui'?'selected':''}>Oui, payé</option></select>
+<label>Résultat des travaux</label><select id=pr_et><option value="ok" ${!e||e.etat!=='cx'?'selected':''}>Résolu avec succès</option><option value="cx" ${e&&e.etat==='cx'?'selected':''}>La situation reste complexe</option></select>
+<button class="b ok" onclick="prSave()">Enregistrer l’intervention</button> <button class=sm onclick="V.pe=null;V.add=false;render()">Annuler</button></div>`:'';
+const cards=L.map(p=>`<div class=c><b>N° ${n(p.n)} · ${esc(p.dom)} · ${esc(p.prest)}</b> <small>${sd(p.date)}${p.h1||p.h2?' · '+esc(p.h1||'-')+' → '+esc(p.h2||'-'):''} · ${prDur(p.jours)}</small><br>${esc(p.interv)}<br><small>Site : ${esc(p.site)} · ${esc(p.apt)||'-'} · Client : ${esc(p.pers)||'-'}<br>${p.paye==='oui'?'Payé':'Non payé'} · <b style="color:${p.etat==='cx'?'#b42318':'#059669'}">${prEt(p.etat)}</b>${p.saisi?' · Noté par '+esc(p.saisi):''}</small>${p.sig?`<br><img src="${p.sig}" alt="Signature" style="height:40px;border:1px solid var(--bd);border-radius:6px;background:#fff">`:''}<br><button class=sm onclick="prEdit('${p.id}')">${ic('edit',13)} Modifier</button> <button class=sm onclick="prDel('${p.id}')">${V.arm===p.id?'Confirmer ?':ic('x',13)+' Supprimer'}</button></div>`).join('');
+return `<button class=bk onclick="go('prh')">← Retour</button><h1>${esc(g.name)}</h1><small>${L.length} intervention(s)</small><br><button class=b onclick="V.pe=null;V.add=!V.add;render()">+ Ajouter une intervention</button>${f}
+${L.length?pdfBtns('prPdfRep'):''}${cards||'<p class=mu>Aucune intervention. Touchez « + Ajouter une intervention ».</p>'}
+<div class=c><b>Rapport mal enregistré ?</b><br><small>Supprimez ce rapport et toutes ses interventions. Vous pourrez les récupérer dans Paramètres › Éléments supprimés.</small><br><button class=sm onclick="prDelG('${g.id}')">${V.arm==='pg'+g.id?'Confirmer ?':ic('x',13)+' Supprimer ce rapport'}</button></div>`};
+let PRSd=false;
+function prPadClear(){const c=$('#prsg');if(!c)return;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,400,150);PRSd=false}
+function prPadInit(){const c=$('#prsg');if(!c)return;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,400,150);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b2a5b';PRSd=false;let dr=false;
+const e=V.pe&&S.pr.find(q=>q.id===V.pe);if(e&&e.sig){const im=new Image();im.onload=()=>{x.drawImage(im,0,0,400,150);PRSd=true};im.src=e.sig}
+const pt=ev=>{const r=c.getBoundingClientRect();return [(ev.clientX-r.left)*400/r.width,(ev.clientY-r.top)*150/r.height]};
+c.addEventListener('pointerdown',ev=>{dr=true;try{c.setPointerCapture(ev.pointerId)}catch(_){}const[a,b]=pt(ev);x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b+.1);x.stroke();PRSd=true;ev.preventDefault()});
+c.addEventListener('pointermove',ev=>{if(!dr)return;const[a,b]=pt(ev);x.lineTo(a,b);x.stroke();ev.preventDefault()});
+['pointerup','pointercancel','pointerleave'].forEach(k=>c.addEventListener(k,()=>{dr=false}))}
+{const _r=render;render=function(){_r.apply(this,arguments);if(V.p==='prg'&&V.add)prPadInit()}}
+function prEdit(id){const p=S.pr.find(x=>x.id===id);if(!p)return;if(editsToday(p)>=3)return toast(MSG,4500);V.pe=id;V.add=true;render();scrollTo(0,0)}
+function prSave(){const g=prG(V.gid);if(!g)return;const v=i=>($('#'+i)?$('#'+i).value.trim():'');const ent=v('pr_en');if(!ent)return entNeed();
+const dom=v('pr_d'),prest=v('pr_p'),interv=v('pr_i'),site=v('pr_s');if(!dom)return toast('Écrivez le domaine (ex : électricien)');if(!prest)return toast('Écrivez le nom du prestataire');if(!interv)return toast('Décrivez l’intervention');if(!site)return toast('Écrivez le site');
+const d={ent,dom,prest,saisi:v('pr_sb'),date:v('pr_dt')||today(),h1:v('pr_h1'),h2:v('pr_h2'),jours:v('pr_j'),interv,site,apt:v('pr_a'),pers:v('pr_pe'),sig:PRSd?$('#prsg').toDataURL('image/jpeg',.85):'',paye:v('pr_py')==='oui'?'oui':'non',etat:v('pr_et')==='cx'?'cx':'ok'};
+if(V.pe){const p=S.pr.find(x=>x.id===V.pe);if(!p)return;if(editsToday(p)>=3)return toast(MSG,4500);const k=editsToday(p)+1;Object.assign(p,d);p.ec={d:today(),n:k};logA('Modification n°'+k+' – intervention prestataire : '+dom+' – '+site);V.pe=null;V.add=false;save();toast('Intervention modifiée ('+(isAdmin()?'administrateur, sans limite':k+'/3 aujourd’hui')+')');return render()}
+const num=Math.max(0,...S.pr.filter(p=>p.gid===g.id).map(p=>n(p.n)))+1;S.pr.push({id:uid(),gid:g.id,n:num,...d});logA('Nouvelle intervention prestataire – '+dom+' – '+site);V.add=false;save();toast('Intervention n° '+num+' enregistrée. Vous pouvez en ajouter une autre.');render()}
+function prDel(id){if(V.arm===id){trashAdd('pr',S.pr.find(x=>x.id===id));S.pr=S.pr.filter(x=>x.id!==id);logA('Suppression – intervention prestataire');V.arm=null;save();toast('Supprimée. Récupérable dans Éléments supprimés.',4000)}else V.arm=id;render()}
+/* Tableau de bord */
+VIEWS.dpr=function(){const per=V.per||'jour',pp=V.pp||'',all=prPer(per),pres=[...new Set(S.pr.map(p=>p.prest).filter(Boolean))];const L=prSorted(all.filter(p=>!pp||p.prest===pp));
+const pl=[['jour','Jour'],['semaine','Semaine'],['mois','Mois'],['tout','Tout']].map(([k,l])=>`<button class="sm ${per===k?'on':''}" onclick="V.per='${k}';render()">${l}</button>`).join('');
+const rows=L.map((p,i)=>{const g=prG(p.gid);return `<tr><td>${i+1}</td><td>${sd(p.date)}</td><td class=l><b>${esc(p.dom)}</b><br>${esc(p.prest)}${p.saisi?`<br><small>Noté par : ${esc(p.saisi)}</small>`:''}<br><small>${esc(g?g.name:'')}</small></td><td class=l>${esc(p.interv)}</td><td>${esc(p.site)}</td><td>${esc(p.apt)||'-'}</td><td>${esc(p.pers)||'-'}</td><td>${esc(p.h1||'-')}<br>${esc(p.h2||'-')}</td><td>${prDur(p.jours)}</td><td>${p.paye==='oui'?'Oui':'Non'}</td><td><b style="color:${p.etat==='cx'?'#b42318':'#059669'}">${prEt(p.etat)}</b></td><td>${p.sig?`<img src="${p.sig}" alt="" style="height:32px;background:#fff">`:'-'}</td></tr>`}).join('');
+const sy=prSynTxt(prSyn(L)).map(([k,v])=>`<tr><td class=l><b>${k}</b></td><td class=l>${esc(v)}</td></tr>`).join('');
+return `<button class=bk onclick="go('dsel')">← Retour</button><h1>Tableau de bord – Réalisation prestataire</h1><b>Libellé administratif</b><br><small>Date : ${fd(today())} · Sujet : Réalisation prestataire</small><div class=pills>${pl}</div>
+<label>Prestataire</label><select onchange="V.pp=this.value;render()"><option value="">Tous les prestataires</option>${prOpt(pres,pp)}</select>
+<div class=tw><table><thead><tr><th>N°</th><th>Date</th><th>Domaine / Prestataire</th><th>Intervention</th><th>Site</th><th>Appart. n° / villa</th><th>Personne chez qui il a travaillé</th><th>Arrivée / Départ</th><th>Durée</th><th>Payé</th><th>État</th><th>Signature</th></tr></thead><tbody>${rows||'<tr><td colspan=12>Aucune intervention sur cette période.</td></tr>'}</tbody></table></div>
+${L.length?`<div class=sec><h3>Synthèse pour l’évaluation</h3><div class=tw><table><tbody>${sy}</tbody></table></div></div>`:''}
+<button class="b rd" style="width:100%" onclick="prPdfDash()">${ic('dl',16)} Télécharger en PDF</button> <button class=sm onclick="prPdfDash(1)">${ic('upload',14)} Partager</button>`};
+/* Menus */
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();return h.replace(/(<button class="t[^"]*" onclick="go\('pl'\)">[\s\S]*?<\/button>)/,'$1'+tile("go('prh')",ic('users',34),'Réalisation prestataire',''))}}
+{const _d=VIEWS.dsel;VIEWS.dsel=function(){return _d().replace(/<\/div>\s*$/,tile("go('dpr',{per:'jour',pp:''})",ic('users',34),'Réalisation prestataire')+'</div>')}}
 
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
