@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="44"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="45"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2254,7 +2254,7 @@ S.gn=S.gn||[];S.gs=S.gs||[];
 {const _n=norm;norm=function(x){x=_n(x);x.gn=x.gn||[];x.gs=x.gs||[];return x}}
 Object.assign(TRK,{gs:'Suivi de générateur',gn:'Générateur'});
 {const _t=trT2;trT2=function(t){const r=t.rec||{};if(t.k==='gn')return 'Générateur – '+((r.g&&r.g.name)||'')+' ('+((r.items||[]).length)+' suivi(s))';if(t.k==='gs')return 'Suivi de générateur – '+(r.type||'')+' – '+sd(r.date);return _t(t)}}
-{const _b=trBack;trBack=function(id){const t=(S.trash||[]).find(x=>x.id===id);if(t&&t.k==='gn'){const r=t.rec;if(!S.gn.some(x=>x.id===r.g.id))S.gn.push(r.g);(r.items||[]).forEach(o=>{if(!S.gs.some(x=>x.id===o.id))S.gs.push(o)});S.trash=S.trash.filter(x=>x.id!==id);logA('Restauration – '+trT2(t));save();toast('Élément restauré');return render()}return _b(id)}}
+{const _b=trBack;trBack=function(id){const t=(S.trash||[]).find(x=>x.id===id);if(t&&t.k==='gn'){const r=t.rec;if(!S.gn.some(x=>x.id===r.g.id))S.gn.push(r.g);(r.items||[]).forEach(o=>{if(!S.gs.some(x=>x.id===o.id))S.gs.push(o)});(r.ents||[]).forEach(o=>{if(!S.ge.some(x=>x.id===o.id))S.ge.push(o)});S.trash=S.trash.filter(x=>x.id!==id);logA('Restauration – '+trT2(t));save();toast('Élément restauré');return render()}return _b(id)}}
 const GTYPES=['Relevé de compteur','Vidange huile moteur','Remplacement des filtres (huile, air, gasoil)','Révision complète','Réparation / dépannage','Contrôle batterie et démarrage','Test en charge','Nettoyage / contrôle général','Autre'];
 const GETAT=[['bon','Bon état de marche'],['surv','À surveiller'],['panne','En panne / à l’arrêt']];
 const GNIV=['Normal','Bas (complété)','Très bas','Non contrôlé'];
@@ -2288,11 +2288,12 @@ const t=cu?cu+' '+w:w;if(ws(t,z,b)<=mw)cu=t;else{o.push(cu);cu=w}}if(cu)o.push(c
 const np=()=>{pages.push({cs});cs=[];y=M};const need=h=>{if(y+h>H-M-12)np()};
 const bn=pdfEnt()||'MOKEE-ADMIN',t2=fq(c.title);fillR(M,y,W-2*M,28,NAVY);let bz=13;while(bz>8&&ws(bn,bz,true)+ws(t2,10,true)+40>W-2*M)bz--;tx(M+10,y+19,bn,bz,true,[255,255,255]);tx(W-M-10-ws(t2,10,true),y+18,t2,10,true,[255,255,255]);y+=40;
 (c.sub||[]).forEach(([k,v])=>{const lw=ws(k+' : ',10,true);tx(M,y+10,k+' : ',10,true,GR);wrap(v||'-',10,false,W-2*M-lw).forEach(l=>{tx(M+lw,y+10,l,10);y+=13})});y+=6;
-const tw=c.cols.reduce((a,k)=>a+k[1],0),sc=(W-2*M)/tw,cw=c.cols.map(k=>k[1]*sc);
-const hd=()=>{const hl=c.cols.map((k,i)=>wrap(k[0],7,true,cw[i]-6)),hh=Math.max(...hl.map(l=>l.length))*9+8;fillR(M,y,W-2*M,hh,NAVY);let x=M;hl.forEach((l,i)=>{l.forEach((s,k)=>tx(x+3,y+11+k*9,s,7,true,[255,255,255]));x+=cw[i]});y+=hh};need(60);hd();
-c.rows.forEach(r=>{if(r.grp){if(y+16+40>H-M-12){np();hd()}fillR(M,y,W-2*M,16,LG);tx(M+4,y+11,r.grp,9,true,NAVY);y+=16;return}
+const SECS=c.sections||[{cols:c.cols,rows:c.rows}];
+SECS.forEach((sec,si)=>{if(si){y+=10}const cols=sec.cols,tw=cols.reduce((a,k)=>a+k[1],0),sc=(W-2*M)/tw,cw=cols.map(k=>k[1]*sc);
+const hd=()=>{const hl=cols.map((k,i)=>wrap(k[0],7,true,cw[i]-6)),hh=Math.max(...hl.map(l=>l.length))*9+8;fillR(M,y,W-2*M,hh,NAVY);let x=M;hl.forEach((l,i)=>{l.forEach((s,k)=>tx(x+3,y+11+k*9,s,7,true,[255,255,255]));x+=cw[i]});y+=hh};need(70);if(sec.title){tx(M,y+10,sec.title,10,true,NAVY);y+=16}hd();
+sec.rows.forEach(r=>{if(r.grp){if(y+16+40>H-M-12){np();hd()}fillR(M,y,W-2*M,16,LG);tx(M+4,y+11,r.grp,9,true,NAVY);y+=16;return}
 const Ls=r.cells.map((cl,i)=>{const o=[];cl.forEach(([t,b,k])=>{wrap(t,FS,!!b,cw[i]-6).forEach(l=>o.push([l,!!b,k]))});return o});const lh=FS+2;const h=Math.max(Math.max(...Ls.map(l=>l.length))*lh+8,20);
-if(y+h>H-M-12){np();hd()}let x=M;Ls.forEach((l,i)=>{boxR(x,y,cw[i],h);l.forEach(([s,b,k],j)=>tx(x+3,y+FS+3+j*lh,s,FS,b,k||null));x+=cw[i]});y+=h});
+if(y+h>H-M-12){np();hd()}let x=M;Ls.forEach((l,i)=>{boxR(x,y,cw[i],h);l.forEach(([s,b,k],j)=>tx(x+3,y+FS+3+j*lh,s,FS,b,k||null));x+=cw[i]});y+=h});});
 y+=10;const sy=c.syn||[];if(sy.length){need(24+sy.length*14);fillR(M,y,W-2*M,18,NAVY);tx(M+6,y+13,c.synT||'SYNTHÈSE',10,true,[255,255,255]);y+=24;
 sy.forEach(([k,v])=>{const lw=170,Lw=wrap(v,9,false,W-2*M-lw-8);need(Lw.length*12+4);tx(M+4,y+9,k,9,true,GR);Lw.forEach((l,i)=>tx(M+lw,y+9+i*12,l,9));y+=Lw.length*12+4})}
 pages.push({cs});const N=pages.length;let out='%PDF-1.4\n';const offs=[];const add=b=>{offs.push(out.length);out+=`${offs.length} 0 obj\n${b}\nendobj\n`};
@@ -2339,7 +2340,7 @@ const d={name,site:v('gn_si'),marque:v('gn_mq'),modele:v('gn_md'),kva:v('gn_kv')
 if(V.ge){const g=gnG(V.ge);if(!g)return;if(editsToday(g)>=3)return toast(MSG,4500);const k=editsToday(g)+1;Object.assign(g,d);g.ec={d:today(),n:k};logA('Modification n°'+k+' – générateur : '+name);V.ge=null;V.add=false;save();toast('Fiche modifiée');return render()}
 const g={id:uid(),...d};S.gn.push(g);logA('Nouveau générateur – '+name);V.add=false;save();go('gng',{gid:g.id})}
 function gnDelG(id){const g=gnG(id);if(!g)return;if(V.arm!=='gn'+id){V.arm='gn'+id;toast('Touchez encore « Confirmer ? » : le générateur et ses suivis iront dans Éléments supprimés (récupérables).',4500);return render()}
-const items=S.gs.filter(p=>p.gid===id);trashAdd('gn',{g,items});S.gs=S.gs.filter(p=>p.gid!==id);S.gn=S.gn.filter(x=>x.id!==id);logA('Suppression – générateur : '+g.name);V.arm=null;save();toast('Supprimé. Récupérable dans Paramètres › Éléments supprimés.',4000);go('gnh')}
+const items=S.gs.filter(p=>p.gid===id),ents=S.ge.filter(p=>p.gid===id);trashAdd('gn',{g,items,ents});S.gs=S.gs.filter(p=>p.gid!==id);S.ge=S.ge.filter(p=>p.gid!==id);S.gn=S.gn.filter(x=>x.id!==id);logA('Suppression – générateur : '+g.name);V.arm=null;save();toast('Supprimé. Récupérable dans Paramètres › Éléments supprimés.',4000);go('gnh')}
 const gnLine=(p)=>`<div class=r2 style="margin:4px 0;align-items:end"><div><input class=gp_n placeholder="Pièce (ex : filtre à huile)" value="${esc(p&&p.n||'')}"></div><div><input class=gp_q type=number inputmode=decimal placeholder="Qté" value="${esc(p&&p.q||'')}"></div><div><input class=gp_r placeholder="Référence" value="${esc(p&&p.ref||'')}"></div><div><input class=gp_m type=number inputmode=decimal placeholder="Prix unitaire" value="${esc(p&&p.m||'')}"></div></div>`;
 function gnAddLine(){const d=document.createElement('div');d.innerHTML=gnLine();$('#gn_pcs').appendChild(d.firstChild)}
 VIEWS.gng=function(){const g=gnG(V.gid);if(!g)return VIEWS.gnh();const i=gnInfo(g),cal=gnCalc(g.id),L=i.L,e=V.add&&V.pe?S.gs.find(x=>x.id===V.pe):null,gv=f=>e?esc(e[f]==null?'':e[f]):'';
@@ -2396,6 +2397,98 @@ ${L.length?`<div class=sec><h3>Synthèse</h3><div class=tw><table><tbody>${sy}</
 /* Menus */
 {const _h=VIEWS.home;VIEWS.home=function(){let h=_h();return h.replace(/(<button class="t[^"]*" onclick="go\('prh'\)">[\s\S]*?<\/button>)/,'$1'+tile("go('gnh')",ic('wrench',34),'Suivis de générateur',''))}}
 {const _d=VIEWS.dsel;VIEWS.dsel=function(){return _d().replace(/<\/div>\s*$/,tile("go('dgn',{per:'jour',gg:''})",ic('wrench',34),'Suivi de générateur')+'</div>')}}
+
+/* ===== V45 : Entretiens de générateur (2e formulaire) ===== */
+S.ge=S.ge||[];
+{const _n=norm;norm=function(x){x=_n(x);x.ge=x.ge||[];return x}}
+TRK.ge='Entretien de générateur';
+{const _t=trT2;trT2=function(t){const r=t.rec||{};if(t.k==='ge')return 'Entretien de générateur – '+(r.type||'')+' – '+sd(r.date);return _t(t)}}
+const GETYPES=['Entretien préventif (programmé)','Vidange huile moteur','Remplacement des filtres','Révision complète','Réparation après panne (correctif)','Autre'];
+const GEET=[['service','Remis en service'],['surv','En service, à surveiller'],['panne','Toujours en panne']];
+const geEt=e=>(GEET.find(x=>x[0]===e)||GEET[0])[1];
+const geSorted=L=>[...L].sort((a,b)=>String(a.date).localeCompare(String(b.date))||n(a.n)-n(b.n));
+const gePcs=o=>(o.pieces||[]).filter(p=>p.n);
+const gePcsTot=o=>gePcs(o).reduce((a,p)=>a+n(p.m)*(n(p.q)||1),0);
+const geTotal=o=>gePcsTot(o)+n(o.mo)+n(o.autres);
+const gePer=per=>{const t=today(),d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));const ms=ymd(d);return S.ge.filter(p=>per==='tout'||(per==='jour'&&p.date===t)||(per==='semaine'&&p.date>=ms&&p.date<=t)||(per==='mois'&&String(p.date).slice(0,7)===t.slice(0,7)))};
+const GEMAINT=/préventif|Vidange|filtres|Révision/i;
+/* prochain entretien : tient compte des entretiens et des suivis */
+gnInfo=function(g){const L=gnSorted(S.gs.filter(x=>x.gid===g.id)),E=geSorted(S.ge.filter(x=>x.gid===g.id));const hs=L.concat(E).filter(o=>o.h!==''&&o.h!=null);
+const cur=hs.length?Math.max(...hs.map(o=>n(o.h))):n(g.h0),inter=n(g.inter);
+const M=L.concat(E).filter(o=>o.h!==''&&o.h!=null&&GEMAINT.test(o.type||'')).sort((a,b)=>n(a.h)-n(b.h));const lm=M.length?M[M.length-1]:null;
+const base=lm?n(lm.h):n(g.h0);const next=lm&&n(lm.proch)?n(lm.proch):(inter?base+inter:0);const rest=next?next-cur:null;
+let al='';if(rest!==null){if(rest<=0)al='Entretien en retard de '+Math.abs(Math.round(rest))+' h';else if(rest<=Math.max(10,inter*0.1))al='Entretien à prévoir dans '+Math.round(rest)+' h'}
+const all=L.map(o=>({d:o.date,n:n(o.n),e:o.etat})).concat(E.map(o=>({d:o.date,n:n(o.n),e:o.etat==='service'?'bon':o.etat}))).sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+const st=all.length?all[all.length-1].e:'bon';return {L,E,cur,next,rest,al,st,last:hs[hs.length-1]}};
+function geSyn(L,cu){const m=v=>money(v,cu||'USD');let p=0,mo=0,au=0,unp=0,unpM=0;const ty={},pc={};L.forEach(o=>{p+=gePcsTot(o);mo+=n(o.mo);au+=n(o.autres);if(o.paye!=='oui'){unp++;unpM+=geTotal(o)}ty[o.type||'-']=(ty[o.type||'-']||0)+1;gePcs(o).forEach(x=>{pc[x.n]=(pc[x.n]||0)+(n(x.q)||1)})});
+const top=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>v+' x '+k).join(' ; ');
+return [['Nombre d’entretiens',String(L.length)],['Par type',Object.entries(ty).map(([k,v])=>k+' : '+v).join(' ; ')||'-'],['Pièces remplacées (coût)',m(p)],['Main d’œuvre',m(mo)],['Autres frais',m(au)],['Coût total des entretiens',m(p+mo+au)],['Non payés',unp+' entretien(s) – '+m(unpM)],['Pièces les plus remplacées',top||'-']]}
+const GECOLS=[['N°',20],['Date',54],['Générateur / Type d’entretien / Technicien',100],['Compteur (h)',48],['Pièces importantes remplacées',176],['Description des travaux / Cause',146],['Coûts',72],['Fournisseur / Facture / Payé',70],['Garantie',44],['Après l’entretien',56],['Prochain entretien',48]];
+function geRows(L){const rows=[];let lastG=null,idx=0;L.forEach(o=>{const g=gnG(o.gid)||{},cu=g.cu||'USD';if(L.some(x=>x.gid!==o.gid)&&o.gid!==lastG){lastG=o.gid;rows.push({grp:'Générateur : '+(g.name||'')+(g.site?' – '+g.site:'')+'  ('+L.filter(x=>x.gid===o.gid).length+' entretien(s))'})}
+idx++;const pc=[];gePcs(o).forEach(p=>{pc.push([(n(p.q)||1)+' x '+p.n+(p.ref?' (réf. '+p.ref+')':'')+(n(p.m)?' – '+money(n(p.m)*(n(p.q)||1),cu):''),1]);if(p.d)pc.push(['   '+p.d])});
+const cost=[];if(gePcsTot(o))cost.push(['Pièces : '+money(gePcsTot(o),cu)]);if(n(o.mo))cost.push(['Main d’œuvre : '+money(n(o.mo),cu)]);if(n(o.autres))cost.push(['Autres : '+money(n(o.autres),cu)]);cost.push(['Total : '+money(geTotal(o),cu),1]);
+const ds=[];if(o.cause)ds.push(['Cause : '+o.cause]);if(o.desc)ds.push([o.desc]);if(o.duree)ds.push(['Durée : '+o.duree+' h']);if(o.obs)ds.push(['Obs. : '+o.obs]);
+const fo=[];if(o.fourn)fo.push([o.fourn]);if(o.fact)fo.push(['Facture : '+o.fact]);fo.push([o.paye==='oui'?'Payé':'Non payé',1,o.paye==='oui'?null:[180,35,24]]);
+const pr=[];if(o.proch)pr.push([o.proch+' h']);if(o.prochD)pr.push([sdf(o.prochD)]);
+rows.push({cells:[[[String(idx)]],[[sdf(o.date)]],[[g.name||'-',1],[o.type||'-'],[o.tech||'-']].concat(o.saisi?[['Noté par : '+o.saisi]]:[]),[[o.h!==''&&o.h!=null?String(o.h):'-']],pc.length?pc:[['-']],ds.length?ds:[['-']],cost,fo,[[o.garant?o.garant+' mois':'-']],[[geEt(o.etat),1,o.etat==='panne'?[180,35,24]:o.etat==='surv'?[180,83,9]:null]],pr.length?pr:[['-']]]})});return rows}
+/* PDF : suivis puis entretiens dans le même fichier */
+function gnSections(Ls,Le){const s=[];if(Ls.length)s.push({title:'SUIVIS ET RELEVÉS',cols:GCOLS,rows:gnRows(Ls)});if(Le.length)s.push({title:'ENTRETIENS',cols:GECOLS,rows:geRows(Le)});return s}
+gnPdfGen=function(sh){const g=gnG(V.gid);if(!g)return;const Ls=gnSorted(S.gs.filter(x=>x.gid===g.id)),Le=geSorted(S.ge.filter(x=>x.gid===g.id));if(!Ls.length&&!Le.length)return toast('Rien à télécharger');const t='SUIVI DE GÉNÉRATEUR',nm='Mokee-Admin_Generateur_'+String(g.name).replace(/[^\w]+/g,'_').slice(0,40),info=gnInfo(g);
+listPdf(sh,t,nm,()=>withEnt(entsOf(Ls.concat(Le)),()=>tblPDF({title:t,sections:gnSections(Ls,Le),syn:(Ls.length?gnSynTxt(Ls,g.cu):[]).concat(Le.length?geSyn(Le,g.cu):[]).concat([['Compteur actuel',info.cur+' h'+(info.next?' – prochain entretien à '+info.next+' h':'')]]),synT:'SYNTHÈSE',
+sub:[['Générateur',g.name],['Site',g.site||'-'],['Marque / modèle',[g.marque,g.modele].filter(Boolean).join(' ')||'-'],['Puissance / n° de série',(g.kva?g.kva+' kVA':'-')+' / '+(g.serie||'-')],['Entretien tous les',g.inter?g.inter+' h':'-'],['Date d’édition',fd(today())]]})),'Bonjour,\nVoici le dossier du générateur « '+g.name+' » ('+Ls.length+' suivi(s), '+Le.length+' entretien(s)).\nLe PDF est joint.')}
+gnPdfDash=function(sh){const per=V.per||'jour',gg=V.gg||'',Ls=gnPer(per).filter(o=>!gg||o.gid===gg),Le=gePer(per).filter(o=>!gg||o.gid===gg);if(!Ls.length&&!Le.length)return toast('Rien à télécharger');const t='SUIVI DE GÉNÉRATEUR – '+PER[per].replace('RAPPORT ','');const nm='Mokee-Admin_Generateur_'+per;
+const ord=a=>a.sort((x,y)=>S.gn.findIndex(g=>g.id===x.gid)-S.gn.findIndex(g=>g.id===y.gid));const g1=gg?gnG(gg):null,cu=g1?g1.cu:'USD';
+listPdf(sh,t,nm,()=>withEnt(entsOf(Ls.concat(Le)),()=>tblPDF({title:t,sections:gnSections(ord(gnSorted(Ls)),ord(geSorted(Le))),syn:(Ls.length?gnSynTxt(Ls,cu):[]).concat(Le.length?geSyn(Le,cu):[]),synT:'SYNTHÈSE',sub:[['Date d’édition',fd(today())]].concat(g1?[['Générateur',g1.name]]:[])})),'Bonjour,\nVoici le '+t.toLowerCase()+' du '+dLong()+'.\nLe PDF est joint.')}
+/* ---------- Vue Entretiens d'un générateur ---------- */
+const geLine=p=>`<div class="gep c" style="padding:8px;margin:6px 0"><div class=r2><input class=ep_n placeholder="Pièce importante (ex : démarreur)" value="${esc(p&&p.n||'')}"><input class=ep_q type=number inputmode=decimal placeholder="Quantité" value="${esc(p&&p.q||'')}"></div><div class=r2 style="margin-top:6px"><input class=ep_r placeholder="Référence / n° de pièce" value="${esc(p&&p.ref||'')}"><input class=ep_m type=number inputmode=decimal placeholder="Prix unitaire" value="${esc(p&&p.m||'')}"></div><input class=ep_d style="margin-top:6px" placeholder="Description / motif du remplacement" value="${esc(p&&p.d||'')}"><button class=sm type=button onclick="this.closest('.gep').remove();geTot()">Retirer cette pièce</button></div>`;
+function geAddLine(){const d=document.createElement('div');d.innerHTML=geLine();$('#ge_pcs').appendChild(d.firstChild)}
+function geRead(){return [...document.querySelectorAll('#ge_pcs .gep')].map(r=>({n:r.querySelector('.ep_n').value.trim(),q:r.querySelector('.ep_q').value.trim(),ref:r.querySelector('.ep_r').value.trim(),m:r.querySelector('.ep_m').value.trim(),d:r.querySelector('.ep_d').value.trim()})).filter(p=>p.n)}
+function geTot(){const el=$('#ge_tot');if(!el)return;const g=gnG(V.gid)||{},pc=geRead().reduce((a,p)=>a+n(p.m)*(n(p.q)||1),0),mo=n(($('#ge_mo')||{}).value),au=n(($('#ge_au')||{}).value);el.innerHTML='Pièces : '+money(pc,g.cu)+' · Main d’œuvre : '+money(mo,g.cu)+' · Autres : '+money(au,g.cu)+'<br><b>Coût total : '+money(pc+mo+au,g.cu)+'</b>'}
+VIEWS.gne=function(){const g=gnG(V.gid);if(!g)return VIEWS.gnh();const L=geSorted(S.ge.filter(x=>x.gid===g.id)),i=gnInfo(g),e=V.add&&V.pe?S.ge.find(x=>x.id===V.pe):null,gv=f=>e?esc(e[f]==null?'':e[f]):'';
+const num=e?e.n:(Math.max(0,...L.map(p=>n(p.n)))+1),lastEnt=e?e.ent:([...S.ge,...S.gs].filter(p=>p.gid===g.id&&p.ent).map(p=>p.ent).pop()||''),techs=[...new Set(S.ge.concat(S.gs).map(p=>p.tech).filter(Boolean))],fourn=[...new Set(S.ge.map(p=>p.fourn).filter(Boolean))];
+const f=V.add?`<div class=c id=gef oninput="geTot()">${e?`<div class=note>${isAdmin()?'Administrateur principal : modifications sans limite.':'Modification n°'+(editsToday(e)+1)+' sur 3 aujourd’hui (maximum 3 par formulaire et par jour).'}</div>`:''}
+${entFld('ge_en',lastEnt)}
+<label>N° de l’entretien</label><input id=ge_n value="${num}" readonly>
+<label>Générateur</label><input value="${esc(g.name)}" readonly>
+<label>Date de l’entretien</label><input type=date id=ge_dt value="${e?esc(e.date):today()}" max="${today()}">
+<label>Type d’entretien</label><select id=ge_ty>${GETYPES.map(x=>`<option ${e&&e.type===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+<label>Compteur d’heures au moment de l’entretien (h)</label><input id=ge_h type=number inputmode=decimal value="${e?gv('h'):(i.cur||'')}">
+<label>Cause / panne constatée (si c’est une réparation)</label><input id=ge_ca value="${gv('cause')}">
+<label>Pièces importantes remplacées</label><div id=ge_pcs>${((e&&e.pieces&&e.pieces.length)?e.pieces:[{}]).map(geLine).join('')}</div><button class=sm type=button onclick="geAddLine()">+ Ajouter une autre pièce</button>
+<label>Description des travaux effectués</label><textarea id=ge_ds rows=4 placeholder="Détaillez ce qui a été fait, point par point">${gv('desc')}</textarea>
+<div class=r2><div><label>Main d’œuvre (${esc(g.cu)})</label><input id=ge_mo type=number inputmode=decimal value="${gv('mo')}"></div><div><label>Autres frais : transport, etc.</label><input id=ge_au type=number inputmode=decimal value="${gv('autres')}"></div></div>
+<div class=note id=ge_tot></div>
+<label>Fournisseur / lieu d’achat des pièces</label><input id=ge_fo list=ge_fl value="${gv('fourn')}"><datalist id=ge_fl>${fourn.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+<div class=r2><div><label>N° de facture / bon</label><input id=ge_fa value="${gv('fact')}"></div><div><label>Garantie des pièces (mois)</label><input id=ge_ga type=number inputmode=decimal value="${gv('garant')}"></div></div>
+<label>Technicien / prestataire</label><input id=ge_te list=ge_tl value="${gv('tech')}"><datalist id=ge_tl>${techs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+<label>Durée de l’intervention (heures)</label><input id=ge_du type=number inputmode=decimal value="${gv('duree')}">
+<label>Le technicien / fournisseur a-t-il été payé ?</label><select id=ge_py><option value="non" ${!e||e.paye!=='oui'?'selected':''}>Non, pas encore payé</option><option value="oui" ${e&&e.paye==='oui'?'selected':''}>Oui, payé</option></select>
+<label>Après l’entretien</label><select id=ge_et>${GEET.map(x=>`<option value="${x[0]}" ${(e?e.etat:'service')===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
+<div class=r2><div><label>Prochain entretien à (heures)</label><input id=ge_ph type=number inputmode=decimal value="${gv('proch')}" placeholder="${n(g.inter)?'Auto : compteur + '+g.inter:''}"></div><div><label>Ou à la date</label><input type=date id=ge_pd value="${gv('prochD')}"></div></div>
+<label>Noté par (facultatif)</label><input id=ge_sb value="${gv('saisi')}">
+<label>Observations</label><textarea id=ge_ob rows=2>${gv('obs')}</textarea>
+<button class="b ok" onclick="geSave()">Enregistrer l’entretien</button> <button class=sm onclick="V.pe=null;V.add=false;render()">Annuler</button></div>`:'';
+const cards=[...L].reverse().map(p=>{const cu=g.cu;return `<div class=c style="border-left:6px solid ${p.etat==='panne'?'#b42318':p.etat==='surv'?'#b45309':'#059669'}"><b>N° ${n(p.n)} · ${esc(p.type)}</b> <small>${sdf(p.date)}${p.h!==''&&p.h!=null?' · '+esc(p.h)+' h':''}</small>
+${gePcs(p).length?`<br><small>${gePcs(p).map(x=>'<b>'+(n(x.q)||1)+' x '+esc(x.n)+'</b>'+(x.ref?' ('+esc(x.ref)+')':'')+(x.d?' – '+esc(x.d):'')).join('<br>')}</small>`:''}${p.desc?`<br>${esc(p.desc)}`:''}<br><small>Coût total : <b>${money(geTotal(p),cu)}</b> · ${p.paye==='oui'?'Payé':'<b style="color:#b42318">Non payé</b>'}${p.fourn?' · '+esc(p.fourn):''}${p.fact?' · Facture '+esc(p.fact):''}<br>${esc(p.tech)||''}${p.saisi?' · Noté par '+esc(p.saisi):''} · <b>${geEt(p.etat)}</b></small><br><button class=sm onclick="geEdit('${p.id}')">${ic('edit',13)} Modifier</button> <button class=sm onclick="geDel('${p.id}')">${V.arm===p.id?'Confirmer ?':ic('x',13)+' Supprimer'}</button></div>`}).join('');
+return `<button class=bk onclick="go('gng',{gid:'${g.id}'})">← Retour au générateur</button><h1>Entretiens – ${esc(g.name)}</h1><small>${esc(g.site)} · Compteur actuel : ${i.cur} h${i.next?' · prochain entretien à '+i.next+' h':''}</small>${i.al?`<div class=c style="border-left:6px solid #b42318"><b style="color:#b42318">${i.al}</b></div>`:''}<br>
+<button class=b onclick="V.pe=null;V.add=!V.add;render();geTot()">+ Ajouter un entretien</button>${f}
+${L.length?pdfBtns('gnPdfGen'):''}${cards||'<p class=mu>Aucun entretien. Touchez « + Ajouter un entretien ».</p>'}`};
+function geEdit(id){const p=S.ge.find(x=>x.id===id);if(!p)return;if(editsToday(p)>=3)return toast(MSG,4500);V.pe=id;V.add=true;render();geTot();scrollTo(0,0)}
+function geSave(){const g=gnG(V.gid);if(!g)return;const v=i=>($('#'+i)?$('#'+i).value.trim():'');const ent=v('ge_en');if(!ent)return entNeed();const pieces=geRead();if(!pieces.length&&!v('ge_ds'))return toast('Notez au moins une pièce remplacée ou la description des travaux');
+const hh=v('ge_h');let ph=v('ge_ph');if(!ph&&n(g.inter)&&hh!==''&&GEMAINT.test(v('ge_ty')))ph=String(n(hh)+n(g.inter));
+const d={ent,date:v('ge_dt')||today(),type:v('ge_ty'),h:hh,cause:v('ge_ca'),pieces,desc:v('ge_ds'),mo:v('ge_mo'),autres:v('ge_au'),fourn:v('ge_fo'),fact:v('ge_fa'),garant:v('ge_ga'),tech:v('ge_te'),duree:v('ge_du'),paye:v('ge_py')==='oui'?'oui':'non',etat:v('ge_et'),proch:ph,prochD:v('ge_pd'),saisi:v('ge_sb'),obs:v('ge_ob')};
+if(V.pe){const p=S.ge.find(x=>x.id===V.pe);if(!p)return;if(editsToday(p)>=3)return toast(MSG,4500);const k=editsToday(p)+1;Object.assign(p,d);p.ec={d:today(),n:k};logA('Modification n°'+k+' – entretien générateur : '+g.name);V.pe=null;V.add=false;save();toast('Entretien modifié ('+(isAdmin()?'administrateur, sans limite':k+'/3 aujourd’hui')+')');return render()}
+const num=Math.max(0,...S.ge.filter(p=>p.gid===g.id).map(p=>n(p.n)))+1;S.ge.push({id:uid(),gid:g.id,n:num,...d});logA('Nouvel entretien générateur – '+g.name+' – '+d.type);V.add=false;save();toast('Entretien n° '+num+' enregistré. Vous pouvez en ajouter un autre.');render()}
+function geDel(id){if(V.arm===id){trashAdd('ge',S.ge.find(x=>x.id===id));S.ge=S.ge.filter(x=>x.id!==id);logA('Suppression – entretien de générateur');V.arm=null;save();toast('Supprimé. Récupérable dans Éléments supprimés.',4000)}else V.arm=id;render()}
+/* Liens depuis la page du générateur */
+{const _g=VIEWS.gng;VIEWS.gng=function(){const g=gnG(V.gid);let h=_g();if(!g)return h;const k=S.ge.filter(x=>x.gid===g.id).length;
+return h.replace('<button class=b onclick="V.pe=null;V.add=!V.add;render()">+ Ajouter un suivi</button>',`<button class=b onclick="go('gne',{gid:'${g.id}',add:false,pe:null})">Entretiens (${k}) – formulaire des entretiens</button> <button class=b onclick="V.pe=null;V.add=!V.add;render()">+ Ajouter un suivi (relevé)</button>`)}}
+/* Tableau de bord : section Entretiens */
+{const _d=VIEWS.dgn;VIEWS.dgn=function(){let h=_d();const per=V.per||'jour',gg=V.gg||'',L=geSorted(gePer(per).filter(o=>!gg||o.gid===gg));const g1=gg?gnG(gg):null,cu=g1?g1.cu:'USD';
+const rows=L.map((o,i)=>{const g=gnG(o.gid)||{},c=g.cu||'USD';return `<tr><td>${i+1}</td><td>${sdf(o.date)}</td><td class=l><b>${esc(g.name||'')}</b><br>${esc(o.type)}<br><small>${esc(o.tech)||''}</small></td><td>${o.h!==''&&o.h!=null?esc(o.h):'-'}</td><td class=l><small>${gePcs(o).map(p=>'<b>'+(n(p.q)||1)+' x '+esc(p.n)+'</b>'+(p.ref?' ('+esc(p.ref)+')':'')+(p.d?' – '+esc(p.d):'')+(n(p.m)?' – '+money(n(p.m)*(n(p.q)||1),c):'')).join('<br>')||'-'}</small></td><td class=l><small>${[o.cause&&'Cause : '+esc(o.cause),o.desc&&esc(o.desc),o.duree&&'Durée : '+esc(o.duree)+' h'].filter(Boolean).join('<br>')||'-'}</small></td><td>${money(geTotal(o),c)}</td><td class=l><small>${[o.fourn&&esc(o.fourn),o.fact&&'Facture : '+esc(o.fact)].filter(Boolean).join('<br>')}<br>${o.paye==='oui'?'Payé':'<b style="color:#b42318">Non payé</b>'}</small></td><td>${o.garant?esc(o.garant)+' mois':'-'}</td><td><b>${geEt(o.etat)}</b></td><td>${o.proch?esc(o.proch)+' h':''}${o.prochD?'<br>'+sdf(o.prochD):''}${!o.proch&&!o.prochD?'-':''}</td></tr>`}).join('');
+const sy=geSyn(L,cu).map(([k,v])=>`<tr><td class=l><b>${k}</b></td><td class=l>${esc(v)}</td></tr>`).join('');
+const blk=`<h2 style="margin-top:16px">Entretiens</h2><div class=tw><table><thead><tr><th>N°</th><th>Date</th><th>Générateur / Type / Technicien</th><th>Compteur (h)</th><th>Pièces importantes remplacées</th><th>Description des travaux / Cause</th><th>Coût total</th><th>Fournisseur / Facture / Payé</th><th>Garantie</th><th>Après l’entretien</th><th>Prochain entretien</th></tr></thead><tbody>${rows||'<tr><td colspan=11>Aucun entretien sur cette période.</td></tr>'}</tbody></table></div>${L.length?`<div class=sec><h3>Synthèse des entretiens</h3><div class=tw><table><tbody>${sy}</tbody></table></div></div>`:''}`;
+return h.replace('<button class="b rd" style="width:100%" onclick="gnPdfDash()">',blk+'<button class="b rd" style="width:100%" onclick="gnPdfDash()">')}}
 
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
