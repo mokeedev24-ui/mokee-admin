@@ -65,6 +65,8 @@ export default{async fetch(req,env){
   const salt=rnd(12);await env.DB.prepare('UPDATE users SET salt=?,hash=? WHERE id=?').bind(salt,await sha(salt+':'+b.pw),u.id).run();await env.DB.prepare('DELETE FROM sessions WHERE uid=?').bind(u.id).run();return J({ok:true})}
  if(p==='/users/active'&&req.method==='POST'){if(me.role!=='admin')return ERR('Réservé à l’administrateur.',403);const u=await env.DB.prepare('SELECT * FROM users WHERE id=? AND cid=?').bind(String(b.id||''),me.cid).first();if(!u||u.id===me.id)return ERR('Action impossible');
   await env.DB.prepare('UPDATE users SET active=? WHERE id=?').bind(b.active?1:0,u.id).run();if(!b.active)await env.DB.prepare('DELETE FROM sessions WHERE uid=?').bind(u.id).run();return J({ok:true})}
+ if(p==='/users/delete'&&req.method==='POST'){if(me.role!=='admin')return ERR('Réservé à l’administrateur.',403);const u=await env.DB.prepare('SELECT * FROM users WHERE id=? AND cid=?').bind(String(b.id||''),me.cid).first();if(!u||u.id===me.id||u.role==='admin')return ERR('Action impossible');
+  await env.DB.prepare('DELETE FROM sessions WHERE uid=?').bind(u.id).run();await env.DB.prepare('DELETE FROM users WHERE id=?').bind(u.id).run();return J({ok:true})}
  if(p==='/logout'&&req.method==='POST'){const t=(req.headers.get('authorization')||'').slice(7);await env.DB.prepare('DELETE FROM sessions WHERE th=?').bind(await sha(t)).run();return J({ok:true})}
  if(p==='/sync'&&req.method==='POST'){const since=Number(b.since)||0,ch=Array.isArray(b.changes)?b.changes.slice(0,300):[];const rejected=[];const ok=[];
   for(const c of ch){if(!c||!canWrite(me,c.col)||!c.id||typeof c.id!=='string'||c.id.length>64){rejected.push(c&&c.id);continue}

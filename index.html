@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="49"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="50"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2653,7 +2653,7 @@ async function cUserPw(id){const u=(CL.users||[]).find(x=>x.id===id);if(!u)retur
 async function cUserAct(id,on){try{await cApi('/users/active',{id,active:on});logA((on?'Compte réactivé – ':'Compte désactivé – ')+id);await cUsersLoad()}catch(e){toast(e.message,4500)}}
 function cUsersBlock(){if(!cOn()||cRole()!=='admin')return '';if(!CL.users&&!V.cuLoading){V.cuLoading=1;cUsersLoad()}
 const tmp=V.cuTmp?`<div class=c style="border-left:6px solid #059669"><b>Mot de passe provisoire de ${esc(V.cuTmp.nm)}</b><br><span style="font-size:20px;font-weight:800">${esc(V.cuTmp.pw)}</span><br><small>Communiquez-le avec l’adresse ${esc(V.cuTmp.em)}. Il ne sera plus affiché. La personne pourra le changer dans son profil.</small></div>`:'';
-const L=(CL.users||[]).map(u=>`<div class=c><b>${esc(u.name)}</b> <small>${esc(cRoleL(u.role))}${u.active?'':' · compte désactivé'}</small><br><small>${esc(u.email)}</small>${u.role==='admin'?'':`<br><button class=sm onclick="cUserPw('${u.id}')">${V.arm==='cp'+u.id?'Confirmer ?':'Nouveau mot de passe'}</button> <button class=sm onclick="cUserAct('${u.id}',${u.active?0:1})">${u.active?'Désactiver':'Réactiver'}</button>`}</div>`).join('');
+const L=(CL.users||[]).map(u=>`<div class=c><b>${esc(u.name)}</b> <small>${esc(cRoleL(u.role))}${u.active?'':' · compte désactivé'}</small><br><small>${esc(u.email)}</small>${u.role==='admin'?'':`<br><button class=sm onclick="cUserPw('${u.id}')">${V.arm==='cp'+u.id?'Confirmer ?':'Nouveau mot de passe'}</button> <button class=sm onclick="cUserAct('${u.id}',${u.active?0:1})">${u.active?'Désactiver':'Réactiver'}</button> <button class=sm style="color:#b42318" onclick="cUserDel('${u.id}')">${V.arm==='cd'+u.id?'Confirmer la suppression ?':'Supprimer'}</button>`}</div>`).join('');
 return `<h2 style="margin-top:20px">Comptes d’accès de l’entreprise</h2><p class=small>Créez les accès des cadres, des responsables de la maintenance et des prestataires. Chacun voit uniquement ce que son rôle permet.</p>${tmp}
 <div class=c><label>Nom complet</label><input id=cu_n><label>Adresse e-mail</label><input id=cu_e type=email><label>Rôle</label><select id=cu_r>${CROLES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('')}</select><button class="b ok" onclick="cUserAdd()">Créer l’accès</button></div>${V.cuErr?`<div class=aerr>${esc(V.cuErr)}</div>`:''}${L||'<p class=mu>Chargement…</p>'}`}
 {const _e=VIEWS.eq;VIEWS.eq=function(){return _e()+cUsersBlock()}}
@@ -2668,6 +2668,8 @@ try{const x=$('#app');if(x&&x.firstElementChild&&x.firstElementChild.dataset&&x.
 {const _c=chrome;chrome=function(){_c();const r=(typeof cRole==='function'&&cOn())?cRole():null;if(r&&r!=='admin'&&r!=='cadre')return;const rt=document.querySelector('#top .rt');if(!rt||rt.querySelector('.eqb'))return;const b=document.createElement('button');b.className='ib eqb';b.setAttribute('aria-label','Équipe de l’entreprise');b.title='Équipe de l’entreprise';b.setAttribute('onclick',"go('eq')");b.innerHTML=ic('users',24);rt.insertBefore(b,rt.firstChild)}}
 {const _h=VIEWS.home;VIEWS.home=function(){let h=_h();const r=(typeof cRole==='function'&&cOn())?cRole():null;const keepPrest=r==='prestataire';
 return h.replace(/<button class="t[^"]*" onclick="go\('(prh|gnh|eq)'\)">[\s\S]*?<\/button>/g,(m,pg)=>(keepPrest&&pg==='prh')?m:'')}}
+/* ===== V50 : suppression d'un membre par l'administrateur ===== */
+async function cUserDel(id){const u=(CL.users||[]).find(x=>x.id===id);if(!u)return;if(V.arm!=='cd'+id){V.arm='cd'+id;toast('Touchez encore pour supprimer définitivement l’accès de '+u.name+'.',4000);return render()}V.arm=null;try{await cApi('/users/delete',{id});logA('Accès supprimé – '+u.name);toast('Accès supprimé : '+u.name,3500);await cUsersLoad()}catch(e){toast(e.message,4500)}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
