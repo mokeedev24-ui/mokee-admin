@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="49"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -1753,7 +1753,7 @@ say('Nouvelle version '+v+' trouvée : mise à jour en cours… Vos données son
 if(v&&v<=APPV)return say('Votre application est à jour (version '+APPV+').');
 if(manual){say('Rechargement pour obtenir la dernière version… Vos données sont conservées.');setTimeout(updNow,900)}}
 {const _p=VIEWS.profil;VIEWS.profil=function(){return _p()+`<div class=sec><h3>Mise à jour</h3><p class=small id=upd_s>Version installée : ${APPV}. L’application se met à jour toute seule dès qu’une nouvelle version est publiée.</p><button class=sm onclick="updCheck(1)">${ic('dl',14)} Mettre à jour l’application</button></div>`}}
-setTimeout(()=>updCheck(0),5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck(0)});setInterval(()=>updCheck(0),30*60*1000);
+setTimeout(()=>updCheck(0),5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck(0)});setInterval(()=>updCheck(0),10*60*1000);
 /* 4. Téléphone : pas de mode ordinateur */
 const isPhone=()=>isTouch()&&Math.min(screen.width,screen.height)<700;
 if(isPhone()&&DV.mode!=='auto'){DV.mode='auto';try{localStorage.setItem('mk_mode','auto')}catch(e){}applyMode()}
@@ -2664,6 +2664,10 @@ async function cChangePw(){const o=$('#cp_o').value,n1=$('#cp_n').value;if(!o||n
 if(cOn())setTimeout(()=>cKick(0),800);
 try{const x=$('#app');if(x&&x.firstElementChild&&x.firstElementChild.dataset&&x.firstElementChild.dataset.g==='auth')x.innerHTML=authView()}catch(e){}
 
+/* ===== V48 : navigation — icône Équipe en haut, tuiles retirées de l'accueil ===== */
+{const _c=chrome;chrome=function(){_c();const r=(typeof cRole==='function'&&cOn())?cRole():null;if(r&&r!=='admin'&&r!=='cadre')return;const rt=document.querySelector('#top .rt');if(!rt||rt.querySelector('.eqb'))return;const b=document.createElement('button');b.className='ib eqb';b.setAttribute('aria-label','Équipe de l’entreprise');b.title='Équipe de l’entreprise';b.setAttribute('onclick',"go('eq')");b.innerHTML=ic('users',24);rt.insertBefore(b,rt.firstChild)}}
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();const r=(typeof cRole==='function'&&cOn())?cRole():null;const keepPrest=r==='prestataire';
+return h.replace(/<button class="t[^"]*" onclick="go\('(prh|gnh|eq)'\)">[\s\S]*?<\/button>/g,(m,pg)=>(keepPrest&&pg==='prh')?m:'')}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
