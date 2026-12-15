@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="47"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2574,7 +2574,7 @@ function eqDel(id){if(V.arm==='eq'+id){trashAdd('eq',S.team.find(x=>x.id===id));
 {const _h=VIEWS.home;VIEWS.home=function(){return _h().replace(/(<button class="t[^"]*" onclick="go\('gnh'\)">[\s\S]*?<\/button>)/,'$1'+tile("go('eq')",ic('users',34),'Équipe de l’entreprise',''))}}
 
 /* ===== V47 : Espace entreprise en ligne (comptes, rôles, synchronisation) ===== */
-const CLOUD_DEF='';
+const CLOUD_DEF='https://mokee-sync.mokeedev24.workers.dev';
 const SYNC_COLS=['ops','groups','pl','bo','biens','contacts','tasks','fourn','plans','cais','dv','pay','edl','arc','pr','prg','prc','gn','gs','ge','team'];
 const CK='mk_cloud',CHK='mk_ch';
 const cLoad=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){return {}}};
