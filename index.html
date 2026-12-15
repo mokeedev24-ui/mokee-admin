@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="46"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="47"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2572,6 +2572,97 @@ if(V.ee){const t=S.team.find(x=>x.id===V.ee);if(!t)return;if(editsToday(t)>=3)re
 S.team.push({id:uid(),...d});V.add=false;logA('Nouveau membre de l’équipe – '+nom);save();toast('Ajouté');render()}
 function eqDel(id){if(V.arm==='eq'+id){trashAdd('eq',S.team.find(x=>x.id===id));S.team=S.team.filter(x=>x.id!==id);logA('Suppression – membre de l’équipe');V.arm=null;save();toast('Supprimé. Récupérable dans Éléments supprimés.',4000)}else V.arm='eq'+id;render()}
 {const _h=VIEWS.home;VIEWS.home=function(){return _h().replace(/(<button class="t[^"]*" onclick="go\('gnh'\)">[\s\S]*?<\/button>)/,'$1'+tile("go('eq')",ic('users',34),'Équipe de l’entreprise',''))}}
+
+/* ===== V47 : Espace entreprise en ligne (comptes, rôles, synchronisation) ===== */
+const CLOUD_DEF='';
+const SYNC_COLS=['ops','groups','pl','bo','biens','contacts','tasks','fourn','plans','cais','dv','pay','edl','arc','pr','prg','prc','gn','gs','ge','team'];
+const CK='mk_cloud',CHK='mk_ch';
+const cLoad=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){return {}}};
+let CL=cLoad(),CH={};try{CH=JSON.parse(localStorage.getItem(CHK)||'{}')}catch(e){CH={}}
+const cStore=()=>{try{localStorage.setItem(CK,JSON.stringify(CL));localStorage.setItem(CHK,JSON.stringify(CH))}catch(e){}};
+const cUrl=()=>(CL.url||CLOUD_DEF||'').replace(/\/+$/,'');
+const cOn=()=>!!(CL.token&&cUrl());
+const cRole=()=>cOn()&&CL.user?CL.user.role:'';
+const cHash=async(email,pw)=>pwHash(pw,b64e(new TextEncoder().encode('mokee:'+String(email).toLowerCase())));
+async function cApi(path,body,method){const h={'content-type':'application/json'};if(CL.token)h.authorization='Bearer '+CL.token;
+ const r=await fetch(cUrl()+path,{method:method||(body===undefined?'GET':'POST'),headers:h,body:body===undefined?undefined:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&CL.token&&path!=='/login'){CL.expired=true;cStore()}if(!r.ok)throw Object.assign(new Error(j.error||'Erreur du service ('+r.status+')'),{status:r.status});return j}
+/* ---------- moteur de synchronisation ---------- */
+function chs(o){const s=JSON.stringify(o);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length}
+function cDiff(){const ch=[];SYNC_COLS.forEach(c=>{const L=Array.isArray(S[c])?S[c]:null;if(!L)return;const m=CH[c]=CH[c]||{};const seen={};L.forEach(o=>{if(!o||typeof o!=='object')return;if(!o.id)o.id=uid();seen[o.id]=1;const h=chs(o);if(m[o.id]!==h)ch.push({col:c,id:o.id,data:o,h})});Object.keys(m).forEach(id=>{if(!seen[id])ch.push({col:c,id,del:1})})});return ch}
+let cBusy=false,cTimer=null,cLastErr='',cLastOk=0;
+function cKick(ms){if(!cOn())return;clearTimeout(cTimer);cTimer=setTimeout(cSync,ms==null?1500:ms)}
+async function cSync(){if(!cOn()||cBusy||CL.expired||(navigator.onLine===false))return;cBusy=true;let touched=false;
+ try{for(let it=0;it<6;it++){let all=cDiff(),pk=[],sz=0;for(const c of all){const l=c.del?50:JSON.stringify(c.data).length;if(pk.length&&(sz+l>1500000||pk.length>=150))break;pk.push(c);sz+=l}
+  const j=await cApi('/sync',{since:CL.since||0,changes:pk.map(c=>c.del?{col:c.col,id:c.id,del:1}:{col:c.col,id:c.id,data:c.data})});
+  pk.forEach(c=>{const m=CH[c.col]=CH[c.col]||{};if(c.del)delete m[c.id];else m[c.id]=c.h});
+  (j.changes||[]).forEach(r=>{if(!SYNC_COLS.includes(r.col)||!Array.isArray(S[r.col]))return;const m=CH[r.col]=CH[r.col]||{},i=S[r.col].findIndex(o=>o&&o.id===r.id);
+   if(r.del){if(i>=0&&(m[r.id]===undefined||m[r.id]===chs(S[r.col][i]))){S[r.col].splice(i,1);touched=true}delete m[r.id];return}
+   if(i>=0){if(m[r.id]!==undefined&&m[r.id]!==chs(S[r.col][i]))return;S[r.col][i]=r.data}else S[r.col].push(r.data);m[r.id]=chs(r.data);touched=true});
+  CL.since=j.cursor;cLastErr='';cLastOk=Date.now();if(!j.more&&!all.slice(pk.length).length)break}
+  cStore();if(touched){try{localStorage.setItem('mk',JSON.stringify(S))}catch(e){}cRefresh()}}
+ catch(e){cLastErr=e.message||'Hors ligne'}finally{cBusy=false}}
+function cRefresh(){const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(!V.add&&!typing&&!document.querySelector('#app canvas.pad')){try{render()}catch(e){}}}
+{const _s=syncSoon;syncSoon=function(){try{_s.apply(this,arguments)}catch(e){}cKick()}}
+setInterval(()=>cKick(0),20000);addEventListener('online',()=>cKick(0));document.addEventListener('visibilitychange',()=>{if(!document.hidden)cKick(0)});
+/* ---------- rôles ---------- */
+const PG_PREST=['home','a1','a2','a3','prh','prg','dpr','profil','aide','set','notif'];
+const PG_RESP=['home','a1','a2','a3','mod','grp','form','dsel','dash','rap','mrap','dos','dosl','prh','prg','dpr','prr','gnh','gng','dgn','gne','eq','profil','aide','set','notif','hist','trash','pl','plc','dpl'];
+const cAllow=pg=>{const r=cRole();if(!r||r==='admin'||r==='cadre')return true;return (r==='prestataire'?PG_PREST:PG_RESP).includes(pg)};
+{const _go=go;go=function(p,x){if(!cAllow(p)){toast('Cette page n’est pas accessible avec votre rôle.',3500);return}return _go.apply(this,arguments)}}
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(!cOn())return h;h=h.replace(/<button class="t[^"]*" onclick="go\('(\w+)'[^"]*">[\s\S]*?<\/button>/g,(m,pg)=>cAllow(pg)?m:'');
+const rl={admin:'Administrateur',cadre:'Cadre',responsable:'Responsable de la maintenance',prestataire:'Prestataire'}[cRole()]||'';
+const st=CL.expired?'<b style="color:#b42318">Session expirée : reconnectez-vous pour synchroniser.</b>':(cLastErr?'Hors ligne : '+esc(cLastErr)+' · '+cDiff().length+' modification(s) en attente':(cLastOk?'Synchronisé':'Synchronisation…'));
+return `<div class=note style="margin-bottom:8px"><b>${esc((CL.company||{}).name||'')}</b> · ${esc(rl)} · ${esc((CL.user||{}).name||'')}<br><small>${st}</small></div>`+h}}
+/* ---------- connexion / création de compte entreprise ---------- */
+function cCfgBlock(){return `<div class=c style="margin-top:10px"><small>Service en ligne de l’entreprise (adresse à saisir une seule fois)</small><input id=cf_u placeholder="https://mokee-sync.votre-compte.workers.dev"><button class=sm onclick="cCfgSave()">Activer le service en ligne</button><div id=cf_e class=aerr></div></div>`}
+async function cCfgSave(){const u=($('#cf_u').value||'').trim().replace(/\/+$/,'');if(!/^(https:\/\/|http:\/\/localhost[:\/]|http:\/\/127\.0\.0\.1[:\/])/.test(u))return $('#cf_e').textContent='L’adresse doit commencer par https://';try{const r=await fetch(u+'/');const j=await r.json();if(!j.ok)throw 0}catch(e){return $('#cf_e').textContent='Service introuvable à cette adresse.'}CL.url=u;cStore();$('#app').innerHTML=authView()}
+function cAuthView(){const t=A.tab,up=t==='up',fg=t==='forgot';
+if(A.rec)return `<div class=auth data-g=auth><div class=ah><div class=al>${ic('site',34)}</div><h1>Compte créé</h1></div><div class=c><h3 style="margin:4px 0">Code de récupération</h3><p class=small>Conservez ce code en lieu sûr (papier, coffre). Il permet à l’administrateur de recréer son mot de passe s’il l’oublie. Il ne sera plus affiché.</p><div style="font-size:22px;font-weight:800;text-align:center;letter-spacing:1px;margin:12px 0">${esc(A.rec)}</div><button class="b ok" onclick="cRecDone()">J’ai noté ce code, continuer</button></div></div>`;
+const mail=`<label>Adresse e-mail</label><input id=au_e type=email autocomplete=email inputmode=email placeholder="nom@entreprise.com" value="${esc(A.email||'')}">`;let body;
+if(fg)body=`<h3 style="margin:4px 0">Mot de passe oublié (administrateur)</h3><p class=small>Utilisez le code de récupération reçu à la création du compte de l’entreprise. Les autres utilisateurs demandent un nouveau mot de passe à leur administrateur.</p>${mail}<label>Code de récupération</label><input id=au_r placeholder="XXXX-XXXX-XXXX-XXXX"><label>Nouveau mot de passe</label><div class=pwr><input id=au_p type=password autocomplete=new-password placeholder="Au moins 8 caractères"><button type=button class=sm onclick="authEye()">Afficher</button></div><div id=au_err class=aerr>${esc(A.err)}</div><button class="b ok" id=au_go onclick="cReset()">Réinitialiser</button><a href="#" onclick="authTab('in');return false">← Retour à la connexion</a>`;
+else body=`<div class=seg><button class="${!up?'on':''}" onclick="authTab('in')">Se connecter</button><button class="${up?'on':''}" onclick="authTab('up')">Créer le compte de l’entreprise</button></div>
+${up?`<label>Nom de l’entreprise</label><input id=au_co placeholder="Ex : B IMMO" value="${esc(A.co||'')}"><label>Votre nom complet (administrateur)</label><input id=au_n value="${esc(A.nm||'')}">`:''}${mail}
+<label>Mot de passe</label><div class=pwr><input id=au_p type=password autocomplete=${up?'new-password':'current-password'} placeholder="Mot de passe" onkeydown="if(event.key==='Enter')cGo()"><button type=button class=sm onclick="authEye()">Afficher</button></div>
+${up?`<label>Confirmer le mot de passe</label><input id=au_c type=password autocomplete=new-password placeholder="Confirmer le mot de passe">`:''}
+<div id=au_err class=aerr>${esc(A.err)}</div><button class="b ok" id=au_go onclick="cGo()">${up?'Créer le compte de l’entreprise':'Se connecter'}</button>${up?'':`<div style="text-align:center;margin-top:8px"><a href="#" onclick="authTab('forgot');return false">Mot de passe oublié ?</a></div>`}`;
+return `<div class=auth data-g=auth><div class=ah><div class=al>${ic('site',34)}</div><h1>Mokee-Admin</h1><p>Espace réservé aux entreprises</p></div><div class=c>${body}</div></div>`}
+{const _av=authView;authView=function(){if(!cUrl())return _av().replace(/<\/div>$/,'')+cCfgBlock()+'</div>';return cAuthView()}}
+function cShadow(u,co){S.accts=S.accts||[];let a=S.accts.find(x=>x.id===u.id);if(!a){a={id:u.id,email:u.email,prov:'cloud',created:today(),done:true,p:{}};S.accts.push(a)}a.email=u.email;a.role=u.role==='admin'?'admin':'';a.cloudRole=u.role;a.done=true;a.p=Object.assign(a.p||{},{nom:u.name,mail:u.email});return a}
+function cStart(j,first){const prev=CL.user&&CL.user.id,same=prev===j.user.id;
+if(!same||first){const keep=first||(j.user.role==='admin'&&!prev);if(!keep)SYNC_COLS.forEach(c=>{if(Array.isArray(S[c]))S[c]=[]});CH={}}
+CL={url:cUrl(),token:j.token,user:j.user,company:j.company,since:(same&&!first)?(CL.since||0):0};const a=cShadow(j.user,j.company);cStore();save();return a}
+async function cGo(){const up=A.tab==='up',e=($('#au_e').value||'').trim().toLowerCase(),p=$('#au_p').value;A.email=e;A.err='';if(!okMail(e))return aerr('Entrez une adresse e-mail valide.');if(!p)return aerr('Entrez le mot de passe.');
+let co='',nm='';if(up){co=($('#au_co').value||'').trim();nm=($('#au_n').value||'').trim();A.co=co;A.nm=nm;if(!co)return aerr('Écrivez le nom de l’entreprise.');if(!nm)return aerr('Écrivez votre nom complet.');if(p.length<8)return aerr('Le mot de passe doit contenir au moins 8 caractères.');if(p!==$('#au_c').value)return aerr('Les deux mots de passe sont différents.')}
+$('#au_go').disabled=true;try{const pw=await cHash(e,p);const j=up?await cApi('/company',{company:co,name:nm,email:e,pw}):await cApi('/login',{email:e,pw});
+const a=cStart(j,up);if(up){A.rec=j.recovery;A.pend=a.id;$('#app').innerHTML=authView();return}sesSet(a.id);applyAcct(a);A={tab:'in',err:'',email:'',fails:0,until:0,reset:false};V.p='home';render();cKick(0)}
+catch(x){aerr(x.status?x.message:'Impossible de joindre le service. Vérifiez votre connexion.')}}
+function cRecDone(){const id=A.pend;A={tab:'in',err:'',email:'',fails:0,until:0,reset:false};sesSet(id);const a=(S.accts||[]).find(x=>x.id===id);if(a)applyAcct(a);V.p='home';render();cKick(0)}
+async function cReset(){const e=($('#au_e').value||'').trim().toLowerCase(),r=($('#au_r').value||'').trim(),p=$('#au_p').value;A.email=e;if(!okMail(e))return aerr('Entrez une adresse e-mail valide.');if(!r)return aerr('Entrez le code de récupération.');if(p.length<8)return aerr('Le mot de passe doit contenir au moins 8 caractères.');
+$('#au_go').disabled=true;try{await cApi('/reset',{email:e,recovery:r,pw:await cHash(e,p)});A.tab='in';A.err='';toast('Mot de passe réinitialisé. Connectez-vous.',4000);$('#app').innerHTML=authView()}catch(x){aerr(x.status?x.message:'Impossible de joindre le service.')}}
+{const _lo=logout;logout=function(){if(cOn()){try{cApi('/logout',{}).catch(()=>{})}catch(e){}CL.token='';CL.expired=false;cStore()}return _lo.apply(this,arguments)}}
+/* ---------- gestion des utilisateurs (administrateur) et mot de passe ---------- */
+const CROLES=[['cadre','Cadre de l’entreprise'],['responsable','Responsable de la maintenance'],['prestataire','Prestataire']];
+const cRoleL=r=>({admin:'Administrateur',cadre:'Cadre',responsable:'Responsable de la maintenance',prestataire:'Prestataire'}[r]||r);
+const cTmp=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';const a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(v=>c[v%c.length]).join('')};
+async function cUsersLoad(){try{const j=await cApi('/users');CL.users=j.users;V.cuErr=''}catch(e){V.cuErr=e.message}try{render()}catch(e){}}
+async function cUserAdd(){const nm=($('#cu_n').value||'').trim(),em=($('#cu_e').value||'').trim().toLowerCase(),ro=$('#cu_r').value;if(!nm||!okMail(em))return toast('Écrivez le nom et une adresse e-mail valide');const pw=cTmp();
+try{await cApi('/users',{name:nm,email:em,role:ro,pw:await cHash(em,pw)});if(!S.team.some(t=>String(t.mail||'').toLowerCase()===em)){S.team.push({id:uid(),nom:nm,fn:ro==='prestataire'?'Prestataire':ro==='responsable'?'Responsable de la maintenance':'Cadre de l’entreprise',poste:'',tel:'',mail:em});save()}
+V.cuTmp={nm,em,pw};logA('Nouveau compte – '+cRoleL(ro)+' : '+nm);await cUsersLoad()}catch(e){toast(e.message,4500)}}
+async function cUserPw(id){const u=(CL.users||[]).find(x=>x.id===id);if(!u)return;if(V.arm!=='cp'+id){V.arm='cp'+id;toast('Touchez encore pour créer un nouveau mot de passe provisoire.',3500);return render()}V.arm=null;const pw=cTmp();try{await cApi('/users/pw',{id,pw:await cHash(u.email,pw)});V.cuTmp={nm:u.name,em:u.email,pw};logA('Mot de passe réinitialisé – '+u.name);render()}catch(e){toast(e.message,4500)}}
+async function cUserAct(id,on){try{await cApi('/users/active',{id,active:on});logA((on?'Compte réactivé – ':'Compte désactivé – ')+id);await cUsersLoad()}catch(e){toast(e.message,4500)}}
+function cUsersBlock(){if(!cOn()||cRole()!=='admin')return '';if(!CL.users&&!V.cuLoading){V.cuLoading=1;cUsersLoad()}
+const tmp=V.cuTmp?`<div class=c style="border-left:6px solid #059669"><b>Mot de passe provisoire de ${esc(V.cuTmp.nm)}</b><br><span style="font-size:20px;font-weight:800">${esc(V.cuTmp.pw)}</span><br><small>Communiquez-le avec l’adresse ${esc(V.cuTmp.em)}. Il ne sera plus affiché. La personne pourra le changer dans son profil.</small></div>`:'';
+const L=(CL.users||[]).map(u=>`<div class=c><b>${esc(u.name)}</b> <small>${esc(cRoleL(u.role))}${u.active?'':' · compte désactivé'}</small><br><small>${esc(u.email)}</small>${u.role==='admin'?'':`<br><button class=sm onclick="cUserPw('${u.id}')">${V.arm==='cp'+u.id?'Confirmer ?':'Nouveau mot de passe'}</button> <button class=sm onclick="cUserAct('${u.id}',${u.active?0:1})">${u.active?'Désactiver':'Réactiver'}</button>`}</div>`).join('');
+return `<h2 style="margin-top:20px">Comptes d’accès de l’entreprise</h2><p class=small>Créez les accès des cadres, des responsables de la maintenance et des prestataires. Chacun voit uniquement ce que son rôle permet.</p>${tmp}
+<div class=c><label>Nom complet</label><input id=cu_n><label>Adresse e-mail</label><input id=cu_e type=email><label>Rôle</label><select id=cu_r>${CROLES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('')}</select><button class="b ok" onclick="cUserAdd()">Créer l’accès</button></div>${V.cuErr?`<div class=aerr>${esc(V.cuErr)}</div>`:''}${L||'<p class=mu>Chargement…</p>'}`}
+{const _e=VIEWS.eq;VIEWS.eq=function(){return _e()+cUsersBlock()}}
+async function cChangePw(){const o=$('#cp_o').value,n1=$('#cp_n').value;if(!o||n1.length<8)return toast('Ancien mot de passe et nouveau (8 caractères minimum) requis');try{const em=CL.user.email;await cApi('/pw',{old:await cHash(em,o),pw:await cHash(em,n1)});toast('Mot de passe modifié.',3500);$('#cp_o').value='';$('#cp_n').value=''}catch(e){toast(e.message,4500)}}
+{const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();if(!cOn())return h;return h+`<div class=c><b>Sécurité du compte en ligne</b><br><small>${esc((CL.user||{}).email||'')} · ${esc(cRoleL(cRole()))}</small><label>Ancien mot de passe</label><input id=cp_o type=password autocomplete=current-password><label>Nouveau mot de passe</label><input id=cp_n type=password autocomplete=new-password placeholder="8 caractères minimum"><button class="b ok" onclick="cChangePw()">Changer le mot de passe</button></div>`}}
+/* prestataire : son nom est proposé automatiquement */
+{const _g=VIEWS.prg;VIEWS.prg=function(){let h=_g();if(cRole()==='prestataire'&&!V.pe)h=h.replace('<input id=pr_p list=prpl value="">','<input id=pr_p list=prpl value="'+esc((CL.user||{}).name||'')+'">');return h}}
+if(cOn())setTimeout(()=>cKick(0),800);
+try{const x=$('#app');if(x&&x.firstElementChild&&x.firstElementChild.dataset&&x.firstElementChild.dataset.g==='auth')x.innerHTML=authView()}catch(e){}
 
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
