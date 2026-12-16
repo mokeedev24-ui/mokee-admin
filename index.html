@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="59"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="60"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2838,7 +2838,7 @@ async function plAnDel(id){try{await cApi('/platform/announce/del',{key:PL.key,i
 if(PL.sec==='ent')return hd+h.slice(i+5);
 const err=`<div class=aerr>${esc(PL.err)}</div>`;let body='';
 if(PL.sec==='stat'){const s=PL.st;body=!s?'<p class=mu>Chargement…</p>':`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${[['Entreprises',s.companies],['Actives',s.active],['En attente',s.pending],['Actives sur 30 jours',s.act30],['Utilisateurs',s.users],['Enregistrements',s.records],['Données stockées',szf(s.bytes)],['Abonnements expirant sous 7 j',s.exp7]].map(x=>`<div class=c style="padding:10px"><small>${x[0]}</small><br><b style="font-size:20px">${x[1]}</b></div>`).join('')}</div><div class=c><b>Nouvelles inscriptions par mois</b>${(()=>{const k=Object.keys(s.months),mx=Math.max(1,...k.map(x=>s.months[x]));return k.map(x=>`<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><small style="width:62px">${x}</small><div style="flex:1;background:#e8ecf3;border-radius:4px;height:14px"><div style="width:${s.months[x]/mx*100}%;background:var(--pr);height:14px;border-radius:4px"></div></div><b>${s.months[x]}</b></div>`).join('')})()}</div>`}
-if(PL.sec==='jou'){const L=PL.au;body=!L?'<p class=mu>Chargement…</p>':L.length?L.map(x=>`<div class=c style="padding:8px 12px"><b>${esc(({inscription:'Inscription',validation:'Validation',refus:'Refus',suspension:'Suspension',abonnement:'Abonnement',annonce:'Annonce',export:'Export des données'})[x.act]||x.act)}</b> · ${esc(x.cname||'')}<br><small>${dtf(x.ts)}${x.info?' · '+esc(x.info):''}</small></div>`).join(''):'<p class=mu>Aucune action enregistrée.</p>'}
+if(PL.sec==='jou'){const L=PL.au;body=!L?'<p class=mu>Chargement…</p>':L.length?L.map(x=>`<div class=c style="padding:8px 12px"><b>${esc(({inscription:'Inscription',validation:'Validation',refus:'Refus',suspension:'Suspension',abonnement:'Abonnement',annonce:'Annonce',export:'Export des données',paiement:'Paiement',tarifs:'Tarifs'})[x.act]||x.act)}</b> · ${esc(x.cname||'')}<br><small>${dtf(x.ts)}${x.info?' · '+esc(x.info):''}</small></div>`).join(''):'<p class=mu>Aucune action enregistrée.</p>'}
 if(PL.sec==='ann'){const L=PL.an;body=`<div class=c><b>Nouvelle annonce</b><label>Titre</label><input id=an_t maxlength=120><label>Message</label><textarea id=an_b rows=4 maxlength=1000 style="width:100%"></textarea><label>Durée d’affichage (jours)</label><input id=an_d type=number value=14 min=1 max=90><div style="margin-top:8px"><button class="b ok" onclick="plSend()">Publier à toutes les entreprises</button></div></div>${!L?'<p class=mu>Chargement…</p>':L.map(x=>`<div class=c><b>${esc(x.title)}</b><br><small>${dfr(x.ts)} · affichée jusqu’au ${dfr(x.exp)}</small><p>${esc(x.body)}</p><button class=sm onclick="plAnDel('${x.id}')">Retirer</button></div>`).join('')}`}
 return hd+err+body+'</div>'}}
 /* fiche + abonnement dans chaque carte entreprise */
@@ -2864,8 +2864,124 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 58${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 60${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
+/* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
+/* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
+try{DV.mode='auto';localStorage.setItem('mk_mode','auto')}catch(e){}
+pcOn=function(){return innerWidth>=960||(!isTouch()&&innerWidth>=700)};
+{const _c=chrome;chrome=function(){_c();const b=document.querySelector('#top .mdb');if(b)b.remove();const d=document.querySelector('#dr button[onclick*=modeToggle]');if(d)d.remove()}}
+{const _s=VIEWS.set;VIEWS.set=function(){return _s().replace(/<div class=sec><h3>Affichage<\/h3>[\s\S]*?<\/select><\/div>/,'')}}
+applyMode();
+/* ---- 2. Couleurs : base marine, touches de vert et d'orange ---- */
+{const st=document.createElement('style');st.textContent=`
+:root{--gr:#1f8a5b;--grl:#e4f4ec;--or:#d97757;--orl:#fbece6}
+header{border-bottom:3px solid var(--or)}
+.sec>h3,.c>h3{position:relative;padding-left:11px}.sec>h3:before,.c>h3:before{content:"";position:absolute;left:0;top:12%;height:76%;width:4px;border-radius:2px;background:var(--or)}
+.stat{border-top:3px solid var(--pr)}.stats .stat:nth-child(3n+2){border-top-color:var(--gr)}.stats .stat:nth-child(3n){border-top-color:var(--or)}
+.t i{color:var(--pr)}.g .t:nth-child(3n+2) i,.gh .t:nth-child(3n+2) i{color:var(--gr)}.g .t:nth-child(3n) i,.gh .t:nth-child(3n) i{color:var(--or)}
+#dr button.on,#dr button:hover{box-shadow:inset 3px 0 0 var(--or)}
+.annc{background:var(--grl);border:1px solid #b9dfc9;border-left:5px solid var(--gr);border-radius:12px;padding:12px 14px;margin:10px 0;color:#14472f}.annc b{color:var(--gr)}
+.warnc{background:var(--orl);border:1px solid #f0c9ba;border-left:5px solid var(--or);border-radius:12px;padding:12px 14px;margin:10px 0;color:#6b3a28}.warnc b{color:#b4532f}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .annc{background:#10301f;color:#cfe9db;border-color:#1d5a3b}:root:not([data-theme="light"]) .warnc{background:#3a2218;color:#f3d6c9;border-color:#6b3a28}}
+/* colonne droite */
+#rp{display:none}
+body.pc.rpon #rp{display:block;position:fixed;top:60px;right:0;width:340px;height:calc(100vh - 60px);overflow:auto;padding:20px 18px 30px;border-left:1px solid var(--bd);background:var(--bg);z-index:12}
+body.pc.rpon main{margin-right:352px;max-width:none}
+#rp .rc{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:12px;border-left:4px solid var(--pr)}
+#rp .rc.g1{border-left-color:var(--gr)}#rp .rc.o1{border-left-color:var(--or)}
+#rp h4{margin:0 0 8px;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--mu)}
+#rp .ri{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--bd);padding:8px 0;color:var(--tx);cursor:pointer;font-size:13.5px}#rp .ri:first-of-type{border-top:0}#rp .ri small{display:block;color:var(--mu)}
+#rp .rq{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rp .rq button{background:var(--tile);border:0;border-radius:10px;padding:10px 8px;font-weight:700;font-size:13px;color:var(--pr);cursor:pointer}#rp .rq button:nth-child(2){background:var(--orl);color:#b4532f}#rp .rq button:nth-child(3){background:var(--grl);color:var(--gr)}
+#rp .rn{font-size:30px;font-weight:800;line-height:1}
+/* page administration élargie */
+body.pc .pfw{max-width:none!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px;align-items:start}
+body.pc .pfw>*{max-width:none}
+body.pc .pfw>.bk,body.pc .pfw>h1,body.pc .pfw>.aerr,body.pc .pfw>.pfall,body.pc .pfw>p,body.pc .pfw>div[style*="display:flex"],body.pc .pfw>div[style*="repeat(4"],body.pc .pfw>div[style*="repeat(2"]{grid-column:1/-1}
+body.pc .pfw>div[style*="repeat(2"]{grid-template-columns:repeat(4,1fr)!important}
+.pfw .c{margin:0}.pfw .pfs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pfadv{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.pfadv button{text-align:left;border:1px solid var(--bd);border-left:4px solid var(--or);border-radius:10px;background:var(--sf);padding:10px 12px;cursor:pointer;color:var(--tx)}.pfadv button.g1{border-left-color:var(--gr)}.pfadv button small{display:block;color:var(--mu)}
+.trt{width:100%;border-collapse:collapse}.trt td{padding:6px 8px;border-top:1px solid var(--bd)}.trt input{max-width:130px}
+.fld{display:block}
+body.pc .sec.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;max-width:none}body.pc .sec.pg>h3,body.pc .sec.pg>p,body.pc .sec.pg>.stats,body.pc .sec.pg>.pfall{grid-column:1/-1}
+.pfsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 24px}.pfsum small{color:var(--mu);display:block}.pfsum b{font-weight:600}
+`;document.head.appendChild(st)}
+/* ---- 3. Annonces et alertes en vert / orange ---- */
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();return h.replace(/<div class=c style="border-color:var\(--pr\)"><b>([^<]*)<\/b><p class=small style="margin:4px 0 8px">/g,'<div class=annc><b>$1</b><p class=small style="margin:4px 0 8px;color:inherit">').replace(/<div class=c style="border-color:(#b45309|#b42318)"><b>/g,'<div class=warnc><b>')}}
+/* ---- 4. Abonnement côté entreprise ---- */
+let SUB=null,TAR=null;
+async function subLoad(){if(!cOn())return;try{const j=await cApi('/me');if(j.company){CL.company=Object.assign(CL.company||{},j.company);SUB=j.company}try{TAR=await cApi('/pricing')}catch(e){}try{render()}catch(e){}}catch(e){}}
+setTimeout(subLoad,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')subLoad()});{const _cs=cStart;cStart=function(){const r=_cs.apply(this,arguments);SUB=null;setTimeout(subLoad,600);return r}}
+{const _lo=logout;logout=function(){SUB=null;return _lo.apply(this,arguments)}}
+const subDays=()=>SUB&&SUB.exp?Math.ceil((SUB.exp-Date.now())/864e5):null;
+function subCard(){if(!cOn()||!SUB||isOwn())return '';const d=subDays(),T=TAR&&TAR.tiers,cur=(SUB.cur||'USD');
+const st=!SUB.exp?(SUB.plan==='illimite'?'Illimité, sans date limite':'Sans date limite'):d<0?'Terminé':d<=7?'Il reste '+d+' jour(s)':'Jusqu’au '+new Date(SUB.exp).toLocaleDateString('fr-FR');
+const lbl={essai:'Période d’essai',standard:'Abonnement',illimite:'Illimité'}[SUB.plan||'']||'Abonnement';
+let grid='';if(T){let pv=0;grid=`<table class=trt>${T.map(x=>{const r=`<tr><td>${x[0]===0?'Plus de '+pv+' (premium)':(pv+1)+' à '+x[0]+' utilisateurs'}</td><td style="text-align:right"><b>${x[1]} ${esc(TAR.cur||cur)}</b> / mois</td></tr>`;pv=x[0]||pv;return r}).join('')}</table>`}
+return `<div class="c" style="border-left:4px solid var(--gr)"><h3 style="margin-top:0">Abonnement de l’entreprise</h3><p><b>${lbl}</b> · ${st}</p><p class=small>Votre palier : <b>${esc(SUB.tier||'')}</b> (${SUB.n||1} utilisateur(s) actif(s)). Après la période d’essai de 30 jours : <b>${SUB.price} ${esc(cur)}</b> par mois.</p>${SUB.pay?`<p class=small>Pour payer : ${esc(SUB.pay)}</p>`:'<p class=small>Pour payer et prolonger l’accès, contactez l’administration.</p>'}${grid?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Voir la grille des tarifs</summary>${grid}</details>`:''}</div>`}
+/* ---- 5. Profil : formulaire qui se ferme, deux colonnes ---- */
+{const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();
+h=h.replace(/(<label>[^<]*(?:<small>[^<]*<\/small>)?<\/label>)(<input[^>]*>)/g,'<div class=fld>$1$2</div>');
+const done=!!(S.prof&&S.prof.prenom&&(S.name||S.prof.nom));if(V.pfOpen===undefined)V.pfOpen=!done;
+const i0=h.indexOf('<div class=sec><h3>Informations de l’utilisateur</h3>'),i1=h.indexOf('<div class=sec><h3>Confidentialité des documents</h3>'),j0=h.indexOf('<div class=sec><h3>Rattachement</h3>'),j1=h.indexOf('<div class=sec><h3>Mon activité</h3>');
+if(i0<0||i1<0||j0<0||j1<0)return h;
+const P=S.prof||{},it=(l,v)=>String(v||'').trim()?`<div><small>${l}</small><b>${esc(v)}</b></div>`:'';
+if(V.pfOpen){const bar=`<div class="pfall" style="margin:6px 0"><button class="b ok" onclick="V.pfOpen=false;toast('Profil enregistré.',2000);render()">Enregistrer et fermer le formulaire</button></div>`;
+ h=h.slice(0,i0)+h.slice(i0,i1).replace('<div class=sec>','<div class="sec pg">')+h.slice(i1,j0)+h.slice(j0,j1).replace(/<div class=sec>/g,'<div class="sec pg">')+bar+h.slice(j1)}
+else{const sum=`<div class=sec><h3>Informations de l’utilisateur</h3><div class=pfsum>${it('Nom',[S.name||P.nom,P.postnom,P.prenom].filter(Boolean).join(' '))}${it('Entreprise',P.ent)}${it('Rôle / poste',P.role)}${it('Matricule',P.matricule)}${it('Téléphone',P.tel)}${it('E-mail',P.mail)}${it('Adresse',P.adr)}${it('Zone ou biens gérés',P.zone)}${it('Chef direct',P.chef)}${it('Téléphone du chef',P.cheftel)}${it('E-mail du chef',P.chefmail)}${it('Contact d’urgence',[P.urg,P.urgtel].filter(Boolean).join(' · '))}</div><div style="margin-top:12px"><button class=sm onclick="V.pfOpen=true;render()">Modifier mon profil</button></div></div>`;
+ h=h.slice(0,i0)+sum+h.slice(i1,j0)+h.slice(j1)}
+const k=h.indexOf('<div class=sec><h3>Mon activité</h3>');const sc=subCard();if(sc&&k>=0)h=h.slice(0,k)+sc+h.slice(k);return h}}
+/* ---- 6. Colonne droite ---- */
+function rpHtml(){let L=[];try{L=notifs()}catch(e){}const now=L.filter(x=>x.g==='now'),soon=L.filter(x=>x.g==='soon');
+const d=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const rs=(typeof cRestr==='function'&&cRestr());
+const Q=rs?[['Maintenance',"go('mod',{t:'maintenance'})"],['Urgence',"go('mod',{t:'urgence'})"],['Plainte',"go('pl')"],['Réalisation',"go('prh')"]]:[['Maintenance',"go('mod',{t:'maintenance'})"],['Urgence',"go('mod',{t:'urgence'})"],['Chantier',"go('mod',{t:'chantier'})"],['Plainte',"go('pl')"],['Planning',"go('crud',{k:'tasks'})"],['Rapports',"go('rap')"]];
+let h=`<div class="rc"><h4>Aujourd’hui</h4><div style="text-transform:capitalize;font-weight:700;margin-bottom:8px">${d}</div><div style="display:flex;gap:18px"><div><div class=rn style="color:var(--or)">${now.length}</div><small>à traiter</small></div><div><div class=rn style="color:var(--gr)">${soon.length}</div><small>à venir</small></div></div></div>`;
+if(isOwn()&&PL.n)h+=`<div class="rc o1"><h4>Administration Mokee</h4><div class=rn>${PL.n}</div><small>dossier(s) d’entreprise en attente</small><div style="margin-top:8px"><button class=sm onclick="location.hash='#plateforme'">Ouvrir l’administration</button></div></div>`;
+h+=`<div class="rc o1"><h4>À traiter</h4>${now.slice(0,5).map(x=>`<button class=ri onclick="${esc(x.f||'')}">${esc(x.t)}<small>${esc(x.s||'')}</small></button>`).join('')||'<small>Rien d’urgent. Tout est à jour.</small>'}</div>`;
+h+=`<div class="rc g1"><h4>Accès rapide</h4><div class=rq>${Q.map(q=>`<button onclick="${q[1]}">${q[0]}</button>`).join('')}</div></div>`;
+const hid=(typeof annHid==='function')?annHid():[];const an=(typeof ANN!=='undefined'?ANN:[]).filter(a=>!hid.includes(a.id));
+if(an.length)h+=`<div class="rc g1"><h4>Annonces</h4>${an.slice(0,3).map(a=>`<div style="margin-bottom:8px"><b style="color:var(--gr)">${esc(a.title)}</b><br><small>${esc(a.body)}</small></div>`).join('')}</div>`;
+if(SUB&&!isOwn()&&cOn()){const dd=subDays();h+=`<div class="rc ${dd!==null&&dd<=7?'o1':'g1'}"><h4>Abonnement</h4><b>${esc({essai:'Période d’essai',standard:'Abonnement',illimite:'Illimité'}[SUB.plan||'']||'Abonnement')}</b><br><small>${!SUB.exp?'Sans date limite':dd<0?'Terminé':'Il reste '+dd+' jour(s)'} · palier ${esc(SUB.tier||'')}</small></div>`}
+const lg=(S.log||[]).slice(0,4);if(lg.length)h+=`<div class="rc"><h4>Activité récente</h4>${lg.map(x=>`<div style="padding:5px 0;border-top:1px solid var(--bd);font-size:13px">${esc(x.x)}<br><small style="color:var(--mu)">${fdt(x.t)}</small></div>`).join('')}</div>`;
+const tips=['Touchez une ligne du tableau de bord pour voir le détail du dossier.','Exportez une sauvegarde chaque semaine depuis Paramètres.','Ajoutez des titres et sous-titres dans vos formulaires : ils apparaissent en tête du PDF.','Activez les rappels de 7 h dans Profil pour ne rien oublier.','Le mot de passe de l’administrateur peut être changé dans Profil.'];
+h+=`<div class="rc"><h4>Astuce</h4><small>${tips[new Date().getDate()%tips.length]}</small></div>`;return h}
+function rpUpdate(){let r=document.getElementById('rp');if(!r){r=document.createElement('aside');r.id='rp';document.body.appendChild(r)}
+const on=document.body.classList.contains('pc')&&innerWidth>=1400&&!document.body.classList.contains('noauth')&&!/[#&]plateforme/.test(location.hash||'');document.body.classList.toggle('rpon',on);if(on){try{r.innerHTML=rpHtml()}catch(e){r.innerHTML=''}}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{rpUpdate()}catch(e){}return x}}
+addEventListener('resize',()=>{setTimeout(()=>{try{rpUpdate()}catch(e){}},260)});
+/* ---- 7. Administration : élargie, recherche, propositions, tarifs, paiements ---- */
+PL.q='';PL.tar=null;
+const _pl=platView;
+platView=function(){let h=_pl();if(!PL.list)return h;
+h=h.replace('<div style="padding:14px;max-width:760px;margin:0 auto">','<div class=pfw style="padding:14px;max-width:760px;margin:0 auto">');
+if(PL.sec==='ent'){const L=PL.list,now=Date.now();const adv=[];const pend=L.filter(c=>c.status==='pending'),old=pend.filter(c=>now-c.created>2*864e5),ex=L.filter(c=>c.status==='active'&&c.exp&&c.exp>now&&c.exp<now+7*864e5),exd=L.filter(c=>c.status==='active'&&c.exp&&c.exp<now),ina=L.filter(c=>c.status==='active'&&(now-(c.act||c.created))>30*864e5);
+if(pend.length)adv.push(`<button onclick="PL.tab='pending';platRe()"><b>${pend.length} dossier(s) à valider</b><small>${old.length?old.length+' en attente depuis plus de 2 jours':'Consulter les documents puis valider'}</small></button>`);
+if(ex.length)adv.push(`<button onclick="PL.tab='active';platRe()"><b>${ex.length} abonnement(s) expirent sous 7 jours</b><small>Prévoyez le paiement ou la prolongation</small></button>`);
+if(exd.length)adv.push(`<button onclick="PL.tab='active';platRe()"><b>${exd.length} abonnement(s) terminé(s)</b><small>Accès fermé jusqu’au paiement</small></button>`);
+if(ina.length)adv.push(`<button class=g1 onclick="PL.tab='active';platRe()"><b>${ina.length} entreprise(s) inactive(s) depuis 30 jours</b><small>Contactez-les ou proposez un accompagnement</small></button>`);
+if(!adv.length)adv.push(`<button class=g1><b>Tout est à jour</b><small>Aucune action en attente</small></button>`);
+const rev=L.filter(c=>c.status==='active'&&c.plan==='standard').reduce((s,c)=>s+(c.price||0),0);
+const blk=`<div class=pfall><div class=pfadv>${adv.join('')}<button class=g1 style="cursor:default"><b>Revenu mensuel estimé</b><small>${rev} ${esc((L[0]&&L[0].cur)||'USD')} · ${L.filter(c=>c.status==='active'&&c.plan==='standard').length} abonnement(s) payant(s)</small></button></div><div class=pfs style="margin-top:10px"><input placeholder="Rechercher une entreprise, un e-mail, un RCCM" style="max-width:420px" value="${esc(PL.q)}" oninput="PL.q=this.value;plFilt()"></div></div>`;
+const i=h.indexOf('</div>',h.indexOf('Journal</button>'));const k=h.indexOf('<div style="display:grid;grid-template-columns:repeat(4');
+if(k>0)h=h.slice(0,k)+blk+h.slice(k);
+if(PL.q){const q=PL.q.toLowerCase(),cs=L.filter(c=>!(c.name+' '+(c.amail||'')+' '+((c.prof||{}).rccm||'')).toLowerCase().includes(q)).map(c=>c.id);cs.forEach(id=>{const m='<div id=pl_a_'+id+'></div></div>',e=h.indexOf(m);if(e<0)return;const st=h.lastIndexOf('<div class=c><b>',e);if(st>=0)h=h.slice(0,st)+h.slice(e+m.length)})}}
+if(PL.sec==='tar'){const T=PL.tar;h=h.replace(/(<div class=aerr>[^<]*<\/div>)[^]*$/,'$1')+(!T?'<p class=mu>Chargement…</p>':`<div class=c><h3 style="margin-top:0">Tarifs mensuels par palier</h3><p class=small>Appliqués après les 30 jours d’essai, selon le nombre d’utilisateurs actifs de l’entreprise. Le dernier palier (illimité) est le tarif premium.</p><table class=trt><tr><td><b>Palier</b></td><td><b>Jusqu’à (utilisateurs)</b></td><td><b>Prix / mois</b></td></tr>${T.tiers.map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]===0?'Illimité (premium)':`<input type=number min=1 id=tr_m${i} value="${x[0]}">`}</td><td><input type=number min=0 step=1 id=tr_p${i} value="${x[1]}"></td></tr>`).join('')}</table><label>Devise</label><input id=tr_c value="${esc(T.cur)}" style="max-width:100px"></div><div class=c><h3 style="margin-top:0">Comment les entreprises paient</h3><p class=small>Ce texte est montré aux entreprises (Mobile Money, banque, contact). Écrivez seulement les informations que vous voulez publier.</p><textarea id=tr_pay rows=5 style="width:100%" maxlength=600>${esc(T.pay)}</textarea><div style="margin-top:10px"><button class="b ok" onclick="plTarSave()">Enregistrer les tarifs</button></div></div>`)+'</div>'}
+return h}
+function plFilt(){clearTimeout(plFilt.t);plFilt.t=setTimeout(()=>{const a=document.activeElement&&document.activeElement.selectionStart,had=document.activeElement&&document.activeElement.placeholder;platRe();const i=[...document.querySelectorAll('.pfw input')].find(x=>x.placeholder&&x.placeholder.startsWith('Rechercher'));if(i){i.focus();try{i.setSelectionRange(a,a)}catch(e){}}},250)}
+async function plTar(){try{PL.tar=await cApi('/platform/tariffs',{key:PL.key})}catch(x){PL.err=x.message}platRe()}
+async function plTarSave(){const n=PL.tar.tiers.length,tiers=PL.tar.tiers.map((x,i)=>x[0]===0?[0,Number($('#tr_p'+i).value)||0]:[Number($('#tr_m'+i).value)||0,Number($('#tr_p'+i).value)||0]);try{PL.tar=await cApi('/platform/tariffs',{key:PL.key,set:1,tiers,cur:$('#tr_c').value,pay:$('#tr_pay').value});toast('Tarifs enregistrés.',2500)}catch(x){PL.err=x.message}platRe()}
+{const _n=plNav;plNav=function(){return _n().replace('Journal</button>','Journal</button><button class="sm" style="'+(PL.sec==='tar'?'background:var(--pr);color:#fff':'')+'" onclick="plSec(\'tar\')">Tarifs</button>')}}
+{const _s=plSec;plSec=function(s){if(s==='tar'){PL.sec='tar';PL.err='';platRe();plTar();return}return _s(s)}}
+async function plPay(id){const m=Number($('#pp_m_'+id).value)||1,a=Number($('#pp_a_'+id).value)||0;try{await cApi('/platform/plan',{key:PL.key,id,plan:'standard',months:m,amount:a});toast('Paiement enregistré, accès prolongé.',3000);await plLoad();delete PL.card[id]}catch(x){PL.err=x.message;platRe()}}
+{const _p2=platView;platView=function(){let h=_p2();if(!PL.list||PL.sec!=='ent')return h;
+PL.list.forEach(c=>{if(c.status==='pending')return;const m=`<div id=pl_a_${c.id}></div></div>`;if(h.indexOf(m)<0)return;
+const pr=`<div class=small style="margin-top:4px">Palier : <b>${esc(c.tier||'')}</b> (${c.nact||0} actif(s)) · <b>${c.price||0} ${esc(c.cur||'USD')}</b> / mois</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id=pp_m_${c.id}><option value=1>1 mois</option><option value=3>3 mois</option><option value=6>6 mois</option><option value=12>12 mois</option></select><input id=pp_a_${c.id} type=number min=0 placeholder="Montant reçu" style="width:130px"><button class=sm onclick="plPay('${c.id}')">Enregistrer un paiement</button></div>`;
+h=h.replace(m,pr+m)});return h}}
+/* le journal connaît les paiements et les tarifs */
+{const _p3=platView;platView=function(){let h=_p3();return h.replace(/>Paiement</g,'>Paiement<').replace(/>Tarifs<\/b>/g,'>Tarifs<\/b>')}}
+rpUpdate();
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
