@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="68"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="69"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -316,10 +316,10 @@ if(cur.trim())out.push(cur.replace(/\s+$/,''));return out.length?out:['']};
 const np=()=>{pages.push(cs);cs=[];y=M};
 const need=h=>{if(y+h>H-M-14){np();return true}return false};
 const mny=v=>money(v);
-const cw=[30,170,76,76,80,84,156,98];
-const head=()=>{let x=M;fillR(M,y,770,24,NAVY);['N°','Devis-motif','Montant du Devis','Achat Effectué','Reste','Dépenses après le Reste','Description','Retour Exact'].forEach((h,i)=>{
+const cw=[22,144,66,66,66,66,66,104,104,66];
+const head=()=>{let x=M;fillR(M,y,770,24,NAVY);['N°','Devis-motif','Montant du Devis','Montant Décaissé','Achat Effectué','Reste','Dépenses après le Reste','Description','Observation','Retour Exact'].forEach((h,i)=>{
 const lines=wrap(h,8,true,cw[i]-6);lines.forEach((l,k)=>tx(x+(cw[i]-ws(l,8,true))/2,y+(lines.length>1?9:15)+k*9,l,8,true,[255,255,255]));x+=cw[i]});y+=24};
-const IMG=S.set.sig?sigBin(S.set.sig):null;let D=0,A=0,R=0,P=0,Rt=0;const types=[...new Set(L.map(o=>T[o.type]))].join(' / ');
+const IMG=PDFX.sg?sigBin(PDFX.sg):(S.set.sig?sigBin(S.set.sig):null);let D=0,A=0,R=0,P=0,Rt=0;const types=[...new Set(L.map(o=>T[o.type]))].join(' / ');
 y=M+14;{const hb=hdv('b');if(hb){let z=22;while(z>10&&ws(hb,z,true)>W-2*M)z--;ctr(y,hb,z,true,NAVY);y+=22}}{const og={};if(pdfEnt()&&pdfEnt()!==hdv('b')){ctr(y,pdfEnt(),11,true,GR);y+=14}const ct=[og.adr,og.tel,og.mail].filter(Boolean).join(' - ');if(ct){ctr(y,ct,9,false,GR);y+=13}}{const T1=(L.find(o=>d2Txt(o.t1))||{}).t1;if(T1){const dv=document.createElement('div');dv.innerHTML=d2Clean(T1);const rgbp=c=>{try{const x=document.createElement('canvas').getContext('2d');x.fillStyle='#000000';x.fillStyle=c;const v=x.fillStyle;if(v[0]==='#')return [1,3,5].map(i=>parseInt(v.substr(i,2),16));const m=v.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):[0,0,0]}catch(e){return [0,0,0]}}; const bl=[];dv.childNodes.forEach(nd=>{if(nd.nodeType===3){if(nd.nodeValue.trim())bl.push({e:null,t:nd.nodeValue.trim(),tag:'P'});return}if(nd.nodeType!==1)return;if(/^(UL|OL)$/.test(nd.tagName)){nd.querySelectorAll('li').forEach(li=>bl.push({e:li,t:'- '+li.textContent.trim(),tag:'P'}));return}bl.push({e:nd,t:null,tag:nd.tagName})}); bl.forEach(b=>{let txt=b.t;if(txt==null){const c=b.e.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));txt=c.textContent.replace(/\n$/,'')} const q=(sel)=>b.e?b.e.querySelector(sel):null,s0=b.e?b.e.style:{},sf=q('[style*="font-size"]'),sa=q('[style*="text-align"]'),sc=q('[style*="color"]'),sb=q('b,strong'); let z={H1:18,H2:15,H3:13}[b.tag]||11;const fs=String(s0.fontSize||(sf?sf.style.fontSize:'')||'').match(/([\d.]+)pt/);if(fs)z=+fs[1];z=Math.max(8,Math.min(30,z)); const bold=/^H[1-3]$/.test(b.tag)||/bold|[6-9]00/.test(s0.fontWeight||'')||!!(sb&&b.e.textContent.trim()===sb.textContent.trim()); const al=s0.textAlign||(sa?sa.style.textAlign:'')||'left',colr=s0.color||(sc?sc.style.color:''),cc=colr?rgbp(colr):[0,0,0]; String(txt).split('\n').forEach(ln=>{if(!ln.trim()){if(need(z+4))y+=z;y+=z*1.3;return}wrapK(ln,z,bold,W-2*M).forEach(l=>{if(need(z+4))y+=z;const w2=ws(l,z,bold),x=/center/.test(al)?(W-w2)/2:/right/.test(al)?W-M-w2:M;tx(x,y,l,z,bold,cc);y+=z*1.3})});y+=4});y+=10}} ctr(y,title,13,true,[40,40,40]);y+=26;
 tx(M,y,'Date : '+fd(today()),11,true);y+=16;tx(M,y,'Motif / Sujet : '+types,11,true);y+=26;
 {const t1=hdv('c1');if(t1){tx(M,y,t1,13,true,NAVY);y+=18}}tx(M,y,"J'ai dépensé comme suit :",11);y+=16;
@@ -327,12 +327,12 @@ L.forEach(o=>{CU=cuOf(o);wrap('- '+mny(calc(o).achat)+' pour '+o.motif,11,false,
 y+=10;need(60);head();
 L.forEach((o,i)=>{CU=cuOf(o);const c=calc(o);D+=n(o.devis);A+=c.achat;R+=c.reste;P+=c.apres;Rt+=c.retour;
 const m=wrap(o.motif,10,true,cw[1]-10),d=(o.ach&&o.ach.length?wrap('Achats : '+o.ach.map(x=>mny(x.m)+' '+x.n).join(' + '),8,false,cw[1]-10):[]).concat(o.apres.length?wrap('('+o.apres.map(x=>mny(x.m)+' '+x.n).join(' + ')+')',8,false,cw[1]-10):[]);
-let ds=o.apres.flatMap(x=>wrap('- '+(x.n||'-')+' : '+mny(x.m),8,false,cw[6]-10));{const d1=String(o.d1||'').replace(/^\s*\n/,'').replace(/\s+$/,'');if(d1.trim()){if(ds.length)ds.push('');d1.split(/\r?\n/).forEach(pp=>{if(!pp.trim())ds.push('');else wrapK(pp,8,false,cw[6]-10).forEach(l=>ds.push(l))})}}if(!ds.length)ds=['-'];if(ds.length>44){ds=ds.slice(0,43);ds.push('... (suite : tableau de bord)')}const h=Math.max(26,m.length*12+d.length*10+10,ds.length*10+10);if(need(h)){head()}
-let x=M;const cells=[String(i+1),null,mny(o.devis),mny(c.achat),c.reste<0?'Il manque '+mny(-c.reste):mny(c.reste),mny(c.apres),null,mny(c.retour)];
-cells.forEach((v,j)=>{boxR(x,y,cw[j],h);if(j===1){m.forEach((l,k)=>tx(x+5,y+13+k*12,l,10,true));d.forEach((l,k)=>tx(x+5,y+13+m.length*12+k*10,l,8,false,GR))}else if(j===6){ds.forEach((l,k)=>tx(x+5,y+13+k*10,l,8))}
-else{const neg=j===4&&c.reste<0;tx(x+(cw[j]-ws(v,10,neg))/2,y+h/2+4,v,10,neg,neg?RED:null)}x+=cw[j]});y+=h});
-CU=null;cuList(L).forEach(cc=>{const t=totOf(L.filter(o=>cuOf(o)===cc)),R=t.R,mm=v=>money(v,cc);need(26);{const tot=['','TOTAL '+cc,mm(t.D),mm(t.A),R<0?'Il manque '+mm(-R):mm(R),mm(t.P),'',mm(t.Rt)];let x=M;fillR(M,y,770,24,[230,236,245]);
-tot.forEach((v,j)=>{boxR(x,y,cw[j],24);const neg=j===4&&R<0;if(v)tx(x+(j===1?8:(cw[j]-ws(v,10,true))/2),y+16,v,10,true,neg?RED:null);x+=cw[j]});y+=24}});
+let ds=o.apres.flatMap(x=>wrap('- '+(x.n||'-')+' : '+mny(x.m),8,false,cw[7]-10)),ob=[];{const d1=String(o.d1||'').replace(/^\s*\n/,'').replace(/\s+$/,'');if(d1.trim()){d1.split(/\r?\n/).forEach(pp=>{if(!pp.trim())ob.push('');else wrapK(pp,8,false,cw[8]-10).forEach(l=>ob.push(l))})}}if(!ds.length)ds=['-'];if(!ob.length)ob=['-'];[ds,ob].forEach(a=>{if(a.length>44){a.splice(43);a.push('... (suite : tableau de bord)')}});const h=Math.max(26,m.length*12+d.length*10+10,ds.length*10+10,ob.length*10+10);if(need(h)){head()}
+let x=M;const cells=[String(i+1),null,mny(o.devis),mny(o.recu),mny(c.achat),c.reste<0?'Il manque '+mny(-c.reste):mny(c.reste),mny(c.apres),null,null,mny(c.retour)];
+cells.forEach((v,j)=>{boxR(x,y,cw[j],h);if(j===1){m.forEach((l,k)=>tx(x+5,y+13+k*12,l,10,true));d.forEach((l,k)=>tx(x+5,y+13+m.length*12+k*10,l,8,false,GR))}else if(j===7){ds.forEach((l,k)=>tx(x+5,y+13+k*10,l,8))}else if(j===8){ob.forEach((l,k)=>tx(x+5,y+13+k*10,l,8))}
+else{const neg=j===5&&c.reste<0;let zz=10;while(zz>6.5&&ws(v,zz,neg)>cw[j]-4)zz-=0.5;tx(x+(cw[j]-ws(v,zz,neg))/2,y+h/2+4,v,zz,neg,neg?RED:null)}x+=cw[j]});y+=h});
+CU=null;cuList(L).forEach(cc=>{const t=totOf(L.filter(o=>cuOf(o)===cc)),R=t.R,mm=v=>money(v,cc);need(26);{const tot=['','TOTAL '+cc,mm(t.D),mm(L.filter(o=>cuOf(o)===cc).reduce((a,o)=>a+n(o.recu),0)),mm(t.A),R<0?'Il manque '+mm(-R):mm(R),mm(t.P),'','',mm(t.Rt)];let x=M;fillR(M,y,770,24,[230,236,245]);
+tot.forEach((v,j)=>{boxR(x,y,cw[j],24);const neg=j===5&&R<0;let zt=10;while(zt>6.5&&ws(v,zt,true)>cw[j]-4)zt-=0.5;if(v)tx(x+(j===1?8:(cw[j]-ws(v,zt,true))/2),y+16,v,zt,true,neg?RED:null);x+=cw[j]});y+=24}});
 y+=24;need(40);{const t2=hdv('c2');if(t2){tx(M,y,t2,13,true,NAVY);y+=18}}
 L.forEach((o,i)=>{wrap((i+1)+'. '+T[o.type]+' - '+o.gname+' : '+o.motif+' (argent donné par : '+(o.donneur||'-')+(o.site?' ; site : '+o.site+(o.lg?' - '+o.lg:''):'')+(tvTxt(o)?' ; '+tvTxt(o):'')+' ; date : '+o.date+(o.st==='valide'&&o.vby?' ; validé par : '+o.vby:'')+')',10,false,W-2*M-10).forEach(l=>{need(13);tx(M+8,y,l,10);y+=13})});
 y+=16;need(90);
@@ -340,7 +340,7 @@ cuList(L).forEach(cc=>{const t=totOf(L.filter(o=>cuOf(o)===cc)),R=t.R,mm=v=>mone
 tx(M,y,'TOTAL dépensé '+w+' ('+cc+') : '+mm(t.A),11,true);y+=16;
 tx(M,y,'Reste après les achats ('+cc+') : '+(R<0?'Il manque '+mm(-R):mm(R)),11,true,R<0?RED:null);y+=16;
 tx(M,y,'TOTAL des dépenses après le reste ('+cc+') : '+mm(t.P),11,true);y+=16;
-tx(M,y,'MONTANT TOTAL RETOUR ('+cc+') : '+mm(t.Rt),11,true);y+=28});y+=16;CU=null;need(30);if(y<M+60)y=M+60;
+tx(M,y,'MONTANT TOTAL RETOUR ('+cc+') : '+mm(t.Rt),11,true);y+=28});y+=16;CU=null;if(IMG)y+=34;need(30);if(y<M+60)y=M+60;
 {if(IMG)cs.push(`q 130 0 0 49 ${M} ${(H-y+4).toFixed(1)} cm /Im1 Do Q`);cs.push(`0.6 w 0 0 0 RG ${M} ${(H-y-2).toFixed(1)} m ${M+230} ${(H-y-2).toFixed(1)} l S`);tx(M,y+12,'Signature',11,true);if(pdfRole())tx(M,y+25,pdfRole(),10,false,GR);if(pdfWho())tx(M,y+38,pdfWho(),9,false,GR)}
 pages.push(cs);if(ret)return {pages,IMG};const N0=pages.length,XP=(typeof richExtra==='function')?richExtra(L):[];
 const N=N0+XP.length;let out='%PDF-1.4\n';const offs=[];const add=b=>{offs.push(out.length);out+=`${offs.length} 0 obj\n${b}\nendobj\n`};
@@ -2873,7 +2873,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 68${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 69${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3298,6 +3298,11 @@ if(o&&(!e||JSON.stringify(o.ec||null)!==ecb)){o.ach=ach;save()}}}
 {const _d=descCell;descCell=function(o){const d=_d(o);if(!(o.ach&&o.ach.length))return d;const a='<b>Achats</b><br>'+o.ach.map(x=>'• '+esc(x.n||'-')+' : '+moo(o,x.m)).join('<br>');return d==='-'?a:a+'<br><br>'+d}}
 /* ===== V67 : touche Tab = retrait dans l'éditeur de description ===== */
 document.addEventListener('keydown',e=>{if(e.key==='Tab'&&e.target&&e.target.id==='d2e'){e.preventDefault();document.execCommand('insertText',false,'\u00a0\u00a0\u00a0\u00a0')}});
+/* ===== V68b : signature au doigt dans la fenêtre du rapport ===== */
+{const _d=repDlg;repDlg=function(L,t0,w,name,mode){PDFX.sg='';_d.apply(this,arguments);const m=$('#rdm');if(!m||$('#rd_sg'))return;const sm=[...m.querySelectorAll('small')].pop();
+const blk=`<label>Signature à la main <small>(avec le doigt, facultatif)</small></label>${padHtml('rd_sg')}`;if(sm)sm.insertAdjacentHTML('beforebegin',blk);else m.querySelector('.shb').insertAdjacentHTML('beforeend',blk);const c=$('#rd_sg');if(c)padAttach(c)}}
+{const _r=rdGo;rdGo=function(){PDFX.sg=padGet('rd_sg')||'';try{return _r.apply(this,arguments)}finally{if(RDs&&RDs.mode!=='sh')PDFX.sg=''}}}
+{const _g=go;go=function(p,x){PDFX.sg='';return _g.apply(this,arguments)}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
