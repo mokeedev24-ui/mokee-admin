@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="57"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="58"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -1595,8 +1595,8 @@ OWN.st='done';let ch=false;try{if(me)ch=ownerLogin(me)}catch(e){}if(ch||!acct()|
 /* écran d'attente */
 {const _g=authGate;authGate=function(){if(!acct()&&OWN.st==='wait'){document.body.classList.add('noauth');const x=$('#app');if(!(x.firstElementChild&&x.firstElementChild.dataset.g==='splash'))x.innerHTML=`<div class=auth data-g=splash><div class=ah><div class=al>${ic('site',34)}</div><h1>Mokee-Admin</h1><p>Connexion automatique…</p></div></div>`;return true}return _g()}}
 /* pas de déconnexion pour l'administrateur principal */
-{const _l=logout;logout=function(){if(isAdmin()&&!(typeof CL!=='undefined'&&CL&&CL.user))return toast('Vous êtes l’administrateur principal : connexion permanente.',3500);_l()}}
-{const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();if(isAdmin()&&!(typeof cOn==='function'&&cOn())){h=h.replace(/ ?<button class=sm onclick="logout\(\)">Se déconnecter<\/button>/,'').replace('<div class=pr id=pf_r>','<div class=pr><span class="bdg ok">Administrateur principal</span></div><div class=pr id=pf_r>')}return h}}
+{const _l=logout;logout=function(){if(false)return toast('Vous êtes l’administrateur principal : connexion permanente.',3500);_l()}}
+{const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();if(isAdmin()){h=h.replace('<div class=pr id=pf_r>','<div class=pr><span class="bdg ok">Administrateur principal</span></div><div class=pr id=pf_r>')}return h}}
 /* gestion des comptes (Paramètres) */
 function acctDel(id){if(!isAdmin())return;if(V.arm!=='ac_'+id){V.arm='ac_'+id;return render()}const cur=sesGet();if(cur&&cur.id===id){V.arm=null;return toast('Vous ne pouvez pas supprimer votre propre compte.')}
 S.accts=S.accts.filter(a=>a.id!==id);V.arm=null;logA('Compte supprimé par l’administrateur');save();toast('Compte supprimé');render()}
