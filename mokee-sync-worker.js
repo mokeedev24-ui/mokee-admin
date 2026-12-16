@@ -74,7 +74,7 @@ async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:CORS});
  if(!env.DB)return ERR('Base D1 non liée : ajoutez la liaison DB dans les paramètres du Worker.',500);
  try{await init(env);const url=new URL(req.url),p=url.pathname.replace(/\/+$/,'')||'/';
- if(req.method==='GET'&&p==='/')return J({ok:true,service:'mokee-sync'});
+ if(req.method==='GET'&&p==='/')return J({ok:true,service:'mokee-sync',v:56,owner:true});
  let b={};if(req.method==='POST'){const t=await req.text();if(t.length>6e6)return ERR('Requête trop volumineuse',413);try{b=JSON.parse(t||'{}')}catch(e){return ERR('Requête invalide')}}
  if(p==='/company'&&req.method==='POST'){const name=String(b.company||'').trim().slice(0,120),uname=String(b.name||'').trim().slice(0,120),email=String(b.email||'').trim().toLowerCase(),P=(b.prof&&typeof b.prof==='object')?b.prof:{};
   const need=k=>String(P[k]||'').trim();
