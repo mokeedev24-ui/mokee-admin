@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="58"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="59"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2814,7 +2814,7 @@ setTimeout(ownInit,1200);
 {const _c=chrome;chrome=function(){_c();if(!isOwn())return;const rt=document.querySelector('#top .rt');if(rt&&!rt.querySelector('.pfb')){const b=document.createElement('button');b.className='ib pfb';b.setAttribute('aria-label','Administration Mokee');b.title='Administration Mokee';b.setAttribute('onclick',"location.hash='#plateforme'");b.innerHTML=ic('key',24)+'<span class=pfn></span>';rt.insertBefore(b,rt.firstChild)}
 const n=PL.n||0,sp=document.querySelector('#top .pfn');if(sp){sp.textContent=n>9?'9+':String(n);sp.style.cssText='position:absolute;top:2px;right:0;min-width:17px;height:17px;border-radius:9px;background:#e5322d;color:#fff;font:700 11px/17px system-ui;text-align:center;padding:0 3px;'+(n>0?'':'display:none')}
 const dr=document.querySelector('#dr');if(dr&&!dr.querySelector('.pfd')){const bt=document.createElement('button');bt.className='pfd';bt.setAttribute('onclick',"menu(0);location.hash='#plateforme'");bt.innerHTML=ic('key',22)+'<span>Administration Mokee</span>';const ds=[...dr.querySelectorAll('.ds')].find(x=>x.textContent==='Compte');if(ds)ds.after(bt);else dr.appendChild(bt)}}}
-{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(!isOwn()||!PL.n)return h;const i=h.indexOf('</h1>');const blk=`<div class=c style="border-color:#b45309"><b>${PL.n===1?'1 entreprise en attente de validation':PL.n+' entreprises en attente de validation'}</b><p class=small style="margin:4px 0 8px">Consultez le dossier, les documents, puis validez ou refusez.</p><button class="b ok" onclick="location.hash='#plateforme'">Voir les dossiers</button></div>`;return i<0?blk+h:h.slice(0,i+5)+blk+h.slice(i+5)}}
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(true)return h;const i=h.indexOf('</h1>');const blk=`<div class=c style="border-color:#b45309"><b>${PL.n===1?'1 entreprise en attente de validation':PL.n+' entreprises en attente de validation'}</b><p class=small style="margin:4px 0 8px">Consultez le dossier, les documents, puis validez ou refusez.</p><button class="b ok" onclick="location.hash='#plateforme'">Voir les dossiers</button></div>`;return i<0?blk+h:h.slice(0,i+5)+blk+h.slice(i+5)}}
 try{if(/[#&]plateforme/.test(location.hash||''))render();else if(document.querySelector('.auth[data-g=auth]')){$('#app').innerHTML=authView()}}catch(e){}
 /* ===== V56 : fiche entreprise, abonnements, journal, annonces, e-mails, export, statistiques ===== */
 PL.sec='ent';PL.card={};PL.st=null;PL.au=null;PL.an=null;
@@ -2823,7 +2823,7 @@ const dtf=t=>t?new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit'
 const szf=n=>n>1048576?(n/1048576).toFixed(1)+' Mo':Math.max(1,Math.round((n||0)/1024))+' Ko';
 const plLbl={essai:'Période d’essai',standard:'Standard',illimite:'Illimité','':'Aucun abonnement défini'};
 function plExp(c){if(!c.exp)return c.plan==='illimite'?['Sans limite','#047857']:['Sans date limite','#6b7280'];const d=Math.ceil((c.exp-Date.now())/864e5);return d<0?['Expiré depuis '+(-d)+' j','#b42318']:d<=7?['Expire dans '+d+' j','#b45309']:['Expire le '+dfr(c.exp),'#047857']}
-function plNav(){const T=[['ent','Entreprises'],['stat','Statistiques'],['ann','Annonces'],['jou','Journal']];return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">${T.map(t=>`<button class="sm" style="${PL.sec===t[0]?'background:var(--pr);color:#fff':''}" onclick="plSec('${t[0]}')">${t[1]}</button>`).join('')}</div>`}
+function plNav(){const T=[['ent','Entreprises'],['stat','Statistiques'],['ann','Annonces'],['jou','Journal']];return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">${T.map(t=>`<button class="sm" style="${PL.sec===t[0]?'background:var(--pr);color:#fff':''}" onclick="plSec('${t[0]}')">${t[1]}</button>`).join('')}${isOwn()?`<button class=sm onclick="plQuit();logout()">Se déconnecter</button>`:''}</div>`}
 function plSec(s){PL.sec=s;PL.err='';platRe();if(s==='stat')plStats();if(s==='jou')plAudit();if(s==='ann')plAnn()}
 async function plStats(){try{PL.st=await cApi('/platform/stats',{key:PL.key})}catch(x){PL.err=x.message}platRe()}
 async function plAudit(){try{PL.au=(await cApi('/platform/audit',{key:PL.key})).list}catch(x){PL.err=x.message}platRe()}
@@ -2860,6 +2860,12 @@ ANN.filter(a=>!hid.includes(a.id)).forEach(a=>{blk+=`<div class=c style="border-
 if(!blk)return h;const i=h.indexOf('</h1>');return i<0?blk+h:h.slice(0,i+5)+blk+h.slice(i+5)}}
 async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'+String((CL.company&&CL.company.name)||'entreprise').replace(/[^\w-]+/g,'_')+'-'+new Date().toISOString().slice(0,10)+'.json',j);toast('Sauvegarde téléchargée.',2500)}catch(x){toast(x.message,3500)}}
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();if(!cOn()||!CL.user||CL.user.role!=='admin')return h;const blk=`<div class=c><b>Sauvegarde des données</b><p class=small style="margin:4px 0 8px">Téléchargez une copie complète des données de votre entreprise (fichier de sauvegarde).</p><button class=sm onclick="myExport()">Télécharger la sauvegarde</button></div>`;const k=h.lastIndexOf('</div>');return k<0?h+blk:h.slice(0,k)+blk+h.slice(k)}}
+
+/* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
+{const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
+if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 58${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
