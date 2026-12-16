@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="63"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="64"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2864,7 +2864,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 63${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 64${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3106,7 +3106,7 @@ if(m.k==='sale')return card('Aujourd’hui',fm(sumT(L.filter(r=>r.v.date===td)),
 if(m.k==='stock'){const low=L.filter(r=>nn(r.v.stock)<=nn(r.v.seuil)).length,val=L.reduce((s,r)=>s+nn(r.v.stock)*nn(r.v.pa),0);return card('Articles',L.length)+card('Stock bas',low,low?'#b45309':'')+card('Valeur du stock',fm(val,d))}
 if(m.k==='status'){const S3=(m.sts||[]).slice(0,3);return S3.map(x=>card(x,st(x,L))).join('')+(m.tot?'':'')}
 if(m.k==='plan'){const f=m.sts[0];return card('Aujourd’hui',L.filter(r=>r.v.date===td).length)+card('À venir',L.filter(r=>r.v.date>td&&r.v[m.sf]===f).length)+card('Terminés',L.filter(r=>r.v[m.sf]!==f).length)}
-if(m.k==='debt'){const du=L.reduce((s,r)=>s+nn(r.v.du),0),pa=L.reduce((s,r)=>s+nn(r.v.paye),0);return card('Total dû',fm(du,d))+card('Payé',fm(pa,d),'#1f8a5b')+card('Reste',fm(du-pa,d),'#b45309')}
+if(m.k==='debt'){const du=L.reduce((s,r)=>s+nn(r.v.du),0),pa=L.reduce((s,r)=>s+nn(r.v.paye),0);return card('Total dû',fm(du,d))+card('Payé',fm(pa,d),'var(--pr)')+card('Reste',fm(du-pa,d),'#b45309')}
 return card('Enregistrements',L.length)+card('Ce mois',L.filter(r=>String(r.v.date||'').slice(0,7)===mo).length)+(m.tot?card('Total',fm(sumT(L),d)):'')}
 VIEWS.bzm=function(){const d=domOf(V.dom),m=d&&modOf(V.dom,V.mod);if(!m)return VIEWS.dom();
 const L=bzList(d.id,m.id),eo=V.bzE?S.bz.find(x=>x.id===V.bzE):null,per=V.bzp||'tout',q=String(V.bzq||'').toLowerCase(),sf=V.bzs||'';
@@ -3170,7 +3170,7 @@ const days=[...Array(7)].map((_,i)=>addDays(td,i-6)),vals=days.map(x=>dSum(d.id,
 const AL=dAlerts(d.id);
 const hasInc=d.mods.some(m=>INC.includes(m.id)&&isMon(m));
 const kp=(l,v,c)=>`<div class=stat><b${c?` style="color:${c}"`:''}>${v}</b><small>${l}</small></div>`;
-const dash=`<div class=sec><h3>Tableau de bord du domaine</h3>${hasInc?`<div class=stats>${kp('Aujourd’hui',fm(rj,d.id))+kp('Revenus du mois',fm(rev,d.id),'#1f8a5b')+kp('Dépenses du mois',fm(exp,d.id),'#b45309')}</div><div class=stats>${kp('Résultat du mois',fm(rev-exp,d.id),rev-exp<0?'#b42318':'#1f8a5b')+kp('Alertes',AL.length,AL.length?'#b45309':'')+kp('Enregistrements',S.bz.filter(x=>x.d===d.id&&x.m!=='_cfg').length)}</div>
+const dash=`<div class=sec><h3>Tableau de bord du domaine</h3>${hasInc?`<div class=stats>${kp('Aujourd’hui',fm(rj,d.id))+kp('Revenus du mois',fm(rev,d.id),'var(--pr)')+kp('Dépenses du mois',fm(exp,d.id),'#b45309')}</div><div class=stats>${kp('Résultat du mois',fm(rev-exp,d.id),rev-exp<0?'#b42318':'var(--pr)')+kp('Alertes',AL.length,AL.length?'#b45309':'')+kp('Enregistrements',S.bz.filter(x=>x.d===d.id&&x.m!=='_cfg').length)}</div>
 <div style="margin-top:8px"><b>Revenus des 7 derniers jours</b>${days.map((x,i)=>`<div class=brow><span class=bl>${x.slice(5)}</span><div class=bt><div class=bar style="width:${Math.round(vals[i]/mx*100)}%"></div></div><span class=bv>${fm(vals[i],d.id)}</span></div>`).join('')}</div>`:`<div class=stats>${kp('Alertes',AL.length,AL.length?'#b45309':'')+kp('Enregistrements',S.bz.filter(x=>x.d===d.id&&x.m!=='_cfg').length)}</div>`}
 ${AL.length?`<h4 style="margin:12px 0 4px">À surveiller</h4>${AL.slice(0,8).map(x=>`<button class=sm style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 12px;border-left:4px solid ${x.lv==='high'?'#b42318':'var(--or)'}" onclick="go('bzm',{dom:'${d.id}',mod:'${x.m}'})"><b>${esc(x.t)}</b><br><small>${esc(x.s)}</small></button>`).join('')}`:''}
 ${hasData?`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type=month value="${ym}" onchange="V.bzym=this.value;render()" style="max-width:190px"><button class="b ok" onclick="bzMonthPdf()">${ic('dl',16)} Rapport du mois (PDF)</button></div>`:'<p class=small>Ajoutez vos premières données pour voir ici vos revenus, dépenses et alertes.</p>'}</div>`;
@@ -3196,6 +3196,20 @@ const CATS=()=>[{id:'immo',n:'Immobilier et chantiers',ic:'bld',g:'Immobilier',d
 const catName=id=>{const c=CATS().find(x=>x.id===id);return c?c.n:(id?String(id):'Immobilier et chantiers')};
 const catIdOf=()=>(cOn()&&CL.company&&CL.company.cat)||'immo';
 const bizCo=()=>{try{return cOn()&&!isOwn()&&catIdOf()!=='immo'&&!!domOf(catIdOf())}catch(e){return false}};
+{const st=document.createElement('style');st.textContent=`/* V63 : retour au design d'origine (marine/blanc/gris) */
+:root{--gr:var(--pr);--grl:var(--tile);--or:var(--pr);--orl:var(--tile)}
+header{border-bottom:0!important}
+.sec>h3:before,.c>h3:before{display:none!important}.sec>h3,.c>h3{padding-left:0!important}
+.stat,.stats .stat:nth-child(n){border-top:0!important}
+.t i,.g .t i,.gh .t i{color:var(--pr)!important}
+#dr button.on,#dr button:hover{box-shadow:none!important}
+.annc,.warnc{background:var(--sf)!important;border:1px solid var(--bd)!important;border-left:1px solid var(--bd)!important;color:var(--tx)!important}.annc b,.warnc b{color:var(--pr)!important}
+.dt i,.dt:nth-child(n) i{background:var(--tile)!important;color:var(--pr)!important}
+#rp .rc,#rp .rc.g1,#rp .rc.o1,#rp .ad1,#rp .ad1:nth-child(even),.pfadv button,.pfadv button.g1{border-left:1px solid var(--bd)!important}
+#rp .ad1 em{color:var(--pr)!important}#rp .rq button:nth-child(n){background:var(--tile)!important;color:var(--pr)!important}
+.bzb.g1,.bzb.o1{background:var(--tile)!important;color:var(--pr)!important}
+.rn{color:var(--pr)!important}
+`;document.head.appendChild(st)}
 {const st=document.createElement('style');st.textContent='body.noauth.pc main:has(.catv){max-width:1100px}.dt small,.dt b{text-align:left;display:block;width:100%}body.pc .auth.catv{max-width:1040px!important;margin:3vh auto}.dt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:var(--tx);font:inherit;transition:box-shadow .15s,transform .15s}.dt:hover{box-shadow:0 6px 18px rgba(11,42,91,.15);transform:translateY(-1px)}.auth.catv .c{padding:16px}.auth.catv .dz2{margin:6px 0 14px}.auth.catv .dt{min-height:132px}';document.head.appendChild(st)}
 function catPick(id){rgSave&&rgSave();RG.cat=id;A.err='';$('#app').innerHTML=authView()}
 function catBack(){rgSave();RG.cat='';$('#app').innerHTML=authView()}
