@@ -8,7 +8,7 @@ const ROLES=['admin','cadre','responsable','prestataire'];
 const ALLOW={admin:null,cadre:null,
  responsable:['ops','groups','pl','pr','prg','prc','gn','gs','ge','team','plans','contacts','tasks','fourn','biens'],
  prestataire:['ops','groups','pl','pr','prg','prc','team','biens']};
-const COLS=['ops','groups','pl','bo','biens','contacts','tasks','fourn','plans','cais','dv','pay','edl','arc','pr','prg','prc','gn','gs','ge','team'];
+const COLS=['ops','groups','pl','bo','biens','contacts','tasks','fourn','plans','cais','dv','pay','edl','arc','pr','prg','prc','gn','gs','ge','team','bz'];
 let ready=false;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
@@ -80,7 +80,7 @@ async fetch(req,env){
  if(!env.DB)return ERR('Base D1 non liée : ajoutez la liaison DB dans les paramètres du Worker.',500);
  try{await init(env);const url=new URL(req.url),p=url.pathname.replace(/\/+$/,'')||'/';
 if(req.method==='GET'&&p==='/pricing')return J(await getTar(env));
- if(req.method==='GET'&&p==='/')return J({ok:true,service:'mokee-sync',v:60,owner:true});
+ if(req.method==='GET'&&p==='/')return J({ok:true,service:'mokee-sync',v:61,owner:true});
  let b={};if(req.method==='POST'){const t=await req.text();if(t.length>6e6)return ERR('Requête trop volumineuse',413);try{b=JSON.parse(t||'{}')}catch(e){return ERR('Requête invalide')}}
  if(p==='/company'&&req.method==='POST'){const name=String(b.company||'').trim().slice(0,120),uname=String(b.name||'').trim().slice(0,120),email=String(b.email||'').trim().toLowerCase(),P=(b.prof&&typeof b.prof==='object')?b.prof:{};
   const need=k=>String(P[k]||'').trim();
