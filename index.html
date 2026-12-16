@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="61"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="62"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2864,7 +2864,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 61${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 62${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3150,6 +3150,47 @@ const day=Math.floor(Date.now()/36e5),ads=[0,1,2,3].map(i=>DOMS[(day*3+i*7)%DOMS
 h+=`<h4 style="margin:16px 0 8px">À la une</h4>${ads.map(d=>`<div class=ad1 onclick="go('domx',{dom:'${d.id}'})"><em>${esc(d.n)}</em><b>${esc(d.ad)}</b><small>Ouvrir les formulaires de ce domaine</small></div>`).join('')}`;
 return h};
 try{rpUpdate()}catch(e){}
+/* ===== V61 : tableau de bord par domaine, rapport mensuel, alertes, stock automatique, export CSV ===== */
+const INC=['vente','fr','cot','rel','op','rec','cons'],EXPS=['dep','ach','liv','ent'];
+const isMon=m=>m.tot&&m.k==='sale';
+const dSum=(d,ids,from,to)=>domOf(d).mods.filter(m=>ids.includes(m.id)&&isMon(m)).reduce((s,m)=>s+bzList(d,m.id).filter(r=>{const x=String(r.v.date||'');return x>=from&&x<=to}).reduce((a,r)=>a+nn(bzVal(m,r,m.tot)),0),0);
+const mRange=ym=>[ym+'-01',ym+'-31'];
+function dAlerts(d){const D0=domOf(d),A=[],td=today(),in30=addDays(td,30);
+D0.mods.forEach(m=>{const L=bzList(d,m.id);
+if(m.k==='stock')L.forEach(r=>{if(nn(r.v.stock)<=nn(r.v.seuil))A.push({lv:'med',g:'now',t:'Stock bas : '+(r.v.art||''),s:'Reste '+nn(r.v.stock)+' (seuil '+nn(r.v.seuil)+')',m:m.id});if(r.v.exp){if(r.v.exp<td)A.push({lv:'high',g:'now',t:'Produit périmé : '+(r.v.art||''),s:'Périmé le '+r.v.exp,m:m.id});else if(r.v.exp<=in30)A.push({lv:'med',g:'soon',t:'Péremption proche : '+(r.v.art||''),s:'Expire le '+r.v.exp,m:m.id})}});
+if(m.k==='debt')L.forEach(r=>{const rs=nn(r.v.du)-nn(r.v.paye);if(rs>0&&r.v.ech&&r.v.ech<td)A.push({lv:'high',g:'now',t:'Échéance dépassée : '+(r.v.cli||''),s:'Reste '+fm(rs,d),m:m.id})});
+if(m.id==='req')L.forEach(r=>{if((r.v.st==='À commander'||r.v.st==='Commandée')&&r.v.prev&&r.v.prev<=td)A.push({lv:'med',g:'now',t:'Livraison attendue : '+(r.v.four||''),s:'Prévue le '+r.v.prev+' ('+r.v.st+')',m:m.id})});
+if(m.k==='plan')L.forEach(r=>{if(r.v[m.sf]===m.sts[0]&&r.v.date===td)A.push({lv:'low',g:'soon',t:m.l+' : '+(r.v[m.ti]||''),s:"Aujourd'hui "+(r.v.h||''),m:m.id})});
+if(m.k==='status'&&m.id!=='req')L.forEach(r=>{if(r.v.prev&&r.v.prev<td&&r.v[m.sf]!==m.sts[m.sts.length-1]&&r.v[m.sf]!==m.sts[m.sts.length-2]&&m.sts.length>=3&&m.sf)A.push({lv:'med',g:'now',t:'En retard : '+(r.v[m.ti]||''),s:m.l+' · prévu le '+r.v.prev,m:m.id})})});
+return A}
+{const _x=VIEWS.domx;VIEWS.domx=function(){let h=_x();const d=domOf(V.dom);if(!d)return h;const ym=V.bzym||today().slice(0,7),[a,b]=mRange(ym),td=today();
+const hasData=S.bz.some(x=>x.d===d.id&&x.m!=='_cfg');
+const rev=dSum(d.id,INC,a,b),exp=dSum(d.id,EXPS,a,b),rj=dSum(d.id,INC,td,td);
+const days=[...Array(7)].map((_,i)=>addDays(td,i-6)),vals=days.map(x=>dSum(d.id,INC,x,x)),mx=Math.max(1,...vals);
+const AL=dAlerts(d.id);
+const hasInc=d.mods.some(m=>INC.includes(m.id)&&isMon(m));
+const kp=(l,v,c)=>`<div class=stat><b${c?` style="color:${c}"`:''}>${v}</b><small>${l}</small></div>`;
+const dash=`<div class=sec><h3>Tableau de bord du domaine</h3>${hasInc?`<div class=stats>${kp('Aujourd’hui',fm(rj,d.id))+kp('Revenus du mois',fm(rev,d.id),'#1f8a5b')+kp('Dépenses du mois',fm(exp,d.id),'#b45309')}</div><div class=stats>${kp('Résultat du mois',fm(rev-exp,d.id),rev-exp<0?'#b42318':'#1f8a5b')+kp('Alertes',AL.length,AL.length?'#b45309':'')+kp('Enregistrements',S.bz.filter(x=>x.d===d.id&&x.m!=='_cfg').length)}</div>
+<div style="margin-top:8px"><b>Revenus des 7 derniers jours</b>${days.map((x,i)=>`<div class=brow><span class=bl>${x.slice(5)}</span><div class=bt><div class=bar style="width:${Math.round(vals[i]/mx*100)}%"></div></div><span class=bv>${fm(vals[i],d.id)}</span></div>`).join('')}</div>`:`<div class=stats>${kp('Alertes',AL.length,AL.length?'#b45309':'')+kp('Enregistrements',S.bz.filter(x=>x.d===d.id&&x.m!=='_cfg').length)}</div>`}
+${AL.length?`<h4 style="margin:12px 0 4px">À surveiller</h4>${AL.slice(0,8).map(x=>`<button class=sm style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 12px;border-left:4px solid ${x.lv==='high'?'#b42318':'var(--or)'}" onclick="go('bzm',{dom:'${d.id}',mod:'${x.m}'})"><b>${esc(x.t)}</b><br><small>${esc(x.s)}</small></button>`).join('')}`:''}
+${hasData?`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type=month value="${ym}" onchange="V.bzym=this.value;render()" style="max-width:190px"><button class="b ok" onclick="bzMonthPdf()">${ic('dl',16)} Rapport du mois (PDF)</button></div>`:'<p class=small>Ajoutez vos premières données pour voir ici vos revenus, dépenses et alertes.</p>'}</div>`;
+const k=h.indexOf('<div class=dz2>');return k<0?h+dash:h.slice(0,k)+dash+h.slice(k)}}
+function bzMonthPdf(){const d=domOf(V.dom);if(!d)return;const nm=ENT(d.id);if(!nm){toast('Écrivez d’abord le nom de l’établissement.',4000);return}
+const ym=V.bzym||today().slice(0,7),[a,b]=mRange(ym),mois=new Date(ym+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+const rows=[];let rev=0,exp=0;d.mods.filter(isMon).forEach(m=>{const t=bzList(d.id,m.id).filter(r=>{const x=String(r.v.date||'');return x>=a&&x<=b}).reduce((s,r)=>s+nn(bzVal(m,r,m.tot)),0),isI=INC.includes(m.id),isE=EXPS.includes(m.id);if(!isI&&!isE)return;if(isI)rev+=t;else exp+=t;rows.push([m.l,isI?'Revenu':'Dépense',fm(t,d.id)])});
+const AL=dAlerts(d.id);const t='RAPPORT DU MOIS – '+mois.toUpperCase();
+const blocks=[{kv:[['Établissement',nm],['Période',mois],['Revenus',fm(rev,d.id)],['Dépenses',fm(exp,d.id)],['Résultat',fm(rev-exp,d.id)]]},{gap:6},{h:'Détail par rubrique'},{t:{head:['N°','Rubrique','Nature','Montant'],w:[24,290,100,100],rows:rows.map((r,i)=>[String(i+1),...r])}}];
+if(AL.length)blocks.push({gap:6},{h:'Points à surveiller'},{t:{head:['N°','Alerte','Détail'],w:[24,230,260],rows:AL.slice(0,25).map((x,i)=>[String(i+1),x.t,x.s])}});blocks.push({gap:10},{sig:[['Signature',pdfWho()]]});
+listPdf(0,t,'Mokee-Admin_'+d.id+'_rapport_'+ym,()=>withEnt(nm,()=>docPDF(t,blocks,'')),'')}
+/* alertes dans les notifications */
+{const _n=notifs;notifs=function(){const L=_n();try{DOMS.forEach(d=>{if(!S.bz.some(x=>x.d===d.id&&x.m!=='_cfg'))return;dAlerts(d.id).forEach(x=>L.push({k:'bz',g:x.g,lv:x.lv,t:x.t,s:d.n+' · '+x.s,f:"go('bzm',{dom:'"+d.id+"',mod:'"+x.m+"'})"}))})}catch(e){}return L}}
+/* vente : le stock baisse automatiquement */
+{const _s=bzSave;bzSave=function(){const d=V.dom,m=V.mod,isNew=!V.bzE,n0=S.bz.length;_s.apply(this,arguments);
+if(isNew&&m==='vente'&&S.bz.length>n0){const r=S.bz[S.bz.length-1],inv=domOf(d)&&domOf(d).mods.find(x=>x.id==='inv');if(inv){const it=S.bz.find(x=>x.d===d&&x.m==='inv'&&String(x.v.art||'').trim().toLowerCase()===String(r.v.art||'').trim().toLowerCase());if(it){it.v.stock=String(Math.max(0,nn(it.v.stock)-nn(r.v.qte)));save();toast('Vente enregistrée. Stock de « '+it.v.art+' » : '+it.v.stock+'.',3500);render()}}}}}
+/* export CSV */
+function bzCsv(){const d=domOf(V.dom),m=d&&modOf(V.dom,V.mod);if(!m)return;const L=bzList(d.id,m.id);if(!L.length)return toast('Rien à exporter');const ks=[...m.f.map(f=>f[0]),...m.c.map(c=>c[0])],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+const csv='﻿'+[ks.map(k=>q(bzLbl(m,k))).join(';'),...L.map(r=>ks.map(k=>q(bzVal(m,r,k))).join(';'))].join('\n');dlFile('Mokee-Admin_'+d.id+'_'+m.id+'.csv',csv,'text/csv')}
+{const _m=VIEWS.bzm;VIEWS.bzm=function(){return _m().replace(/(<button class=b onclick="V\.bzAdd=!V\.bzAdd;V\.bzE=null;render\(\)">\+ Ajouter<\/button>)/,'$1 <button class=sm onclick="bzCsv()">'+ic('dl',13)+' Excel (CSV)</button>')}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
