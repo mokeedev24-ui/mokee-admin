@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="66"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="67"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -318,7 +318,7 @@ tx(M,y,'Date : '+fd(today()),11,true);y+=16;tx(M,y,'Motif / Sujet : '+types,11,t
 L.forEach(o=>{CU=cuOf(o);wrap('- '+mny(calc(o).achat)+' pour '+o.motif,11,false,W-2*M-10).forEach((l,k)=>{need(14);tx(M+8,y,l,11);y+=14})});
 y+=10;need(60);head();
 L.forEach((o,i)=>{CU=cuOf(o);const c=calc(o);D+=n(o.devis);A+=c.achat;R+=c.reste;P+=c.apres;Rt+=c.retour;
-const m=wrap(o.motif,10,true,cw[1]-10),d=o.apres.length?wrap('('+o.apres.map(x=>mny(x.m)+' '+x.n).join(' + ')+')',8,false,cw[1]-10):[];
+const m=wrap(o.motif,10,true,cw[1]-10),d=(o.ach&&o.ach.length?wrap('Achats : '+o.ach.map(x=>mny(x.m)+' '+x.n).join(' + '),8,false,cw[1]-10):[]).concat(o.apres.length?wrap('('+o.apres.map(x=>mny(x.m)+' '+x.n).join(' + ')+')',8,false,cw[1]-10):[]);
 let ds=o.apres.flatMap(x=>wrap('- '+(x.n||'-')+' : '+mny(x.m),8,false,cw[6]-10));{const d1=String(o.d1||'').trim();if(d1){if(ds.length)ds.push('');d1.split(/\n+/).forEach(pp=>wrap(pp,8,false,cw[6]-10).forEach(l=>ds.push(l)))}}if(!ds.length)ds=['-'];if(ds.length>44){ds=ds.slice(0,43);ds.push('... (suite : tableau de bord)')}const h=Math.max(26,m.length*12+d.length*10+10,ds.length*10+10);if(need(h)){head()}
 let x=M;const cells=[String(i+1),null,mny(o.devis),mny(c.achat),c.reste<0?'Il manque '+mny(-c.reste):mny(c.reste),mny(c.apres),null,mny(c.retour)];
 cells.forEach((v,j)=>{boxR(x,y,cw[j],h);if(j===1){m.forEach((l,k)=>tx(x+5,y+13+k*12,l,10,true));d.forEach((l,k)=>tx(x+5,y+13+m.length*12+k*10,l,8,false,GR))}else if(j===6){ds.forEach((l,k)=>tx(x+5,y+13+k*10,l,8))}
@@ -2865,7 +2865,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 66${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 67${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3270,6 +3270,24 @@ function svPdf(sh){const L=svFilt();if(!L.length)return toast('Rien à télécha
 const t='SUIVI COMMUN DE L’ENTREPRISE',w=[24,50,60,170,90,70,50].map((x,i,a)=>i===6?514-a.slice(0,6).reduce((s,y)=>s+y,0):x);
 listPdf(sh,t,'Mokee-Admin_Suivi_commun',()=>withEnt(en,()=>docPDF(t,[{kv:[['Entreprise',en],['Date',fd(today())],['Nombre de lignes',String(L.length)]]},{gap:6},{t:{head:['N°','Date','Type','Objet','Lieu / site','Personne','Statut'],w,rows:L.map((r,i)=>[String(i+1),sd(r.d),SVT[r.k]||r.k,r.o||'-',r.l||'-',r.p||'-',r.s||'-'])}}],'')),'Bonjour,\nVoici le suivi commun de '+en+' du '+dLong()+'.\nLe PDF est joint.')}
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();if(isOwn())return h;return h+svHtml()}}
+/* ===== V66 : formulaire Chantier – achats détaillés, reste du devis, sans site ===== */
+const isCh=()=>{const g=S.groups.find(x=>x.id===V.gid);return !!g&&g.type==='chantier'};
+{const _f=VIEWS.form;VIEWS.form=function(){let h=_f();if(!isCh())return h;
+h=h.replace(/<label>Site<\/label>[\s\S]*?<label>Appartement ou villa<\/label>[\s\S]*?(?=<label>|<button)/,m=>{return ''});
+const a=h.indexOf('<label>Montant total des achats effectués</label>');if(a<0)return h;const e=h.indexOf('<label>Reste (auto)</label>');if(e<a)return h;
+const o=V.edit?S.ops.find(x=>x.id===V.edit):null;
+const blk=`<label>Reste du devis à recevoir (auto)</label><input id=f_dr readonly><label>Achats effectués <small>(article et montant, touchez + pour en ajouter)</small></label><div id=la></div><button class=ad type=button onclick="addL('la')">+ Ajouter un achat</button><label>Montant total des achats effectués (auto)</label><input type=number id=f_a readonly value="${o?calc(o).achat:''}">`;
+return h.slice(0,a)+blk+h.slice(e)}}
+{const _rc=rc;rc=function(){if($('#la'))$('#f_a').value=Math.round(sm('la')*100)/100;_rc();const d=$('#f_dr');if(d){const r=Math.round((n($('#f_dv').value)-n($('#f_r').value))*100)/100;d.value=r>0?r:0;d.style.color=r>0?'#b45309':''}}}
+{const _r=render;render=function(){_r();if(V.p==='form'&&isCh()&&$('#la')&&!$('#la').children.length){const o=V.edit?S.ops.find(x=>x.id===V.edit):null;const L=(o&&o.ach)||[];if(L.length)L.forEach(x=>addL('la',x.n,x.m));else addL('la');rc()}}}
+{const _fin=fin;fin=function(gid){const g=S.groups.find(x=>x.id===gid);if(!(g&&g.type==='chantier'&&$('#la')))return _fin(gid);
+const ach=lines('la');$('#f_a').value=Math.round(ach.reduce((s,x)=>s+x.m,0)*100)/100;
+const e=V.edit,n0=S.ops.length,ob=e?S.ops.find(x=>x.id===e):null,ecb=ob?JSON.stringify(ob.ec||null):'';
+_fin(gid);const o=e?S.ops.find(x=>x.id===e):(S.ops.length>n0?S.ops[S.ops.length-1]:null);
+if(o&&(!e||JSON.stringify(o.ec||null)!==ecb)){o.ach=ach;save()}}}
+/* affichage des achats : fiche, tableau de bord */
+{const _c=card0;card0=function(o){let h=_c(o);if(!(o.ach&&o.ach.length))return h;const a=`<br><small>Achats : ${o.ach.map(x=>esc(x.n)+' '+money(x.m)).join(' + ')}</small>`;const i=h.indexOf('<br><button class=sm onclick="pdf1');return i<0?h+a:h.slice(0,i)+a+h.slice(i)}}
+{const _d=descCell;descCell=function(o){const d=_d(o);if(!(o.ach&&o.ach.length))return d;const a='<b>Achats</b><br>'+o.ach.map(x=>'• '+esc(x.n||'-')+' : '+moo(o,x.m)).join('<br>');return d==='-'?a:a+'<br><br>'+d}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
