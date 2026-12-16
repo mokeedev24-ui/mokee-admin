@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="52"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="53"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2696,7 +2696,7 @@ const L=NAMES.map(x=>pick[x]).filter(Boolean);const gi=MENU.findIndex(s=>s[0]===
 for(let i=MENU.length-1;i>=0;i--)if(!MENU[i][1].length)MENU.splice(i,1)}
 let APF=false;
 const cRestr=()=>cOn()&&['responsable','prestataire'].includes(cRole());
-{const OKL=['Accueil','Notifications','Maintenance','Urgence','Plainte','Réalisation prestataire','Profil','Se déconnecter','Télécharger l’application'];
+{const OKL=['Accueil','Tableau de bord','Notifications','Maintenance','Urgence','Plainte','Réalisation prestataire','Profil','Se déconnecter','Télécharger l’application'];
 const _c=chrome;chrome=function(){_c();const dr=$('#dr');if(!dr)return;const co=cOn()&&CL.company&&CL.company.name?CL.company.name:'';
 if(co){const t=document.querySelector('#top .ti');if(t)t.textContent=co;const b=dr.querySelector('.dh b');if(b)b.textContent=co;const sm=dr.querySelector('.dh small');if(sm)sm.textContent=(CL.user&&CL.user.name)||''}
 if(cRestr()){[...dr.querySelectorAll('button')].forEach(b=>{const s=b.querySelector('span');if(s&&!OKL.includes(s.textContent.trim()))b.remove()});
@@ -2707,7 +2707,7 @@ let n=hs.nextElementSibling;while(n&&!n.classList.contains('ds')){const nx=n.nex
 const bt=document.createElement('button');bt.setAttribute('onclick',"menu(0);go('apf')");bt.innerHTML=ic('doc',22)+'<span>Approfondie</span>';hs.replaceWith(bt)}}
 /* droits des responsables et prestataires */
 {const A=['home','a1','a2','a3','mod','grp','form','dsel','dash','rap','mrap','dos','dosl','pl','plc','dpl','prh','prg','dpr','prr','profil','notif'];PG_PREST.length=0;PG_PREST.push(...A);PG_RESP.length=0;PG_RESP.push(...A)}
-{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(!cRestr())return h;const K=['Maintenance','Urgence','Plainte','Réalisation prestataire'];return h.replace(/<button class="t[^"]*" onclick="go\('[^']*'[^"]*">[\s\S]*?<\/button>/g,m=>{const t=m.replace(/<[^>]*>/g,'').trim();return K.some(k=>t.indexOf(k)>=0)?m:''})}}
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(!cRestr())return h;const K=['Maintenance','Urgence','Plainte','Réalisation prestataire','Tableau de bord'];return h.replace(/<button class="t[^"]*" onclick="go\('[^']*'[^"]*">[\s\S]*?<\/button>/g,m=>{const t=m.replace(/<[^>]*>/g,'').trim();return K.some(k=>t.indexOf(k)>=0)?m:''})}}
 /* ===== V52 : page Approfondie, avancement des travaux ===== */
 VIEWS.apf=function(){const T=[['cal','Planning des tâches',"go('crud',{k:'tasks'})"],['camera','Saisie Scannage',"go('scan')"],['wallet','Gérer ma caisse',"go('cai')"],['check','Validation des dépenses',"go('valid')"],['site','Chantier',"go('mod',{t:'chantier'})"],['wrench','Maintenance',"go('mod',{t:'maintenance'})"],['alert','Urgence',"go('mod',{t:'urgence'})"],['complaint','Plainte',"go('pl')"],['users','Réalisation prestataire',"go('prh')"],['wrench','Suivis de générateur',"go('gnh')"],['users','Équipe de l’entreprise',"go('eq')"],['doc','Devis',"go('dvl')"]];
 return `<button class=bk onclick="go('home')">← Retour</button><h1>Approfondie</h1><p class=small>Toutes les options détaillées de l’entreprise.</p><div class=g>${T.map(x=>tile(x[2],ic(x[0],34),x[1])).join('')}</div>`}
@@ -2718,6 +2718,34 @@ function tvVal(p){const g=i=>($('#'+p+i)?$('#'+p+i).value.trim():'');const tv=g(
 const tvTxt=o=>o&&o.tv==='nl'?'Travaux pas encore lancés'+(o.tr?' - raison : '+o.tr:''):o&&o.tv==='ec'?'Travaux en cours'+(o.tp?' : '+o.tp+' % d’avancement':''):'';
 {const _f=VIEWS.form;VIEWS.form=function(){let h=_f();const g=S.groups.find(x=>x.id===V.gid);if(!g)return h;const o=V.edit?S.ops.find(x=>x.id===V.edit):null,blk=tvBlk('f_',o),k='<label>Fournisseur (facultatif)</label>',i=h.indexOf(k);if(i>=0)return h.slice(0,i)+blk+h.slice(i);const j=h.lastIndexOf('<button class="b ok"');return j>=0?h.slice(0,j)+blk+h.slice(j):h+blk}}
 {const _p=VIEWS.prg;VIEWS.prg=function(){let h=_p();const e=V.add&&V.pe?S.pr.find(x=>x.id===V.pe):null,k='<label>Résultat des travaux</label>',i=h.indexOf(k);return i<0?h:h.slice(0,i)+tvBlk('pr_',e)+h.slice(i)}}
+/* ===== V53 : tableau de bord limité (responsable/prestataire), rappels quotidiens à 7 h ===== */
+VIEWS.dlr=function(){return `<button class=bk onclick="go('home')">← Retour</button><h1>Tableau de bord</h1><div class=g>${tile("go('dlx',{opt:'maintenance',per:'jour'})",ic('wrench',34),'Maintenance')}${tile("go('dlx',{opt:'urgence',per:'jour'})",ic('alert',34),'Urgence')}${tile("go('dlx',{opt:'plainte',per:'jour'})",ic('complaint',34),'Plainte')}${tile("go('dpr',{per:'jour',pp:''})",ic('users',34),'Réalisation prestataire')}</div>`};
+const DLX={maintenance:['Rapport de la maintenance','RAPPORT DE LA MAINTENANCE'],urgence:['Rapport des urgences','RAPPORT DES URGENCES'],plainte:['Rapport des plaintes','']};
+VIEWS.dlx=function(){const o=V.opt,d=DLX[o]||DLX.maintenance,per=V.per||'jour',cnt=o==='plainte'?plPer(per).length:opsFor(o,per).length;
+return `<button class=bk onclick="go('dlr')">← Retour</button><h1>${d[0]}</h1><label>Période</label><select onchange="V.per=this.value;render()">${[['jour','Aujourd’hui'],['semaine','Cette semaine'],['mois','Ce mois'],['tout','Tout']].map(x=>`<option value="${x[0]}" ${per===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><div class=c><b>${cnt}</b> élément(s) sur cette période.</div><button class="b rd" style="width:100%" onclick="dlxPdf()">${ic('dl',16)} Télécharger en PDF</button><div style="margin-top:8px"><button class=sm onclick="dlxPdf(1)">${ic('upload',14)} Partager</button></div>`};
+function dlxPdf(sh){const o=V.opt,per=V.per||'jour';if(o==='plainte'){V.p='dlx';return plPdfList(sh)}const L=opsFor(o,per),d=DLX[o]||DLX.maintenance;if(!L.length)return toast('Aucune donnée sur cette période');const t=d[1]+' – '+PER[per].replace('RAPPORT ',''),nm='Mokee-Admin_'+o+'_'+per;listPdf(sh,t,nm,()=>buildPDF(L,t,W[per]),t)}
+PG_PREST.push('dlr','dlx');PG_RESP.push('dlr','dlx');
+{const _g=go;go=function(p,x){if(cRestr()){if(p==='dsel')return _g('dlr');if(p==='dash'){const o=(x&&x.opt)||V.opt;return ['maintenance','urgence'].includes(o)?_g('dlx',{opt:o,per:'jour'}):_g('dlr')}if(p==='dpl')return _g('dlx',{opt:'plainte',per:(x&&x.per)||'jour'})}return _g.apply(this,arguments)}}
+/* rappels quotidiens : plaintes non traitées, urgences non traitées, planning */
+function togUrg(id){const o=S.ops.find(x=>x.id===id);if(!o)return;o.done=true;logA('Urgence traitée – '+o.motif);save();render()}
+{const _n=notifs;notifs=function(){let L=_n().filter(x=>x.k!=='pl');
+S.pl.filter(p=>!p.done).forEach(p=>{const hi=p.lvl==='ext'||p.lvl==='urg';L.push({k:'pl',g:'now',lv:hi?'high':'med',t:p.titre,s:(CAT[p.lvl]?CAT[p.lvl][0]:'Plainte')+' · '+(p.lieu||'lieu non précisé')+' · pas encore traitée',f:"go('plc',{cat:'"+p.lvl+"'})",act:['Traitée',"togPl('"+p.id+"')"]})});
+S.ops.filter(o=>o.type==='urgence'&&!o.done&&!(o.tv==='ec'&&String(o.tp)==='100')).forEach(o=>{L.push({k:'urg',g:'now',lv:'high',t:o.motif,s:'Urgence · '+(o.site?o.site+' · ':'')+(tvTxt(o)||'pas encore traitée')+' · '+o.date,f:"go('mod',{t:'urgence'})",act:['Traitée',"togUrg('"+o.id+"')"]})});return L}}
+/* notifications sur téléphone (service en ligne requis) */
+const pushOk=()=>cOn()&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&/^https?:/.test(location.protocol);
+const b64k=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pushOn(){try{if(!pushOk())return toast('Les notifications ne sont pas disponibles ici. Ouvrez l’application depuis son lien installé.',5500);const perm=await Notification.requestPermission();if(perm!=='granted'){S.set.pushNo=today();save();toast('Autorisation refusée. Elle peut être activée dans les réglages du navigateur.',5500);return render()}
+const reg=await navigator.serviceWorker.ready,k=(await cApi('/push/key')).key;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64k(k)});
+await cApi('/push/sub',{endpoint:sub.endpoint,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'});S.set.push=1;save();toast('Rappels quotidiens à 7 h activés.',4000);render()}catch(e){toast('Activation impossible : '+(e.message||e),5500)}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){try{await cApi('/push/unsub',{endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}S.set.push=0;save();toast('Rappels désactivés.',3000);render()}catch(e){toast('Erreur : '+(e.message||e),4000)}}
+async function pushTest(){try{const r=await cApi('/push/test',{});toast(r.sent?'Notification envoyée : regardez votre téléphone.':'Aucun appareil enregistré. Activez d’abord les rappels.',5000)}catch(e){toast(e.message,4500)}}
+const pushState=()=>!pushOk()?'na':Notification.permission==='granted'&&S.set.push?'on':Notification.permission==='denied'?'denied':'off';
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(!pushOk()||pushState()!=='off'||S.set.pushNo===today())return h;const i=h.indexOf('</h1>');const blk=`<div class=c style="border-color:var(--pr)"><b>Rappels quotidiens à 7 h</b><br><small>Autorisez les notifications pour être rappelé chaque matin des plaintes, urgences et plannings en attente, même quand l’application est fermée.</small><div style="margin-top:8px"><button class="b ok" onclick="pushOn()">Autoriser</button> <button class=sm onclick="S.set.pushNo=today();save();render()">Plus tard</button></div></div>`;return i<0?blk+h:h.slice(0,i+5)+blk+h.slice(i+5)}}
+{const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();const st=pushState();if(st==='na')return h;const blk=`<div class=sec><h3>Rappels quotidiens</h3><p class=small>Chaque matin à 7 h, une notification vous rappelle les plaintes, urgences et plannings en attente.</p>${st==='on'?`<p><b>Activés sur cet appareil.</b></p><button class=sm onclick="pushTest()">Envoyer une notification de test</button> <button class=sm onclick="pushOff()">Désactiver</button>`:st==='denied'?'<p class=small>Les notifications sont bloquées dans les réglages du navigateur. Autorisez-les pour ce site, puis revenez ici.</p>':`<button class="b ok" onclick="pushOn()">Activer les rappels</button>`}</div>`;const i=h.indexOf('</h1>');return i<0?h+blk:h.slice(0,i+5)+blk+h.slice(i+5)}}
+/* ouverture depuis la notification : #rappels */
+let RAP0=/[#&]rappels/.test(location.hash||'');
+addEventListener('hashchange',()=>{if(/[#&]rappels/.test(location.hash||'')&&acct&&acct())go('notif')});
+{const _r=render;render=function(){if(RAP0&&V.p==='home'&&acct&&acct()){RAP0=false;V.p='notif'}return _r.apply(this,arguments)}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>

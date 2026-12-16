@@ -21,7 +21,9 @@ async function init(env){if(ready)return;
  env.DB.prepare('CREATE TABLE IF NOT EXISTS sessions(th TEXT PRIMARY KEY,uid TEXT,cid TEXT,exp INTEGER)'),
  env.DB.prepare('CREATE TABLE IF NOT EXISTS records(cid TEXT,col TEXT,id TEXT,data TEXT,u INTEGER,del INTEGER DEFAULT 0,PRIMARY KEY(cid,col,id))'),
  env.DB.prepare('CREATE INDEX IF NOT EXISTS rec_u ON records(cid,u)'),
- env.DB.prepare('CREATE TABLE IF NOT EXISTS fails(k TEXT PRIMARY KEY,n INTEGER,until INTEGER)')]);
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS fails(k TEXT PRIMARY KEY,n INTEGER,until INTEGER)'),
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)'),
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY,cid TEXT,uid TEXT,tz TEXT,last TEXT,created INTEGER)')]);
  ready=true}
 const pubUser=u=>({id:u.id,name:u.name,email:u.email,role:u.role,active:u.active});
 async function newSession(env,u){const t=rnd(32),th=await sha(t);await env.DB.prepare('INSERT INTO sessions(th,uid,cid,exp) VALUES(?,?,?,?)').bind(th,u.id,u.cid,Date.now()+30*864e5).run();return t}
@@ -35,8 +37,29 @@ const okPw=p=>typeof p==='string'&&p.length>=20&&p.length<=200;
 async function mkUser(env,cid,name,email,role,pw){const salt=rnd(12),id=uid();await env.DB.prepare('INSERT INTO users(id,cid,email,name,role,salt,hash,active,created) VALUES(?,?,?,?,?,?,?,1,?)').bind(id,cid,email,name,role,salt,await sha(salt+':'+pw),Date.now()).run();return {id,cid,email,name,role,active:1}}
 const allowed=(u,col)=>COLS.includes(col)&&(ALLOW[u.role]===null||ALLOW[u.role].includes(col));
 const canWrite=(u,col)=>allowed(u,col)&&(u.role!=='prestataire'||['ops','groups','pl','pr','prc'].includes(col));
+
+/* ===== Notifications push (rappels quotidiens à 7 h, heure de chaque personne) ===== */
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function vapid(env){let r=await env.DB.prepare("SELECT v FROM kv WHERE k='vapid'").first();if(r)return JSON.parse(r.v);
+ const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);const jwk=await crypto.subtle.exportKey('jwk',kp.privateKey);const pub=b64u(await crypto.subtle.exportKey('raw',kp.publicKey));
+ const v={jwk,pub};await env.DB.prepare("INSERT OR IGNORE INTO kv(k,v) VALUES('vapid',?)").bind(JSON.stringify(v)).run();r=await env.DB.prepare("SELECT v FROM kv WHERE k='vapid'").first();return JSON.parse(r.v)}
+async function sendPush(env,endpoint){const v=await vapid(env);const key=await crypto.subtle.importKey('jwk',v.jwk,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+ const enc=o=>b64u(new TextEncoder().encode(JSON.stringify(o)));const head=enc({typ:'JWT',alg:'ES256'})+'.'+enc({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+43200,sub:'mailto:mokee@users.noreply.github.com'});
+ const sig=b64u(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(head)));
+ return fetch(endpoint,{method:'POST',headers:{TTL:'43200',Urgency:'high','Content-Length':'0',Authorization:'vapid t='+head+'.'+sig+', k='+v.pub}})}
+const lday=(tz,now)=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false}).formatToParts(now).map(x=>[x.type,x.value]));return{day:p.year+'-'+p.month+'-'+p.day,hour:parseInt(p.hour)%24}}catch(e){return lday('UTC',now)}};
+function pending(u,rows){let n=0;const t=lday('UTC',new Date()).day;for(const r of rows){if(!allowed(u,r.col)||!visible(u,r.col,r.data))continue;let d;try{d=JSON.parse(r.data)}catch(e){continue}
+ if(r.col==='pl'&&!d.done)n++;else if(r.col==='ops'&&d.type==='urgence'&&!d.done&&!(d.tv==='ec'&&String(d.tp)==='100'))n++;else if(r.col==='tasks'&&!d.done&&d.date&&d.date<=t)n++}return n}
+async function daily(env,force){await init(env);const now=new Date();const subs=(await env.DB.prepare('SELECT p.endpoint,p.cid,p.uid,p.tz,p.last,u.role,u.id,u.active FROM push p JOIN users u ON u.id=p.uid').all()).results||[];const cache={};let sent=0;
+ for(const s of subs){if(sent>=45)break;if(!s.active)continue;const L=lday(s.tz||'UTC',now);if(!force&&(L.hour!==7||s.last===L.day))continue;
+  if(!cache[s.cid])cache[s.cid]=(await env.DB.prepare("SELECT col,data FROM records WHERE cid=? AND del=0 AND col IN ('pl','ops','tasks')").bind(s.cid).all()).results||[];
+  if(!pending({id:s.uid,role:s.role},cache[s.cid]))continue;
+  try{const r=await sendPush(env,s.endpoint);sent++;if(r.status===404||r.status===410)await env.DB.prepare('DELETE FROM push WHERE endpoint=?').bind(s.endpoint).run();else await env.DB.prepare('UPDATE push SET last=? WHERE endpoint=?').bind(L.day,s.endpoint).run()}catch(e){}}
+ return sent}
 function visible(u,col,data){if(u.role!=='prestataire')return true;if(col==='prg'||col==='team'||col==='biens')return true;try{const d=JSON.parse(data);return d&&d.uid===u.id}catch(e){return false}}
-export default{async fetch(req,env){
+export default{async scheduled(ev,env,ctx){ctx.waitUntil(daily(env,false))},
+async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:CORS});
  if(!env.DB)return ERR('Base D1 non liée : ajoutez la liaison DB dans les paramètres du Worker.',500);
  try{await init(env);const url=new URL(req.url),p=url.pathname.replace(/\/+$/,'')||'/';
@@ -67,6 +90,10 @@ export default{async fetch(req,env){
   await env.DB.prepare('UPDATE users SET active=? WHERE id=?').bind(b.active?1:0,u.id).run();if(!b.active)await env.DB.prepare('DELETE FROM sessions WHERE uid=?').bind(u.id).run();return J({ok:true})}
  if(p==='/users/delete'&&req.method==='POST'){if(me.role!=='admin')return ERR('Réservé à l’administrateur.',403);const u=await env.DB.prepare('SELECT * FROM users WHERE id=? AND cid=?').bind(String(b.id||''),me.cid).first();if(!u||u.id===me.id||u.role==='admin')return ERR('Action impossible');
   await env.DB.prepare('DELETE FROM sessions WHERE uid=?').bind(u.id).run();await env.DB.prepare('DELETE FROM users WHERE id=?').bind(u.id).run();return J({ok:true})}
+ if(p==='/push/key')return J({key:(await vapid(env)).pub});
+ if(p==='/push/sub'&&req.method==='POST'){const ep=String(b.endpoint||'');if(!/^https:\/\//.test(ep)||ep.length>1000)return ERR('Abonnement invalide');await env.DB.prepare('INSERT OR REPLACE INTO push(endpoint,cid,uid,tz,last,created) VALUES(?,?,?,?,?,?)').bind(ep,me.cid,me.id,String(b.tz||'UTC').slice(0,60),'',Date.now()).run();return J({ok:true})}
+ if(p==='/push/unsub'&&req.method==='POST'){await env.DB.prepare('DELETE FROM push WHERE endpoint=? AND uid=?').bind(String(b.endpoint||''),me.id).run();return J({ok:true})}
+ if(p==='/push/test'&&req.method==='POST'){const subs=(await env.DB.prepare('SELECT endpoint FROM push WHERE uid=?').bind(me.id).all()).results||[];let ok=0;for(const s of subs){try{const r=await sendPush(env,s.endpoint);if(r.status===404||r.status===410)await env.DB.prepare('DELETE FROM push WHERE endpoint=?').bind(s.endpoint).run();else if(r.status<300)ok++}catch(e){}}return J({sent:ok,subs:subs.length})}
  if(p==='/logout'&&req.method==='POST'){const t=(req.headers.get('authorization')||'').slice(7);await env.DB.prepare('DELETE FROM sessions WHERE th=?').bind(await sha(t)).run();return J({ok:true})}
  if(p==='/sync'&&req.method==='POST'){const since=Number(b.since)||0,ch=Array.isArray(b.changes)?b.changes.slice(0,300):[];const rejected=[];const ok=[];
   for(const c of ch){if(!c||!canWrite(me,c.col)||!c.id||typeof c.id!=='string'||c.id.length>64){rejected.push(c&&c.id);continue}

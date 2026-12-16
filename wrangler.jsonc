@@ -3,6 +3,7 @@
   "main": "mokee-sync-worker.js",
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
+  "triggers": { "crons": ["0 * * * *"] },
   "observability": { "enabled": true },
   "d1_databases": [
     { "binding": "DB", "database_name": "mokee-db", "database_id": "6d3e6c98-6d0d-4257-bf0f-f2ddecc43a9c" }
