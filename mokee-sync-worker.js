@@ -6,8 +6,8 @@ const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-ty
 const ERR=(m,s=400)=>J({error:m},s);
 const ROLES=['admin','cadre','responsable','prestataire'];
 const ALLOW={admin:null,cadre:null,
- responsable:['ops','groups','pr','prg','prc','gn','gs','ge','team','plans','contacts','tasks','fourn','biens'],
- prestataire:['pr','prg','prc']};
+ responsable:['ops','groups','pl','pr','prg','prc','gn','gs','ge','team','plans','contacts','tasks','fourn','biens'],
+ prestataire:['ops','groups','pl','pr','prg','prc','team','biens']};
 const COLS=['ops','groups','pl','bo','biens','contacts','tasks','fourn','plans','cais','dv','pay','edl','arc','pr','prg','prc','gn','gs','ge','team'];
 let ready=false;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -34,8 +34,8 @@ const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const okPw=p=>typeof p==='string'&&p.length>=20&&p.length<=200;
 async function mkUser(env,cid,name,email,role,pw){const salt=rnd(12),id=uid();await env.DB.prepare('INSERT INTO users(id,cid,email,name,role,salt,hash,active,created) VALUES(?,?,?,?,?,?,?,1,?)').bind(id,cid,email,name,role,salt,await sha(salt+':'+pw),Date.now()).run();return {id,cid,email,name,role,active:1}}
 const allowed=(u,col)=>COLS.includes(col)&&(ALLOW[u.role]===null||ALLOW[u.role].includes(col));
-const canWrite=(u,col)=>allowed(u,col)&&(u.role!=='prestataire'||col==='pr'||col==='prc');
-function visible(u,col,data){if(u.role!=='prestataire')return true;if(col==='prg')return true;try{const d=JSON.parse(data);return d&&d.uid===u.id}catch(e){return false}}
+const canWrite=(u,col)=>allowed(u,col)&&(u.role!=='prestataire'||['ops','groups','pl','pr','prc'].includes(col));
+function visible(u,col,data){if(u.role!=='prestataire')return true;if(col==='prg'||col==='team'||col==='biens')return true;try{const d=JSON.parse(data);return d&&d.uid===u.id}catch(e){return false}}
 export default{async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:CORS});
  if(!env.DB)return ERR('Base D1 non liée : ajoutez la liaison DB dans les paramètres du Worker.',500);
@@ -70,7 +70,7 @@ export default{async fetch(req,env){
  if(p==='/logout'&&req.method==='POST'){const t=(req.headers.get('authorization')||'').slice(7);await env.DB.prepare('DELETE FROM sessions WHERE th=?').bind(await sha(t)).run();return J({ok:true})}
  if(p==='/sync'&&req.method==='POST'){const since=Number(b.since)||0,ch=Array.isArray(b.changes)?b.changes.slice(0,300):[];const rejected=[];const ok=[];
   for(const c of ch){if(!c||!canWrite(me,c.col)||!c.id||typeof c.id!=='string'||c.id.length>64){rejected.push(c&&c.id);continue}
-   if(c.del){if(me.role==='prestataire'){const o=await env.DB.prepare('SELECT data FROM records WHERE cid=? AND col=? AND id=? AND del=0').bind(me.cid,c.col,c.id).first();if(o&&!visible(me,c.col,o.data)){rejected.push(c.id);continue}}ok.push({col:c.col,id:c.id,data:'',del:1});continue}let d=c.data;if(!d||typeof d!=='object'){rejected.push(c.id);continue}if(me.role==='prestataire')d.uid=me.id;const s=JSON.stringify(d);if(s.length>400000){rejected.push(c.id);continue}
+   if(c.del){if(me.role==='prestataire'){const o=await env.DB.prepare('SELECT data FROM records WHERE cid=? AND col=? AND id=? AND del=0').bind(me.cid,c.col,c.id).first();if(o&&!visible(me,c.col,o.data)){rejected.push(c.id);continue}}ok.push({col:c.col,id:c.id,data:'',del:1});continue}let d=c.data;if(!d||typeof d!=='object'){rejected.push(c.id);continue}if(me.role==='prestataire'){const o=await env.DB.prepare('SELECT data FROM records WHERE cid=? AND col=? AND id=? AND del=0').bind(me.cid,c.col,c.id).first();if(o&&!visible(me,c.col,o.data)){rejected.push(c.id);continue}d.uid=me.id}const s=JSON.stringify(d);if(s.length>400000){rejected.push(c.id);continue}
    if(me.role==='prestataire'){const old=await env.DB.prepare('SELECT data FROM records WHERE cid=? AND col=? AND id=? AND del=0').bind(me.cid,c.col,c.id).first();if(old&&!visible(me,c.col,old.data)){rejected.push(c.id);continue}}
    ok.push({col:c.col,id:c.id,data:s,del:0})}
   let seq=null;if(ok.length){const r=await env.DB.prepare('UPDATE companies SET seq=seq+? WHERE id=? RETURNING seq').bind(ok.length,me.cid).first();seq=r.seq-ok.length;

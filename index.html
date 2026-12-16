@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="50"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="51"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -312,7 +312,7 @@ const cw=[30,170,76,76,80,84,156,98];
 const head=()=>{let x=M;fillR(M,y,770,24,NAVY);['N°','Devis-motif','Montant du Devis','Achat Effectué','Reste','Dépenses après le Reste','Description','Retour Exact'].forEach((h,i)=>{
 const lines=wrap(h,8,true,cw[i]-6);lines.forEach((l,k)=>tx(x+(cw[i]-ws(l,8,true))/2,y+(lines.length>1?9:15)+k*9,l,8,true,[255,255,255]));x+=cw[i]});y+=24};
 const IMG=S.set.sig?sigBin(S.set.sig):null;let D=0,A=0,R=0,P=0,Rt=0;const types=[...new Set(L.map(o=>T[o.type]))].join(' / ');
-y=M+14;{const hb=hdv('b');if(hb){let z=22;while(z>10&&ws(hb,z,true)>W-2*M)z--;ctr(y,hb,z,true,NAVY);y+=22}}{const og={};if(pdfEnt()&&pdfEnt()!==hdv('b')){ctr(y,pdfEnt(),11,true,GR);y+=14}const ct=[og.adr,og.tel,og.mail].filter(Boolean).join(' - ');if(ct){ctr(y,ct,9,false,GR);y+=13}}ctr(y,title,13,true,[40,40,40]);y+=26;
+y=M+14;{const hb=hdv('b');if(hb){let z=22;while(z>10&&ws(hb,z,true)>W-2*M)z--;ctr(y,hb,z,true,NAVY);y+=22}}{const og={};if(pdfEnt()&&pdfEnt()!==hdv('b')){ctr(y,pdfEnt(),11,true,GR);y+=14}const ct=[og.adr,og.tel,og.mail].filter(Boolean).join(' - ');if(ct){ctr(y,ct,9,false,GR);y+=13}}{const T1=(L.find(o=>d2Txt(o.t1))||{}).t1;if(T1){const dv=document.createElement('div');dv.innerHTML=d2Clean(T1);const rgbp=c=>{try{const x=document.createElement('canvas').getContext('2d');x.fillStyle='#000000';x.fillStyle=c;const v=x.fillStyle;if(v[0]==='#')return [1,3,5].map(i=>parseInt(v.substr(i,2),16));const m=v.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):[0,0,0]}catch(e){return [0,0,0]}}; const bl=[];dv.childNodes.forEach(nd=>{if(nd.nodeType===3){if(nd.nodeValue.trim())bl.push({e:null,t:nd.nodeValue.trim(),tag:'P'});return}if(nd.nodeType!==1)return;if(/^(UL|OL)$/.test(nd.tagName)){nd.querySelectorAll('li').forEach(li=>bl.push({e:li,t:'- '+li.textContent.trim(),tag:'P'}));return}bl.push({e:nd,t:null,tag:nd.tagName})}); bl.forEach(b=>{let txt=b.t;if(txt==null){const c=b.e.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));txt=c.textContent} const q=(sel)=>b.e?b.e.querySelector(sel):null,s0=b.e?b.e.style:{},sf=q('[style*="font-size"]'),sa=q('[style*="text-align"]'),sc=q('[style*="color"]'),sb=q('b,strong'); let z={H1:18,H2:15,H3:13}[b.tag]||11;const fs=String(s0.fontSize||(sf?sf.style.fontSize:'')||'').match(/([\d.]+)pt/);if(fs)z=+fs[1];z=Math.max(8,Math.min(30,z)); const bold=/^H[1-3]$/.test(b.tag)||/bold|[6-9]00/.test(s0.fontWeight||'')||!!(sb&&b.e.textContent.trim()===sb.textContent.trim()); const al=s0.textAlign||(sa?sa.style.textAlign:'')||'left',colr=s0.color||(sc?sc.style.color:''),cc=colr?rgbp(colr):[0,0,0]; String(txt).split('\n').forEach(ln=>{wrap(ln,z,bold,W-2*M).forEach(l=>{if(need(z+4))y+=z;const w2=ws(l,z,bold),x=/center/.test(al)?(W-w2)/2:/right/.test(al)?W-M-w2:M;tx(x,y,l,z,bold,cc);y+=z*1.3})});y+=4});y+=10}} ctr(y,title,13,true,[40,40,40]);y+=26;
 tx(M,y,'Date : '+fd(today()),11,true);y+=16;tx(M,y,'Motif / Sujet : '+types,11,true);y+=26;
 {const t1=hdv('c1');if(t1){tx(M,y,t1,13,true,NAVY);y+=18}}tx(M,y,"J'ai dépensé comme suit :",11);y+=16;
 L.forEach(o=>{CU=cuOf(o);wrap('- '+mny(calc(o).achat)+' pour '+o.motif,11,false,W-2*M-10).forEach((l,k)=>{need(14);tx(M+8,y,l,11);y+=14})});
@@ -326,7 +326,7 @@ else{const neg=j===4&&c.reste<0;tx(x+(cw[j]-ws(v,10,neg))/2,y+h/2+4,v,10,neg,neg
 CU=null;cuList(L).forEach(cc=>{const t=totOf(L.filter(o=>cuOf(o)===cc)),R=t.R,mm=v=>money(v,cc);need(26);{const tot=['','TOTAL '+cc,mm(t.D),mm(t.A),R<0?'Il manque '+mm(-R):mm(R),mm(t.P),'',mm(t.Rt)];let x=M;fillR(M,y,770,24,[230,236,245]);
 tot.forEach((v,j)=>{boxR(x,y,cw[j],24);const neg=j===4&&R<0;if(v)tx(x+(j===1?8:(cw[j]-ws(v,10,true))/2),y+16,v,10,true,neg?RED:null);x+=cw[j]});y+=24}});
 y+=24;need(40);{const t2=hdv('c2');if(t2){tx(M,y,t2,13,true,NAVY);y+=18}}
-L.forEach((o,i)=>{wrap((i+1)+'. '+T[o.type]+' - '+o.gname+' : '+o.motif+' (argent donné par : '+(o.donneur||'-')+' ; date : '+o.date+(o.st==='valide'&&o.vby?' ; validé par : '+o.vby:'')+')',10,false,W-2*M-10).forEach(l=>{need(13);tx(M+8,y,l,10);y+=13})});
+L.forEach((o,i)=>{wrap((i+1)+'. '+T[o.type]+' - '+o.gname+' : '+o.motif+' (argent donné par : '+(o.donneur||'-')+(o.site?' ; site : '+o.site+(o.lg?' - '+o.lg:''):'')+' ; date : '+o.date+(o.st==='valide'&&o.vby?' ; validé par : '+o.vby:'')+')',10,false,W-2*M-10).forEach(l=>{need(13);tx(M+8,y,l,10);y+=13})});
 y+=16;need(90);
 cuList(L).forEach(cc=>{const t=totOf(L.filter(o=>cuOf(o)===cc)),R=t.R,mm=v=>money(v,cc);need(80);
 tx(M,y,'TOTAL dépensé '+w+' ('+cc+') : '+mm(t.A),11,true);y+=16;
@@ -649,7 +649,7 @@ const _rc=rc;rc=function(){_rc();const dv=n($('#f_dv').value),sp=n($('#f_a').val
 const _render=render;render=function(){_render();if(V.p==='form'){phR();shFo()}};
 fin=function(gid){const g=S.groups.find(x=>x.id===gid),motif=$('#f_m').value.trim();if($('#f_en')&&!$('#f_en').value.trim())return toast('Écrivez le nom de l’entreprise');if(!motif)return toast('Écrivez le motif');
 if([n($('#f_dv').value),n($('#f_r').value),n($('#f_a').value),...lines('lp').map(x=>x.m)].some(v=>v<0))return toast('Les montants ne peuvent pas être négatifs');
-const data={motif,tech:$('#f_t').value.trim(),donneur:$('#f_d').value.trim(),date:$('#f_dt').value||today(),devis:n($('#f_dv').value),recu:n($('#f_r').value),achat:n($('#f_a').value),apres:lines('lp'),cu:fcu(),fo:($('#f_fo')?$('#f_fo').value.trim():''),photos:(V.ph||[]).slice(),ent:($('#f_en')?$('#f_en').value.trim():''),d1:($('#f_d1')?$('#f_d1').value.trim():''),d2:d2Txt(V.d2||'')?d2Clean(V.d2):''};
+const data={motif,tech:$('#f_t').value.trim(),donneur:$('#f_d').value.trim(),date:$('#f_dt').value||today(),devis:n($('#f_dv').value),recu:n($('#f_r').value),achat:n($('#f_a').value),apres:lines('lp'),cu:fcu(),fo:($('#f_fo')?$('#f_fo').value.trim():''),photos:(V.ph||[]).slice(),ent:($('#f_en')?$('#f_en').value.trim():''),d1:($('#f_d1')?$('#f_d1').value.trim():''),d2:d2Txt(V.d2||'')?d2Clean(V.d2):'',t1:d2Txt(V.t1||'')?d2Clean(V.t1):'',site:siteVal('f_si'),lg:lgVal('f_lt','f_ln')};
 let o,msg,gg=g;
 if(V.edit){o=S.ops.find(x=>x.id===V.edit);if(!o)return;if(editsToday(o)>=3)return toast(MSG,4500);gg=S.groups.find(x=>x.id===o.gid)||g;
 const k=editsToday(o)+1;Object.assign(o,data);delete o.achats;o.ec={d:today(),n:k};
@@ -661,7 +661,7 @@ S.ops.push(o);logA('Nouvelle opération – '+T[g.type]+' : '+motif);msg='Enregi
 try{localStorage.setItem('mk',JSON.stringify(S))}catch(e){if(o.photos&&o.photos.length){o.photos=[];msg+=' (mémoire pleine : photos non conservées, exportez une sauvegarde)'}}save();
 if(over(o)>0)msg+=' · Attention : dépassement du devis de '+money(over(o),cuOf(o));
 const p=gPct(gg);if(n(gg.budget)>0&&p>=80)msg+=p>=100?' · Budget dépassé ('+Math.round(p)+' %)':' · Budget à '+Math.round(p)+' %';
-V.ph=null;V.phKey=null;V.d2k=null;V.d2='';toast(msg,5500);
+V.ph=null;V.phKey=null;V.d2k=null;V.d2='';V.t1k=null;V.t1='';toast(msg,5500);
 if(V.edit)go(V.from==='arch'?'arch':V.from==='dash'?'dash':V.from==='hist'?'hist':'grp',{gid:o.gid});else go('dash',{per:'tout',opt:g.type,dg:dkey(g.type,g.name),dopt:g.type})};
 const stB=o=>!multi()||!o.st?'':o.st==='valide'?`<span class="bdg ok">Validée${o.vby?' par '+esc(o.vby):''}</span>`:o.st==='refuse'?`<span class="bdg no">Refusée${o.vnote?' : '+esc(o.vnote):''}</span>`:'<span class="bdg wt">En attente de validation</span>';
 const xtra=id=>{const o=S.ops.find(x=>x.id===id);if(!o)return '';let h='';const ov=over(o);
@@ -2235,8 +2235,8 @@ c.addEventListener('pointermove',ev=>{if(!dr)return;const[a,b]=pt(ev);x.lineTo(a
 {const _r=render;render=function(){_r.apply(this,arguments);if(V.p==='prg'&&V.add)prPadInit()}}
 function prEdit(id){const p=S.pr.find(x=>x.id===id);if(!p)return;if(editsToday(p)>=3)return toast(MSG,4500);V.pe=id;V.add=true;render();scrollTo(0,0)}
 function prSave(){const g=prG(V.gid);if(!g)return;const v=i=>($('#'+i)?$('#'+i).value.trim():'');const ent=v('pr_en');if(!ent)return entNeed();
-const dom=v('pr_d'),prest=v('pr_p'),interv=v('pr_i'),site=v('pr_s');if(!dom)return toast('Écrivez le domaine (ex : électricien)');if(!prest)return toast('Écrivez le nom du prestataire');if(!interv)return toast('Décrivez l’intervention');if(!site)return toast('Écrivez le site');
-const pay=['non','oui','eng','acp'].includes(v('pr_py'))?v('pr_py'):'non';if(pay==='acp'){const mt=n(v('pr_mot')),ac=n(v('pr_acp'));if(!(mt>0))return toast('Écrivez le montant total de la main d’œuvre');if(!(ac>0)||ac>mt)return toast('L’acompte doit être supérieur à 0 et inférieur ou égal au total')}const e0=V.pe?S.pr.find(x=>x.id===V.pe):null;const d={ent,dom,prest,saisi:v('pr_sb'),date:v('pr_dt')||today(),h1:v('pr_h1'),h2:v('pr_h2'),jours:v('pr_j'),interv,site,apt:v('pr_a'),pers:v('pr_pe'),sig:PRSd?$('#prsg').toDataURL('image/jpeg',.85):'',paye:pay,mot:pay==='acp'?v('pr_mot'):'',acp:pay==='acp'?v('pr_acp'):'',sold:(pay==='oui'&&e0&&e0.sold)?e0.sold:'',etat:PRET.some(x=>x[0]===v('pr_et'))?v('pr_et'):'ok'};
+const dom=v('pr_d'),prest=v('pr_p'),interv=v('pr_i'),site=siteVal('pr_s');if(!dom)return toast('Écrivez le domaine (ex : électricien)');if(!prest)return toast('Écrivez le nom du prestataire');if(!interv)return toast('Décrivez l’intervention');if(!site)return toast('Écrivez le site');
+const pay=['non','oui','eng','acp'].includes(v('pr_py'))?v('pr_py'):'non';if(pay==='acp'){const mt=n(v('pr_mot')),ac=n(v('pr_acp'));if(!(mt>0))return toast('Écrivez le montant total de la main d’œuvre');if(!(ac>0)||ac>mt)return toast('L’acompte doit être supérieur à 0 et inférieur ou égal au total')}const e0=V.pe?S.pr.find(x=>x.id===V.pe):null;const d={ent,dom,prest,saisi:v('pr_sb'),date:v('pr_dt')||today(),h1:v('pr_h1'),h2:v('pr_h2'),jours:v('pr_j'),interv,site,apt:lgVal('pr_lt','pr_a'),pers:v('pr_pe'),sig:PRSd?$('#prsg').toDataURL('image/jpeg',.85):'',paye:pay,mot:pay==='acp'?v('pr_mot'):'',acp:pay==='acp'?v('pr_acp'):'',sold:(pay==='oui'&&e0&&e0.sold)?e0.sold:'',etat:PRET.some(x=>x[0]===v('pr_et'))?v('pr_et'):'ok'};
 if(V.pe){const p=S.pr.find(x=>x.id===V.pe);if(!p)return;if(editsToday(p)>=3)return toast(MSG,4500);const k=editsToday(p)+1;Object.assign(p,d);p.ec={d:today(),n:k};logA('Modification n°'+k+' – intervention prestataire : '+dom+' – '+site);V.pe=null;V.add=false;save();toast('Intervention modifiée ('+(isAdmin()?'administrateur, sans limite':k+'/3 aujourd’hui')+')');return render()}
 const num=Math.max(0,...S.pr.filter(p=>p.gid===g.id).map(p=>n(p.n)))+1;S.pr.push({id:uid(),gid:g.id,n:num,...d});logA('Nouvelle intervention prestataire – '+dom+' – '+site);V.add=false;save();toast('Intervention n° '+num+' enregistrée. Vous pouvez en ajouter une autre.');render()}
 function prDel(id){if(V.arm===id){trashAdd('pr',S.pr.find(x=>x.id===id));S.pr=S.pr.filter(x=>x.id!==id);logA('Suppression – intervention prestataire');V.arm=null;save();toast('Supprimée. Récupérable dans Éléments supprimés.',4000)}else V.arm=id;render()}
@@ -2611,9 +2611,9 @@ const PG_RESP=['home','a1','a2','a3','mod','grp','form','dsel','dash','rap','mra
 const cAllow=pg=>{const r=cRole();if(!r||r==='admin'||r==='cadre')return true;return (r==='prestataire'?PG_PREST:PG_RESP).includes(pg)};
 {const _go=go;go=function(p,x){if(!cAllow(p)){toast('Cette page n’est pas accessible avec votre rôle.',3500);return}return _go.apply(this,arguments)}}
 {const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(!cOn())return h;h=h.replace(/<button class="t[^"]*" onclick="go\('(\w+)'[^"]*">[\s\S]*?<\/button>/g,(m,pg)=>cAllow(pg)?m:'');
-const rl={admin:'Administrateur',cadre:'Cadre',responsable:'Responsable de la maintenance',prestataire:'Prestataire'}[cRole()]||'';
+const rl={admin:'',cadre:'Cadre',responsable:'Responsable de la maintenance',prestataire:'Prestataire'}[cRole()]||'';
 const st=CL.expired?'<b style="color:#b42318">Session expirée : reconnectez-vous pour synchroniser.</b>':(cLastErr?'Hors ligne : '+esc(cLastErr)+' · '+cDiff().length+' modification(s) en attente':(cLastOk?'Synchronisé':'Synchronisation…'));
-return `<div class=note style="margin-bottom:8px"><b>${esc((CL.company||{}).name||'')}</b> · ${esc(rl)} · ${esc((CL.user||{}).name||'')}<br><small>${st}</small></div>`+h}}
+return `<div class=note style="margin-bottom:8px"><b>${esc((CL.company||{}).name||'')}</b> · ${rl?esc(rl)+' · ':''}${esc((CL.user||{}).name||'')}<br><small>${st}</small></div>`+h}}
 /* ---------- connexion / création de compte entreprise ---------- */
 function cCfgBlock(){return `<div class=c style="margin-top:10px"><small>Service en ligne de l’entreprise (adresse à saisir une seule fois)</small><input id=cf_u placeholder="https://mokee-sync.votre-compte.workers.dev"><button class=sm onclick="cCfgSave()">Activer le service en ligne</button><div id=cf_e class=aerr></div></div>`}
 async function cCfgSave(){const u=($('#cf_u').value||'').trim().replace(/\/+$/,'');if(!/^(https:\/\/|http:\/\/localhost[:\/]|http:\/\/127\.0\.0\.1[:\/])/.test(u))return $('#cf_e').textContent='L’adresse doit commencer par https://';try{const r=await fetch(u+'/');const j=await r.json();if(!j.ok)throw 0}catch(e){return $('#cf_e').textContent='Service introuvable à cette adresse.'}CL.url=u;cStore();$('#app').innerHTML=authView()}
@@ -2666,10 +2666,48 @@ try{const x=$('#app');if(x&&x.firstElementChild&&x.firstElementChild.dataset&&x.
 
 /* ===== V48 : navigation — icône Équipe en haut, tuiles retirées de l'accueil ===== */
 {const _c=chrome;chrome=function(){_c();const r=(typeof cRole==='function'&&cOn())?cRole():null;if(r&&r!=='admin'&&r!=='cadre')return;const rt=document.querySelector('#top .rt');if(!rt||rt.querySelector('.eqb'))return;const b=document.createElement('button');b.className='ib eqb';b.setAttribute('aria-label','Équipe de l’entreprise');b.title='Équipe de l’entreprise';b.setAttribute('onclick',"go('eq')");b.innerHTML=ic('users',24);rt.insertBefore(b,rt.firstChild)}}
-{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();const r=(typeof cRole==='function'&&cOn())?cRole():null;const keepPrest=r==='prestataire';
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();const r=(typeof cRole==='function'&&cOn())?cRole():null;const keepPrest=r==='prestataire'||r==='responsable';
 return h.replace(/<button class="t[^"]*" onclick="go\('(prh|gnh|eq)'\)">[\s\S]*?<\/button>/g,(m,pg)=>(keepPrest&&pg==='prh')?m:'')}}
 /* ===== V50 : suppression d'un membre par l'administrateur ===== */
 async function cUserDel(id){const u=(CL.users||[]).find(x=>x.id===id);if(!u)return;if(V.arm!=='cd'+id){V.arm='cd'+id;toast('Touchez encore pour supprimer définitivement l’accès de '+u.name+'.',4000);return render()}V.arm=null;try{await cApi('/users/delete',{id});logA('Accès supprimé – '+u.name);toast('Accès supprimé : '+u.name,3500);await cUsersLoad()}catch(e){toast(e.message,4500)}}
+/* ===== V51 : menu Approfondie, nom de l'entreprise, rôles, titres en tête du rapport, sites ===== */
+const sitesAll=()=>[...new Set([...(S.biens||[]).map(b=>b.nom),...(S.pr||[]).map(p=>p.site),...(S.ops||[]).map(o=>o.site)].map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+function siteSel(id,cur){const L=sitesAll(),c=String(cur||'').trim(),inl=!c||L.includes(c);return `<select id=${id} onchange="siteCh('${id}')"><option value="">Choisir le site</option>${L.map(x=>`<option value="${esc(x)}" ${x===c?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new" ${inl?'':'selected'}>+ Nouveau site…</option></select><input id=${id}n placeholder="Nom du nouveau site" value="${inl?'':esc(c)}" style="${inl?'display:none':''}">`}
+function siteCh(id){const s=$('#'+id),t=$('#'+id+'n');if(t){t.style.display=s.value==='__new'?'':'none';if(s.value==='__new')t.focus()}}
+function siteVal(id){const s=$('#'+id);if(!s)return '';return s.value==='__new'?(($('#'+id+'n')||{value:''}).value||'').trim():s.value.trim()}
+function lgSel(idT,idN,cur){const m=/^(Appartement|Villa)\s*(.*)$/i.exec(String(cur||'').trim()),t=m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():'',nn=m?m[2]:String(cur||'');return `<div class=r2><div><select id=${idT}><option value="">Type</option><option ${t==='Appartement'?'selected':''}>Appartement</option><option ${t==='Villa'?'selected':''}>Villa</option></select></div><div><input id=${idN} placeholder="Numéro (ex : 4B)" value="${esc(nn)}"></div></div>`}
+function lgVal(idT,idN){const t=$('#'+idT)?$('#'+idT).value:'',nn=$('#'+idN)?$('#'+idN).value.trim():'';return (t+' '+nn).trim()}
+{const _p=VIEWS.prg;VIEWS.prg=function(){let h=_p();const e=V.add&&V.pe?S.pr.find(x=>x.id===V.pe):null;
+h=h.replace(/<label>Site \(ex : Mamancc, Mokeeka\)<\/label><input id=pr_s[^>]*><datalist id=prsl>[\s\S]*?<\/datalist>/,'<label>Site</label>'+siteSel('pr_s',e?e.site:''));
+h=h.replace(/<label>Appartement n° \/ villa<\/label><input id=pr_a[^>]*>/,'<label>Appartement ou villa</label>'+lgSel('pr_lt','pr_a',e?e.apt:''));return h}}
+/* titres et sous-titres : même éditeur que la description, placé en premier */
+function t1Prev(){return V.t1&&d2Txt(V.t1)?`<div class=d2v style="max-height:120px;overflow:hidden;margin:0 0 6px">${d2Clean(V.t1)}</div><small>Appuyez pour modifier</small>`:`<span class=mu>Appuyez ici pour écrire les titres et sous-titres imprimés tout en haut du rapport.</span>`}
+function t1Blk(){return `<label>Titres et sous-titres <small>(imprimés tout en haut du rapport PDF)</small></label><div class="c click" id=t1pv onclick="t1Open()">${t1Prev()}</div>`}
+function t1Open(){V.d2bak=V.d2;V.d2=V.t1||'';V.d2tgt='t1';d2Open();const b=document.querySelector('#d2ov .d2h b');if(b)b.textContent='Titres et sous-titres';const e=$('#d2e');if(e)e.setAttribute('data-ph','Écrivez ici le titre, les sous-titres, la date ou toute autre mention à placer tout en haut du rapport…')}
+{const _c=d2Close;d2Close=function(ok){if(V.d2tgt!=='t1')return _c(ok);const e=$('#d2e');if(ok&&e){V.t1=d2Txt(e.innerHTML)?d2Clean(e.innerHTML):'';const p=$('#t1pv');if(p)p.innerHTML=t1Prev();toast(V.t1?'Titres gardés. Continuez le formulaire.':'Titres vides',3000)}V.d2=V.d2bak;V.d2tgt=null;const ov=$('#d2ov');if(ov)ov.remove();document.body.style.overflow=''}}
+{const _g=go;go=function(p,x){if(p==='form')V.t1k=null;if(cOn()&&['responsable','prestataire'].includes(cRole())&&p==='mod'&&x&&x.t==='chantier'){toast('Cette page n’est pas accessible avec votre rôle.',3500);return}return _g.apply(this,arguments)}}
+{const _f=VIEWS.form;VIEWS.form=function(){let h=_f();const g=S.groups.find(x=>x.id===V.gid);if(!g)return h;const o=V.edit?S.ops.find(x=>x.id===V.edit):null,k=V.gid+'|'+(V.edit||'');if(V.t1k!==k){V.t1k=k;V.t1=(o&&o.t1)||''}
+const blk=t1Blk()+`<label>Site</label>`+siteSel('f_si',o&&o.site)+`<label>Appartement ou villa</label>`+lgSel('f_lt','f_ln',o&&o.lg);
+const i=h.indexOf('</h1>');return i<0?blk+h:h.slice(0,i+5)+blk+h.slice(i+5)}}
+/* menu : rubrique Approfondie */
+{const NAMES=['Planning des tâches','Saisie Scannage','Gérer ma caisse','Validation des dépenses','Chantier','Maintenance','Urgence','Plainte','Réalisation prestataire','Suivis de générateur','Équipe de l’entreprise','Devis'],pick={};
+MENU.forEach(sec=>{sec[1]=sec[1].filter(m=>{if(NAMES.includes(m[0])){pick[m[0]]=m;return false}return true})});
+const L=NAMES.map(x=>pick[x]).filter(Boolean);const gi=MENU.findIndex(s=>s[0]==='Gestion');MENU.splice(gi<0?MENU.length:gi,0,['Approfondie',L]);
+for(let i=MENU.length-1;i>=0;i--)if(!MENU[i][1].length)MENU.splice(i,1)}
+let APF=false;
+const cRestr=()=>cOn()&&['responsable','prestataire'].includes(cRole());
+{const OKL=['Accueil','Notifications','Maintenance','Urgence','Plainte','Réalisation prestataire','Profil','Se déconnecter','Télécharger l’application'];
+const _c=chrome;chrome=function(){_c();const dr=$('#dr');if(!dr)return;const co=cOn()&&CL.company&&CL.company.name?CL.company.name:'';
+if(co){const t=document.querySelector('#top .ti');if(t)t.textContent=co;const b=dr.querySelector('.dh b');if(b)b.textContent=co;const sm=dr.querySelector('.dh small');if(sm)sm.textContent=(CL.user&&CL.user.name)||''}
+if(cRestr()){[...dr.querySelectorAll('button')].forEach(b=>{const s=b.querySelector('span');if(s&&!OKL.includes(s.textContent.trim()))b.remove()});
+[...dr.querySelectorAll('.ds')].forEach(h=>{const n=h.nextElementSibling;if(!n||n.classList.contains('ds'))h.remove();else if(h.textContent==='Approfondie')h.textContent='Opérations'});
+const st=document.querySelector('#nv button[data-p="set"]');if(st)st.remove();return}
+const hs=[...dr.querySelectorAll('.ds')].find(x=>x.textContent==='Approfondie');if(!hs)return;
+const w=document.createElement('div');w.id='apf';let n=hs.nextElementSibling;while(n&&!n.classList.contains('ds')){const nx=n.nextElementSibling;w.appendChild(n);n=nx}hs.after(w);
+const sync=()=>{w.style.display=APF?'':'none';hs.innerHTML='<span>Approfondie</span><span style="font-size:15px">'+(APF?'−':'+')+'</span>'};hs.style.cssText='cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;font-size:13px;color:var(--pr)';hs.onclick=()=>{APF=!APF;sync()};sync()}}
+/* droits des responsables et prestataires */
+{const A=['home','a1','a2','a3','mod','grp','form','dsel','dash','rap','mrap','dos','dosl','pl','plc','dpl','prh','prg','dpr','prr','profil','notif'];PG_PREST.length=0;PG_PREST.push(...A);PG_RESP.length=0;PG_RESP.push(...A)}
+{const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(!cRestr())return h;const K=['Maintenance','Urgence','Plainte','Réalisation prestataire'];return h.replace(/<button class="t[^"]*" onclick="go\('[^']*'[^"]*">[\s\S]*?<\/button>/g,m=>{const t=m.replace(/<[^>]*>/g,'').trim();return K.some(k=>t.indexOf(k)>=0)?m:''})}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
