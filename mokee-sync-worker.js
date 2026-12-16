@@ -24,6 +24,7 @@ async function init(env){if(ready)return;
  env.DB.prepare('CREATE TABLE IF NOT EXISTS fails(k TEXT PRIMARY KEY,n INTEGER,until INTEGER)'),
  env.DB.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)'),
  env.DB.prepare('CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY,cid TEXT,uid TEXT,tz TEXT,last TEXT,created INTEGER)')]);
+ for(const q of ["ALTER TABLE companies ADD COLUMN status TEXT DEFAULT 'active'","ALTER TABLE companies ADD COLUMN prof TEXT","ALTER TABLE companies ADD COLUMN reason TEXT","ALTER TABLE companies ADD COLUMN decided INTEGER"]){try{await env.DB.prepare(q).run()}catch(e){}}
  ready=true}
 const pubUser=u=>({id:u.id,name:u.name,email:u.email,role:u.role,active:u.active});
 async function newSession(env,u){const t=rnd(32),th=await sha(t);await env.DB.prepare('INSERT INTO sessions(th,uid,cid,exp) VALUES(?,?,?,?)').bind(th,u.id,u.cid,Date.now()+30*864e5).run();return t}
@@ -65,14 +66,28 @@ async fetch(req,env){
  try{await init(env);const url=new URL(req.url),p=url.pathname.replace(/\/+$/,'')||'/';
  if(req.method==='GET'&&p==='/')return J({ok:true,service:'mokee-sync'});
  let b={};if(req.method==='POST'){const t=await req.text();if(t.length>6e6)return ERR('Requête trop volumineuse',413);try{b=JSON.parse(t||'{}')}catch(e){return ERR('Requête invalide')}}
- if(p==='/company'&&req.method==='POST'){const name=String(b.company||'').trim().slice(0,120),uname=String(b.name||'').trim().slice(0,120),email=String(b.email||'').trim().toLowerCase();
-  if(!name)return ERR('Écrivez le nom de l’entreprise');if(!uname)return ERR('Écrivez votre nom');if(!okMail(email))return ERR('Adresse e-mail invalide');if(!okPw(b.pw))return ERR('Mot de passe invalide');
-  if(await env.DB.prepare('SELECT 1 x FROM users WHERE email=?').bind(email).first())return ERR('Un compte existe déjà avec cette adresse.',409);
-  const cid=uid(),rec=rnd(8).toUpperCase().replace(/(.{4})/g,'$1-').slice(0,-1);await env.DB.prepare('INSERT INTO companies(id,name,rec,seq,created) VALUES(?,?,?,0,?)').bind(cid,name,await sha(rec),Date.now()).run();
-  const u=await mkUser(env,cid,uname,email,'admin',b.pw);return J({token:await newSession(env,u),user:pubUser(u),company:{id:cid,name},recovery:rec})}
+ if(p==='/company'&&req.method==='POST'){const name=String(b.company||'').trim().slice(0,120),uname=String(b.name||'').trim().slice(0,120),email=String(b.email||'').trim().toLowerCase(),P=(b.prof&&typeof b.prof==='object')?b.prof:{};
+  const need=k=>String(P[k]||'').trim();
+  if(!name)return ERR('Écrivez le nom de l’entreprise');if(!uname)return ERR('Écrivez le nom du représentant');if(!okMail(email))return ERR('Adresse e-mail invalide');if(!okPw(b.pw))return ERR('Mot de passe invalide');
+  if(!need('rccm'))return ERR('Le numéro RCCM est obligatoire');if(!need('nif'))return ERR('Le numéro d’impôt (NIF) est obligatoire');if(!need('tel'))return ERR('Le numéro de téléphone est obligatoire');
+  const ex=await env.DB.prepare('SELECT u.id uid,u.cid,c.status FROM users u JOIN companies c ON c.id=u.cid WHERE u.email=?').bind(email).first();
+  if(ex&&ex.status==='rejected'){await env.DB.prepare('DELETE FROM users WHERE cid=?').bind(ex.cid).run();await env.DB.prepare('DELETE FROM companies WHERE id=?').bind(ex.cid).run()}
+  else if(ex)return ERR(ex.status==='pending'?'Une demande est déjà en attente avec cette adresse.':'Un compte existe déjà avec cette adresse.',409);
+  const prof={};for(const k of Object.keys(P).slice(0,40)){const v=String(P[k]==null?'':P[k]);if(k.startsWith('ph_')){if(v.length>480000)return ERR('Une photo est trop volumineuse. Réessayez avec une photo plus légère.');if(v&&!/^data:image\/(jpeg|png|webp);base64,/.test(v))continue}prof[k]=v.slice(0,k.startsWith('ph_')?480000:300)}
+  const cid=uid(),ref='MK-'+rnd(3).toUpperCase(),rec=rnd(8).toUpperCase().replace(/(.{4})/g,'$1-').slice(0,-1);prof.ref=ref;
+  await env.DB.prepare("INSERT INTO companies(id,name,rec,seq,created,status,prof) VALUES(?,?,?,0,?,'pending',?)").bind(cid,name,await sha(rec),Date.now(),JSON.stringify(prof)).run();
+  await mkUser(env,cid,uname,email,'admin',b.pw);return J({pending:true,ref,recovery:rec,company:{id:cid,name}})}
+ if(p==='/company/status'&&req.method==='POST'){const email=String(b.email||'').trim().toLowerCase();const r=await env.DB.prepare('SELECT c.status,c.name,c.reason FROM users u JOIN companies c ON c.id=u.cid WHERE u.email=? AND u.role=?').bind(email,'admin').first();if(!r)return ERR('Aucune demande trouvée avec cette adresse.',404);return J({status:r.status||'active',name:r.name,reason:r.reason||''})}
+ if(p.startsWith('/platform/')&&req.method==='POST'){if(!env.ADMIN_KEY)return ERR('La clé d’administration n’est pas configurée sur le service.',503);const k='pf';if(await tooMany(env,k))return ERR('Trop de tentatives. Réessayez dans une minute.',429);
+  if(await sha('k:'+String(b.key||''))!==await sha('k:'+env.ADMIN_KEY)){await failed(env,k);return ERR('Clé incorrecte.',401)}
+  if(p==='/platform/list'){const rows=(await env.DB.prepare("SELECT c.id,c.name,c.status,c.created,c.decided,c.reason,c.prof,(SELECT name FROM users WHERE cid=c.id AND role='admin' LIMIT 1) aname,(SELECT email FROM users WHERE cid=c.id AND role='admin' LIMIT 1) amail FROM companies c ORDER BY CASE c.status WHEN 'pending' THEN 0 ELSE 1 END,c.created DESC LIMIT 200").all()).results||[];
+   return J({list:rows.map(r=>{let pr={};try{pr=JSON.parse(r.prof||'{}')}catch(e){}const ph=Object.keys(pr).filter(x=>x.startsWith('ph_')&&pr[x]);ph.forEach(x=>delete pr[x]);return{id:r.id,name:r.name,status:r.status||'active',created:r.created,decided:r.decided,reason:r.reason||'',aname:r.aname,amail:r.amail,prof:pr,photos:ph}})})}
+  if(p==='/platform/doc'){const r=await env.DB.prepare('SELECT prof FROM companies WHERE id=?').bind(String(b.id||'')).first();let pr={};try{pr=JSON.parse((r&&r.prof)||'{}')}catch(e){}const o={};Object.keys(pr).filter(x=>x.startsWith('ph_')&&pr[x]).forEach(x=>o[x]=pr[x]);return J({photos:o})}
+  if(p==='/platform/decide'){const id=String(b.id||''),ok=!!b.approve;const r=await env.DB.prepare('SELECT id FROM companies WHERE id=?').bind(id).first();if(!r)return ERR('Entreprise introuvable',404);await env.DB.prepare('UPDATE companies SET status=?,reason=?,decided=? WHERE id=?').bind(ok?'active':'rejected',ok?'':String(b.reason||'').slice(0,300),Date.now(),id).run();return J({ok:true})}
+  return ERR('Introuvable',404)}
  if(p==='/login'&&req.method==='POST'){const email=String(b.email||'').trim().toLowerCase();const k='l:'+email;if(await tooMany(env,k))return ERR('Trop de tentatives. Réessayez dans une minute.',429);
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(!u||!u.active||u.hash!==await sha(u.salt+':'+String(b.pw||''))){await failed(env,k);return ERR('Adresse e-mail ou mot de passe incorrect.',401)}
-  const c=await env.DB.prepare('SELECT id,name FROM companies WHERE id=?').bind(u.cid).first();return J({token:await newSession(env,u),user:pubUser(u),company:c})}
+  const c=await env.DB.prepare('SELECT id,name,status,reason FROM companies WHERE id=?').bind(u.cid).first();if(c&&c.status==='pending')return J({error:'Votre inscription est en attente de validation. L’équipe d’administration vous enverra la confirmation quand votre dossier aura été traité.',pending:true},403);if(c&&c.status==='rejected')return J({error:'Votre demande d’inscription n’a pas été acceptée'+(c.reason?' : '+c.reason:'')+'. Contactez l’administration.',rejected:true},403);return J({token:await newSession(env,u),user:pubUser(u),company:{id:c.id,name:c.name}})}
  if(p==='/reset'&&req.method==='POST'){const email=String(b.email||'').trim().toLowerCase(),k='r:'+email;if(await tooMany(env,k))return ERR('Trop de tentatives. Réessayez dans une minute.',429);if(!okPw(b.pw))return ERR('Mot de passe invalide');
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();const c=u?await env.DB.prepare('SELECT rec FROM companies WHERE id=?').bind(u.cid).first():null;
   if(!u||u.role!=='admin'||!c||c.rec!==await sha(String(b.recovery||'').trim().toUpperCase())){await failed(env,k);return ERR('Code de récupération incorrect.',401)}
