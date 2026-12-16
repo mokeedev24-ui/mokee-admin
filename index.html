@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="65"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="66"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2865,7 +2865,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 65${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 66${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3240,6 +3240,36 @@ try{PG_RESP.push('dom','domx','bzm')}catch(e){}
 /* le propriétaire voit la catégorie et l'absence de RCCM */
 {const _p=platView;platView=function(){let h=_p();if(!PL.list)return h;PL.list.forEach(c=>{const p=c.prof||{};const k='<div class=small style="margin-top:6px">'+esc(p.forme||'');const i=h.indexOf(k);});
 return h.replace(/(<div class=small style="margin-top:6px">)/g,'$1').replace(/RCCM : <b>-<\/b>/g,'RCCM : <b style="color:#b45309">non fourni</b>').replace(/NIF : <b>-<\/b>/g,'NIF : <b style="color:#b45309">non fourni</b>')}}
+/* ===== V65 : tableau de suivi commun dans le Profil de chaque membre ===== */
+const SVT={chantier:'Chantier',maintenance:'Maintenance',urgence:'Urgence',plainte:'Plainte',tache:'Tâche',devis:'Devis',gen:'Suivi générateur'};
+function svRows(){const L=[],t=today();
+(S.ops||[]).forEach(o=>L.push({id:o.id,k:o.type,d:o.date||'',o:o.motif||'',l:o.site||o.gname||'',p:o.by||o.tech||'',s:o.st==='attente'?'En attente de validation':o.st==='valide'?'Validé':'Enregistré',go:"go('mod',{t:'"+o.type+"'})"}));
+(S.pl||[]).forEach(p=>L.push({id:p.id,k:'plainte',d:p.date||'',o:p.titre||'',l:p.lieu||'',p:p.pers||'',s:p.done?'Traitée':(isDue(p)?'Rappel à traiter':'En cours'),go:"go('pl')"}));
+(S.tasks||[]).forEach(x=>L.push({id:x.id,k:'tache',d:x.date||'',o:x.titre||'',l:x.lieu||'',p:x.resp||x.par||'',s:x.done?'Terminée':((x.date||'')<t?'En retard':'À faire'),go:"go('crud',{k:'tasks'})"}));
+(S.dv||[]).forEach(x=>L.push({id:x.id,k:'devis',d:x.date||'',o:(x.titre||'')+(x.client?' – '+x.client:''),l:x.lieu||'',p:x.par||'',s:x.valid?'Envoyé':'Brouillon',go:"go('dvl')"}));
+(S.gs||[]).forEach(x=>{const g=(S.gn||[]).find(y=>y.id===x.gid);L.push({id:x.id,k:'gen',d:x.date||'',o:(g?g.name+' – ':'')+(x.type||''),l:'',p:x.saisi||x.tech||'',s:(typeof gnEt==='function'?gnEt(x.etat):''),go:"go('gnh')"})});
+return L.sort((a,b)=>String(b.d).localeCompare(String(a.d)))}
+function svFilt(){const f=V.sv||{},q=String(f.q||'').toLowerCase(),t=today(),ms=addDays?addDays(t,-6):t;
+return svRows().filter(r=>(!f.k||r.k===f.k)&&(!f.s||r.s===f.s)&&(!q||(r.o+' '+r.l+' '+r.p+' '+r.s+' '+SVT[r.k]).toLowerCase().includes(q))&&(!f.per||f.per==='tout'||(f.per==='jour'&&r.d===t)||(f.per==='semaine'&&r.d>=ms&&r.d<=t)||(f.per==='mois'&&String(r.d).slice(0,7)===t.slice(0,7))))}
+function svSet(k,v){V.sv=V.sv||{};V.sv[k]=v;render()}
+function svQ(v){V.sv=V.sv||{};V.sv.q=v;clearTimeout(svQ.t);svQ.t=setTimeout(()=>{render();const i=document.getElementById('sv_q');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},250)}
+const svCol=s=>/retard|Rappel|attente/i.test(s)?'#b45309':/Trait|Termin|Valid|Résolu/i.test(s)?'var(--pr)':'var(--mu)';
+function svHtml(){const f=V.sv||{},all=svRows(),L=svFilt(),ks=Object.keys(SVT);
+const cnt=k=>all.filter(r=>r.k===k).length,st=[...new Set(all.map(r=>r.s).filter(Boolean))];
+const chip=(k,l,n)=>`<button class="sm ${(f.k||'')===k?'on':''}" onclick="svSet('k','${k}')">${esc(l)}${n!==undefined?' ('+n+')':''}</button>`;
+const per=[['tout','Tout'],['jour','Jour'],['semaine','Semaine'],['mois','Mois']].map(([k,l])=>`<button class="sm ${(f.per||'tout')===k?'on':''}" onclick="svSet('per','${k}')">${l}</button>`).join('');
+const rows=L.map(r=>`<tr${r.go?` class=click onclick="${r.go}"`:''}><td>${esc(sd(r.d))}</td><td><b>${esc(SVT[r.k]||r.k)}</b></td><td class=l>${esc(r.o)||'-'}</td><td>${esc(r.l)||'-'}</td><td>${esc(r.p)||'-'}</td><td><b style="color:${svCol(r.s)}">${esc(r.s)||'-'}</b></td></tr>`).join('');
+return `<div class=sec id=svc><h3>Suivi commun de l’entreprise</h3><p class=small>Tous les dossiers suivis par l’équipe : chantiers, maintenances, urgences, plaintes, tâches, devis et suivis de générateur. Les fiches de réalisation prestataire ne sont pas ici : elles vont directement dans le Tableau de bord.</p>
+<div class=pills>${chip('','Tout',all.length)}${ks.map(k=>chip(k,SVT[k],cnt(k))).join('')}</div>
+<div class=pills>${per}</div>
+<div class=r2><div><label>Statut</label><select onchange="svSet('s',this.value)"><option value="">Tous les statuts</option>${st.map(x=>`<option ${f.s===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div><label>Recherche</label><input id=sv_q value="${esc(f.q||'')}" placeholder="Motif, lieu, personne…" oninput="svQ(this.value)"></div></div>
+<small>${L.length} ligne(s) affichée(s) sur ${all.length}</small>
+<div class=tw><table><thead><tr><th>Date</th><th>Type</th><th>Objet</th><th>Lieu / site</th><th>Personne</th><th>Statut</th></tr></thead><tbody>${rows||'<tr><td colspan=6>Aucun dossier pour ce filtre.</td></tr>'}</tbody></table></div>
+${L.length?`<label>Nom de l’entreprise (imprimé sur le PDF)</label><input id=sv_en value="${esc(f.en||'')}" oninput="V.sv=V.sv||{};V.sv.en=this.value">${pdfBtns('svPdf')}`:''}</div>`}
+function svPdf(sh){const L=svFilt();if(!L.length)return toast('Rien à télécharger');const en=String(($('#sv_en')||{}).value||(V.sv||{}).en||'').trim();if(!en)return toast('Écrivez d’abord le nom de l’entreprise.',3500);
+const t='SUIVI COMMUN DE L’ENTREPRISE',w=[24,50,60,170,90,70,50].map((x,i,a)=>i===6?514-a.slice(0,6).reduce((s,y)=>s+y,0):x);
+listPdf(sh,t,'Mokee-Admin_Suivi_commun',()=>withEnt(en,()=>docPDF(t,[{kv:[['Entreprise',en],['Date',fd(today())],['Nombre de lignes',String(L.length)]]},{gap:6},{t:{head:['N°','Date','Type','Objet','Lieu / site','Personne','Statut'],w,rows:L.map((r,i)=>[String(i+1),sd(r.d),SVT[r.k]||r.k,r.o||'-',r.l||'-',r.p||'-',r.s||'-'])}}],'')),'Bonjour,\nVoici le suivi commun de '+en+' du '+dLong()+'.\nLe PDF est joint.')}
+{const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();if(isOwn())return h;return h+svHtml()}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
