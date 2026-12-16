@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="67"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="68"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -305,6 +305,14 @@ const wrap=(s,z,b,mw)=>{const out=[];let cur='';for(let word of cl(s).split(/\s+
 while(ws(word,z,b)>mw){let k=word.length;while(k>1&&ws(word.slice(0,k),z,b)>mw)k--;if(cur){out.push(cur);cur=''}out.push(word.slice(0,k));word=word.slice(k)}
 const t=cur?cur+' '+word:word;if(ws(t,z,b)<=mw)cur=t;else{out.push(cur);cur=word}}
 if(cur)out.push(cur);return out.length?out:['']};
+const wrapK=(s,z,b,mw)=>{s=cl(String(s==null?'':s).replace(/\t/g,'    ').replace(/\u00a0/g,' ')).replace(/\s+$/,'');if(!s.trim())return [''];const ld=(s.match(/^ */)[0]),rest=s.slice(ld.length),out=[];let cur='',first=true;const pf=()=>first?ld:ld;
+const flush=()=>{out.push(cur);cur='';first=false};
+rest.split(/( +)/).forEach(tk=>{if(tk==='')return;const sp=/^ +$/.test(tk);if(sp){if(cur)cur+=tk;return}
+let w=tk;if(!cur)cur=ld;
+while(ws(ld+w,z,b)>mw&&w.length>1){let k=w.length;while(k>1&&ws(ld+w.slice(0,k),z,b)>mw)k--;if(cur.trim())flush(),cur=ld;cur+=w.slice(0,k);flush();cur=ld;w=w.slice(k)}
+if(cur.trim()&&ws(cur+w,z,b)>mw){cur=cur.replace(/\s+$/,'');flush();cur=ld}
+cur+=w});
+if(cur.trim())out.push(cur.replace(/\s+$/,''));return out.length?out:['']};
 const np=()=>{pages.push(cs);cs=[];y=M};
 const need=h=>{if(y+h>H-M-14){np();return true}return false};
 const mny=v=>money(v);
@@ -312,14 +320,14 @@ const cw=[30,170,76,76,80,84,156,98];
 const head=()=>{let x=M;fillR(M,y,770,24,NAVY);['N°','Devis-motif','Montant du Devis','Achat Effectué','Reste','Dépenses après le Reste','Description','Retour Exact'].forEach((h,i)=>{
 const lines=wrap(h,8,true,cw[i]-6);lines.forEach((l,k)=>tx(x+(cw[i]-ws(l,8,true))/2,y+(lines.length>1?9:15)+k*9,l,8,true,[255,255,255]));x+=cw[i]});y+=24};
 const IMG=S.set.sig?sigBin(S.set.sig):null;let D=0,A=0,R=0,P=0,Rt=0;const types=[...new Set(L.map(o=>T[o.type]))].join(' / ');
-y=M+14;{const hb=hdv('b');if(hb){let z=22;while(z>10&&ws(hb,z,true)>W-2*M)z--;ctr(y,hb,z,true,NAVY);y+=22}}{const og={};if(pdfEnt()&&pdfEnt()!==hdv('b')){ctr(y,pdfEnt(),11,true,GR);y+=14}const ct=[og.adr,og.tel,og.mail].filter(Boolean).join(' - ');if(ct){ctr(y,ct,9,false,GR);y+=13}}{const T1=(L.find(o=>d2Txt(o.t1))||{}).t1;if(T1){const dv=document.createElement('div');dv.innerHTML=d2Clean(T1);const rgbp=c=>{try{const x=document.createElement('canvas').getContext('2d');x.fillStyle='#000000';x.fillStyle=c;const v=x.fillStyle;if(v[0]==='#')return [1,3,5].map(i=>parseInt(v.substr(i,2),16));const m=v.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):[0,0,0]}catch(e){return [0,0,0]}}; const bl=[];dv.childNodes.forEach(nd=>{if(nd.nodeType===3){if(nd.nodeValue.trim())bl.push({e:null,t:nd.nodeValue.trim(),tag:'P'});return}if(nd.nodeType!==1)return;if(/^(UL|OL)$/.test(nd.tagName)){nd.querySelectorAll('li').forEach(li=>bl.push({e:li,t:'- '+li.textContent.trim(),tag:'P'}));return}bl.push({e:nd,t:null,tag:nd.tagName})}); bl.forEach(b=>{let txt=b.t;if(txt==null){const c=b.e.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));txt=c.textContent} const q=(sel)=>b.e?b.e.querySelector(sel):null,s0=b.e?b.e.style:{},sf=q('[style*="font-size"]'),sa=q('[style*="text-align"]'),sc=q('[style*="color"]'),sb=q('b,strong'); let z={H1:18,H2:15,H3:13}[b.tag]||11;const fs=String(s0.fontSize||(sf?sf.style.fontSize:'')||'').match(/([\d.]+)pt/);if(fs)z=+fs[1];z=Math.max(8,Math.min(30,z)); const bold=/^H[1-3]$/.test(b.tag)||/bold|[6-9]00/.test(s0.fontWeight||'')||!!(sb&&b.e.textContent.trim()===sb.textContent.trim()); const al=s0.textAlign||(sa?sa.style.textAlign:'')||'left',colr=s0.color||(sc?sc.style.color:''),cc=colr?rgbp(colr):[0,0,0]; String(txt).split('\n').forEach(ln=>{wrap(ln,z,bold,W-2*M).forEach(l=>{if(need(z+4))y+=z;const w2=ws(l,z,bold),x=/center/.test(al)?(W-w2)/2:/right/.test(al)?W-M-w2:M;tx(x,y,l,z,bold,cc);y+=z*1.3})});y+=4});y+=10}} ctr(y,title,13,true,[40,40,40]);y+=26;
+y=M+14;{const hb=hdv('b');if(hb){let z=22;while(z>10&&ws(hb,z,true)>W-2*M)z--;ctr(y,hb,z,true,NAVY);y+=22}}{const og={};if(pdfEnt()&&pdfEnt()!==hdv('b')){ctr(y,pdfEnt(),11,true,GR);y+=14}const ct=[og.adr,og.tel,og.mail].filter(Boolean).join(' - ');if(ct){ctr(y,ct,9,false,GR);y+=13}}{const T1=(L.find(o=>d2Txt(o.t1))||{}).t1;if(T1){const dv=document.createElement('div');dv.innerHTML=d2Clean(T1);const rgbp=c=>{try{const x=document.createElement('canvas').getContext('2d');x.fillStyle='#000000';x.fillStyle=c;const v=x.fillStyle;if(v[0]==='#')return [1,3,5].map(i=>parseInt(v.substr(i,2),16));const m=v.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):[0,0,0]}catch(e){return [0,0,0]}}; const bl=[];dv.childNodes.forEach(nd=>{if(nd.nodeType===3){if(nd.nodeValue.trim())bl.push({e:null,t:nd.nodeValue.trim(),tag:'P'});return}if(nd.nodeType!==1)return;if(/^(UL|OL)$/.test(nd.tagName)){nd.querySelectorAll('li').forEach(li=>bl.push({e:li,t:'- '+li.textContent.trim(),tag:'P'}));return}bl.push({e:nd,t:null,tag:nd.tagName})}); bl.forEach(b=>{let txt=b.t;if(txt==null){const c=b.e.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));txt=c.textContent.replace(/\n$/,'')} const q=(sel)=>b.e?b.e.querySelector(sel):null,s0=b.e?b.e.style:{},sf=q('[style*="font-size"]'),sa=q('[style*="text-align"]'),sc=q('[style*="color"]'),sb=q('b,strong'); let z={H1:18,H2:15,H3:13}[b.tag]||11;const fs=String(s0.fontSize||(sf?sf.style.fontSize:'')||'').match(/([\d.]+)pt/);if(fs)z=+fs[1];z=Math.max(8,Math.min(30,z)); const bold=/^H[1-3]$/.test(b.tag)||/bold|[6-9]00/.test(s0.fontWeight||'')||!!(sb&&b.e.textContent.trim()===sb.textContent.trim()); const al=s0.textAlign||(sa?sa.style.textAlign:'')||'left',colr=s0.color||(sc?sc.style.color:''),cc=colr?rgbp(colr):[0,0,0]; String(txt).split('\n').forEach(ln=>{if(!ln.trim()){if(need(z+4))y+=z;y+=z*1.3;return}wrapK(ln,z,bold,W-2*M).forEach(l=>{if(need(z+4))y+=z;const w2=ws(l,z,bold),x=/center/.test(al)?(W-w2)/2:/right/.test(al)?W-M-w2:M;tx(x,y,l,z,bold,cc);y+=z*1.3})});y+=4});y+=10}} ctr(y,title,13,true,[40,40,40]);y+=26;
 tx(M,y,'Date : '+fd(today()),11,true);y+=16;tx(M,y,'Motif / Sujet : '+types,11,true);y+=26;
 {const t1=hdv('c1');if(t1){tx(M,y,t1,13,true,NAVY);y+=18}}tx(M,y,"J'ai dépensé comme suit :",11);y+=16;
 L.forEach(o=>{CU=cuOf(o);wrap('- '+mny(calc(o).achat)+' pour '+o.motif,11,false,W-2*M-10).forEach((l,k)=>{need(14);tx(M+8,y,l,11);y+=14})});
 y+=10;need(60);head();
 L.forEach((o,i)=>{CU=cuOf(o);const c=calc(o);D+=n(o.devis);A+=c.achat;R+=c.reste;P+=c.apres;Rt+=c.retour;
 const m=wrap(o.motif,10,true,cw[1]-10),d=(o.ach&&o.ach.length?wrap('Achats : '+o.ach.map(x=>mny(x.m)+' '+x.n).join(' + '),8,false,cw[1]-10):[]).concat(o.apres.length?wrap('('+o.apres.map(x=>mny(x.m)+' '+x.n).join(' + ')+')',8,false,cw[1]-10):[]);
-let ds=o.apres.flatMap(x=>wrap('- '+(x.n||'-')+' : '+mny(x.m),8,false,cw[6]-10));{const d1=String(o.d1||'').trim();if(d1){if(ds.length)ds.push('');d1.split(/\n+/).forEach(pp=>wrap(pp,8,false,cw[6]-10).forEach(l=>ds.push(l)))}}if(!ds.length)ds=['-'];if(ds.length>44){ds=ds.slice(0,43);ds.push('... (suite : tableau de bord)')}const h=Math.max(26,m.length*12+d.length*10+10,ds.length*10+10);if(need(h)){head()}
+let ds=o.apres.flatMap(x=>wrap('- '+(x.n||'-')+' : '+mny(x.m),8,false,cw[6]-10));{const d1=String(o.d1||'').replace(/^\s*\n/,'').replace(/\s+$/,'');if(d1.trim()){if(ds.length)ds.push('');d1.split(/\r?\n/).forEach(pp=>{if(!pp.trim())ds.push('');else wrapK(pp,8,false,cw[6]-10).forEach(l=>ds.push(l))})}}if(!ds.length)ds=['-'];if(ds.length>44){ds=ds.slice(0,43);ds.push('... (suite : tableau de bord)')}const h=Math.max(26,m.length*12+d.length*10+10,ds.length*10+10);if(need(h)){head()}
 let x=M;const cells=[String(i+1),null,mny(o.devis),mny(c.achat),c.reste<0?'Il manque '+mny(-c.reste):mny(c.reste),mny(c.apres),null,mny(c.retour)];
 cells.forEach((v,j)=>{boxR(x,y,cw[j],h);if(j===1){m.forEach((l,k)=>tx(x+5,y+13+k*12,l,10,true));d.forEach((l,k)=>tx(x+5,y+13+m.length*12+k*10,l,8,false,GR))}else if(j===6){ds.forEach((l,k)=>tx(x+5,y+13+k*10,l,8))}
 else{const neg=j===4&&c.reste<0;tx(x+(cw[j]-ws(v,10,neg))/2,y+h/2+4,v,10,neg,neg?RED:null)}x+=cw[j]});y+=h});
@@ -1971,7 +1979,7 @@ const o=V.edit?S.ops.find(x=>x.id===V.edit):null,k=V.gid+'|'+(V.edit||'');if(V.d
 const blk=`<label>Description 1 <small>(s’affiche dans la colonne « Description » du tableau du libellé)</small></label><textarea id=f_d1 rows=4 placeholder="Ex : décaissé 150 $ pour 2 articles de 75 $ ; au marché, trouvé à 50 $ : 3 articles achetés pour 150 $ dans l’intérêt de l’entreprise.">${esc((o&&o.d1)||'')}</textarea>
 <label>Description 2 <small>(détail point par point, affiché hors du libellé)</small></label><div class="c click" id=d2pv onclick="d2Open()">${d2Prev()}</div>`;
 return h.replace('<button class="b ok" style="width:100%"',blk+'<button class="b ok" style="width:100%"')}}
-function descCell(o){const a=(o.apres||[]).map(x=>'• '+esc(x.n||'-')+' : '+moo(o,x.m)).join('<br>'),d=String(o.d1||'').trim(),dh=d?esc(d).replace(/\n/g,'<br>'):'';return a&&dh?a+'<br><br>'+dh:(a||dh||'-')}
+function descCell(o){const a=(o.apres||[]).map(x=>'• '+esc(x.n||'-')+' : '+moo(o,x.m)).join('<br>'),d=String(o.d1||'').trim(),dh=d?'<span style="white-space:pre-wrap">'+esc(d)+'</span>':'';return a&&dh?a+'<br><br>'+dh:(a||dh||'-')}
 /* ---- PDF riche de la Description 2 ---- */
 const RFN=[['Helvetica','Helvetica-Bold','Helvetica-Oblique','Helvetica-BoldOblique'],['Times-Roman','Times-Bold','Times-Italic','Times-BoldItalic'],['Courier','Courier-Bold','Courier-Oblique','Courier-BoldOblique']];
 function richLay(items,W,H,M){const CW=W-2*M,NAVY=[11,42,91],GR=[90,100,120],CSSF=['Arial','Times New Roman','Courier New'];
@@ -1994,25 +2002,25 @@ const pst=(el,st)=>{const s=el.style,o=Object.assign({},st),t=el.tagName;if(t===
 if(/^H[1-3]$/.test(t)){o.b=1;o.z={H1:18,H2:15,H3:13}[t]}const fw=s.fontWeight;if(fw==='bold'||fw==='bolder'||+fw>=600)o.b=1;else if(fw==='normal'||(+fw&&+fw<600))o.b=0;
 if(s.fontStyle==='italic'||s.fontStyle==='oblique')o.i=1;else if(s.fontStyle==='normal')o.i=0;const td=s.textDecorationLine||s.textDecoration||'';if(/underline/.test(td))o.u=1;if(/line-through/.test(td))o.s=1;
 if(s.color)o.c=s.color;if(s.fontSize){const m=s.fontSize.match(/([\d.]+)pt/);if(m)o.z=+m[1]}if(s.fontFamily)o.f=s.fontFamily;return o};
-const walk=(nd,st,al,ls)=>{if(nd.nodeType===3){const t=nd.nodeValue.replace(/\s+/g,' ');if(!t.trim()&&!cur)return;if(!cur)nw(al,ls.ind);cur.runs.push(Object.assign({},st,{t}));return}
+const walk=(nd,st,al,ls)=>{if(nd.nodeType===3){const raw=nd.nodeValue,t=raw.replace(/\t/g,'    ').replace(/[\r\n]+/g,' ');if(!t.trim()&&!cur&&(/[\r\n]/.test(raw)||(!/\u00a0/.test(raw)&&raw.length>3)||!t))return;if(!cur)nw(al,ls.ind);cur.runs.push(Object.assign({},st,{t}));return}
 if(nd.nodeType!==1)return;const T=nd.tagName;if(T==='BR'){if(!cur)nw(al,ls.ind);cur.runs.push({br:1});return}
 const ns=pst(nd,st),nal=(nd.style&&nd.style.textAlign)||al;
 if(/^(DIV|P|H1|H2|H3|BLOCKQUOTE)$/.test(T)){cur=null;const l2=Object.assign({},ls,{ind:ls.ind+(T==='BLOCKQUOTE'?24:0)});nd.childNodes.forEach(c=>walk(c,ns,nal,l2));if(cur)cur.sp=/^(P|H)/.test(T)?4:cur.sp;cur=null;return}
-if(T==='UL'||T==='OL'){cur=null;const l2={ind:ls.ind+22,ol:T==='OL',n:0};nd.childNodes.forEach(c=>walk(c,ns,nal,l2));cur=null;return}
+if(T==='UL'||T==='OL'){cur=null;const l2={ind:ls.ind+22,ol:T==='OL',n:0};nd.childNodes.forEach(c=>{if(c.nodeType===1)walk(c,ns,nal,l2)});cur=null;return}
 if(T==='LI'){cur=null;ls.n=(ls.n||0)+1;nw(nal,ls.ind,ls.ol?ls.n+'.':'\x95',2);nd.childNodes.forEach(c=>walk(c,ns,nal,ls));cur=null;return}
 nd.childNodes.forEach(c=>walk(c,ns,nal,ls))};
 cur=null;root.childNodes.forEach(c=>walk(c,{},'left',{ind:0}));
 P.forEach(p=>{const avail=CW-p.ind,lines=[];let L={it:[],w:0},pend=null;const push=(last)=>{L.last=last;lines.push(L);L={it:[],w:0};pend=null};
-p.runs.forEach(r=>{if(r.br){push(true);return}String(r.t).split(/(\s+)/).forEach(tk=>{if(tk==='')return;if(/^\s+$/.test(tk)){if(L.it.length)pend=r;return}
-let ww=wd(tk,r),sw=pend?wd(' ',pend):0;if(L.it.length&&L.w+sw+ww>avail){push(false);sw=0}
-while(ww>avail&&tk.length>1){let k=tk.length;while(k>1&&wd(tk.slice(0,k),r)>avail)k--;L.it.push({t:tk.slice(0,k),st:r,sp:sw,w:wd(tk.slice(0,k),r)});L.w+=sw+wd(tk.slice(0,k),r);push(false);tk=tk.slice(k);ww=wd(tk,r);sw=0}
-L.it.push({t:tk,st:r,sp:sw,w:ww});L.w+=sw+ww;pend=null})});
+p.runs.forEach(r=>{if(r.br){push(true);return}String(r.t).split(/(\s+)/).forEach(tk=>{if(tk==='')return;if(/^\s+$/.test(tk)){if(L.it.length||!lines.length||lines[lines.length-1].last)pend={r,c:(pend?pend.c:0)+tk.length};return}
+let ww=wd(tk,r),pn=pend?pend.c:0,sw=pend?wd(' ',pend.r)*pend.c:0;if(L.it.length&&L.w+sw+ww>avail){push(false);sw=0;pn=0}
+while(ww>avail&&tk.length>1){let k=tk.length;while(k>1&&wd(tk.slice(0,k),r)>avail)k--;L.it.push({t:tk.slice(0,k),st:r,sp:sw,n:pn,w:wd(tk.slice(0,k),r)});L.w+=sw+wd(tk.slice(0,k),r);push(false);tk=tk.slice(k);ww=wd(tk,r);sw=0}
+L.it.push({t:tk,st:r,sp:sw,n:pn,w:ww});L.w+=sw+ww;pend=null})});
 if(L.it.length||!lines.length){L.last=true;lines.push(L)}
 lines.forEach((ln,li)=>{const mz=Math.max(12,...ln.it.map(i=>i.st.z||12)),lh=mz*1.15;if(y+lh>H-M-14)np();const base=y+mz;
 let x=M+p.ind,ex=0;if(p.al==='center')x+=(avail-ln.w)/2;else if(p.al==='right')x+=avail-ln.w;else if(p.al==='justify'&&!ln.last&&ln.it.length>1)ex=(avail-ln.w)/(ln.it.length-1);
 if(li===0&&p.bl){const bw=wd(p.bl,{z:12});cs.push(`BT /RF0 12 Tf 0 0 0 rg ${(M+p.ind-6-bw).toFixed(2)} ${(H-base).toFixed(2)} Td (${es(p.bl)}) Tj ET`)}
-const segs=[];ln.it.forEach((q,k)=>{if(k>0)x+=q.sp+ex;const key=fx(q.st)+'|'+(q.st.z||12)+'|'+col(q.st.c)+'|'+(q.st.u?1:0)+(q.st.s?1:0),last=segs[segs.length-1];
-if(last&&last.key===key&&ex===0&&k>0){last.t+=' '+q.t;last.w+=q.sp+q.w}else segs.push({key,t:q.t,x,w:q.w,st:q.st});x+=q.w});
+const segs=[];ln.it.forEach((q,k)=>{x+=q.sp+(k>0?ex:0);const key=fx(q.st)+'|'+(q.st.z||12)+'|'+col(q.st.c)+'|'+(q.st.u?1:0)+(q.st.s?1:0),last=segs[segs.length-1];
+if(last&&last.key===key&&ex===0&&k>0){last.t+=' '.repeat(q.n||0)+q.t;last.w+=q.sp+q.w}else segs.push({key,t:q.t,x,w:q.w,st:q.st});x+=q.w});
 segs.forEach(q=>{const z=q.st.z||12,c=col(q.st.c),yy=(H-base).toFixed(2);
 cs.push(`BT /${fx(q.st)} ${z} Tf ${c} rg ${q.x.toFixed(2)} ${yy} Td (${es(q.t)}) Tj ET`);
 if(q.st.u)cs.push(`0.6 w ${c} RG ${q.x.toFixed(2)} ${(H-base-1.5).toFixed(2)} m ${(q.x+q.w).toFixed(2)} ${(H-base-1.5).toFixed(2)} l S`);
@@ -2865,7 +2873,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 67${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 68${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3288,6 +3296,8 @@ if(o&&(!e||JSON.stringify(o.ec||null)!==ecb)){o.ach=ach;save()}}}
 /* affichage des achats : fiche, tableau de bord */
 {const _c=card0;card0=function(o){let h=_c(o);if(!(o.ach&&o.ach.length))return h;const a=`<br><small>Achats : ${o.ach.map(x=>esc(x.n)+' '+money(x.m)).join(' + ')}</small>`;const i=h.indexOf('<br><button class=sm onclick="pdf1');return i<0?h+a:h.slice(0,i)+a+h.slice(i)}}
 {const _d=descCell;descCell=function(o){const d=_d(o);if(!(o.ach&&o.ach.length))return d;const a='<b>Achats</b><br>'+o.ach.map(x=>'• '+esc(x.n||'-')+' : '+moo(o,x.m)).join('<br>');return d==='-'?a:a+'<br><br>'+d}}
+/* ===== V67 : touche Tab = retrait dans l'éditeur de description ===== */
+document.addEventListener('keydown',e=>{if(e.key==='Tab'&&e.target&&e.target.id==='d2e'){e.preventDefault();document.execCommand('insertText',false,'\u00a0\u00a0\u00a0\u00a0')}});
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
