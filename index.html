@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="71"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="72"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -324,20 +324,15 @@ y=M+14;if(PDFX.lh)y+=52;{const hb=PDFX.lh?'':hdv('b');if(hb){let z=22;while(z>10
 tx(M,y,'Date : '+fd(today()),11,true);y+=16;tx(M,y,'Motif / Sujet : '+types,11,true);y+=26;
 {const t1=hdv('c1');if(t1){tx(M,y,t1,13,true,NAVY);y+=18}}tx(M,y,"L'entreprise a dépensé comme suit :",11);y+=16;
 L.forEach(o=>{CU=cuOf(o);wrap('- '+mny(calc(o).achat)+' pour '+o.motif,11,false,W-2*M-10).forEach((l,k)=>{need(14);tx(M+8,y,l,11);y+=14})});
-y+=10;need(60);head();
+y+=10;let hdDone=false;
 L.forEach((o,i)=>{CU=cuOf(o);const c=calc(o);D+=n(o.devis);A+=c.achat;R+=c.reste;P+=c.apres;Rt+=c.retour;
-const m=wrap(o.motif,10,true,cw[1]-10),d=([]).concat(o.apres.length?wrap('('+o.apres.map(x=>mny(x.m)+' '+x.n).join(' + ')+')',8,false,cw[1]-10):[]);
-let ds=o.apres.flatMap(x=>wrap('- '+(x.n||'-')+' : '+mny(x.m),8,false,cw[7]-10)),ob=[];{const d1=String(o.d1||'').replace(/^\s*\n/,'').replace(/\s+$/,'');if(d1.trim()){d1.split(/\r?\n/).forEach(pp=>{if(!pp.trim())ob.push('');else wrapK(pp,8,false,cw[8]-10).forEach(l=>ob.push(l))})}}if(!ds.length)ds=['-'];if(!ob.length)ob=['-'];[ds,ob].forEach(a=>{if(a.length>44){a.splice(43);a.push('... (suite : tableau de bord)')}});const h=Math.max(26,m.length*12+d.length*10+10,ds.length*10+10,ob.length*10+10);if(need(h)){head()}
+const m=wrap(o.motif,10,true,cw[1]-10),d=(o.ach&&o.ach.length?wrap('Achats : '+o.ach.map(x=>mny(x.m)+' '+x.n).join(' + '),8,false,cw[1]-10):[]).concat(o.apres.length?wrap('('+o.apres.map(x=>mny(x.m)+' '+x.n).join(' + ')+')',8,false,cw[1]-10):[]);
+let ds=o.apres.flatMap(x=>wrap('- '+(x.n||'-')+' : '+mny(x.m),8,false,cw[7]-10)),ob=[];{const d1=String(o.d1||'').replace(/^\s*\n/,'').replace(/\s+$/,'');if(d1.trim()){d1.split(/\r?\n/).forEach(pp=>{if(!pp.trim())ob.push('');else wrapK(pp,8,false,cw[8]-10).forEach(l=>ob.push(l))})}}if(!ds.length)ds=['-'];if(!ob.length)ob=['-'];[ds,ob].forEach(a=>{if(a.length>44){a.splice(43);a.push('... (suite : tableau de bord)')}});const h=Math.max(26,m.length*12+d.length*10+10,ds.length*10+10,ob.length*10+10);if(!hdDone){hdDone=true;if(y+24+h>H-M-14)np();head()}else if(need(h)){head()}
 let x=M;const cells=[String(i+1),null,mny(o.devis),mny(o.recu),mny(c.achat),c.reste<0?'Il manque '+mny(-c.reste):mny(c.reste),mny(c.apres),null,null,mny(c.retour)];
 cells.forEach((v,j)=>{boxR(x,y,cw[j],h);if(j===1){m.forEach((l,k)=>tx(x+5,y+13+k*12,l,10,true));d.forEach((l,k)=>tx(x+5,y+13+m.length*12+k*10,l,8,false,GR))}else if(j===7){ds.forEach((l,k)=>tx(x+5,y+13+k*10,l,8))}else if(j===8){ob.forEach((l,k)=>tx(x+5,y+13+k*10,l,8))}
 else{const neg=j===5&&c.reste<0;let zz=10;while(zz>6.5&&ws(v,zz,neg)>cw[j]-4)zz-=0.5;tx(x+(cw[j]-ws(v,zz,neg))/2,y+h/2+4,v,zz,neg,neg?RED:null)}x+=cw[j]});y+=h});
 CU=null;cuList(L).forEach(cc=>{const t=totOf(L.filter(o=>cuOf(o)===cc)),R=t.R,mm=v=>money(v,cc);need(26);{const tot=['','TOTAL '+cc,mm(t.D),mm(L.filter(o=>cuOf(o)===cc).reduce((a,o)=>a+n(o.recu),0)),mm(t.A),R<0?'Il manque '+mm(-R):mm(R),mm(t.P),'','',mm(t.Rt)];let x=M;fillR(M,y,770,24,[230,236,245]);
 tot.forEach((v,j)=>{boxR(x,y,cw[j],24);const neg=j===5&&R<0;let zt=10;while(zt>6.5&&ws(v,zt,true)>cw[j]-4)zt-=0.5;if(v)tx(x+(j===1?8:(cw[j]-ws(v,zt,true))/2),y+16,v,zt,true,neg?RED:null);x+=cw[j]});y+=24}});
-{const AL=L.filter(o=>o.ach&&o.ach.length);if(AL.length){y+=20;AL.forEach(o=>{CU=cuOf(o);const wd=[34,420,140],ah=()=>{let x=M;fillR(M,y,594,20,NAVY);['N°','Désignation','Montant'].forEach((hh,i)=>{tx(x+(wd[i]-ws(hh,9,true))/2,y+13,hh,9,true,[255,255,255]);x+=wd[i]});y+=20};
-need(64);tx(M,y,'Détail des achats – '+o.motif,11,true,NAVY);y+=10;ah();
-o.ach.forEach((a,i)=>{const ls=wrapK(a.n||'-',9,false,wd[1]-12),h=Math.max(18,ls.length*11+8);if(need(h)){ah()}
-let x=M;[String(i+1),null,mny(a.m)].forEach((v,j)=>{boxR(x,y,wd[j],h);if(j===1)ls.forEach((l,k)=>tx(x+6,y+12+k*11,l,9));else tx(x+(wd[j]-ws(v,9,false))/2,y+h/2+3,v,9);x+=wd[j]});y+=h});
-need(22);{const tt=o.ach.reduce((a,x)=>a+n(x.m),0);let x=M;fillR(M,y,594,20,[230,236,245]);[['',0],['TOTAL des achats',1],[mny(tt),2]].forEach(([v,j])=>{boxR(x,y,wd[j],20);if(v)tx(j===1?x+8:x+(wd[j]-ws(v,9,true))/2,y+13,v,9,true);x+=wd[j]});y+=20}y+=18})}}
 y+=24;need(40);{const t2=hdv('c2');if(t2){tx(M,y,t2,13,true,NAVY);y+=18}}
 L.forEach((o,i)=>{wrap((i+1)+'. '+T[o.type]+' - '+o.gname+' : '+o.motif+' (argent donné par : '+(o.donneur||'-')+(o.site?' ; site : '+o.site+(o.lg?' - '+o.lg:''):'')+(tvTxt(o)?' ; '+tvTxt(o):'')+' ; date : '+o.date+(o.st==='valide'&&o.vby?' ; validé par : '+o.vby:'')+')',10,false,W-2*M-10).forEach(l=>{need(13);tx(M+8,y,l,10);y+=13})});
 y+=16;need(90);let yT=y;
@@ -2878,7 +2873,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 71${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 72${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
