@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="74"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="75"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2873,7 +2873,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 74${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 75${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3035,7 +3035,7 @@ wash:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r
 gradcap:'<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c3 2.5 9 2.5 12 0v-4.5"/>',
 coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.6 2.5 1.7S13 11.5 12 12s-2.5 1-2.5 2.3 1.1 1.7 2.5 1.7 2.5-.5 2.5-1.5"/>'});
 if(!Array.isArray(S.bz))S.bz=[];if(typeof SYNC_COLS!=='undefined'&&!SYNC_COLS.includes('bz'))SYNC_COLS.push('bz');
-const nn=v=>Number(v)||0,CUR=d=>{const c=S.bz.find(x=>x.id==='cfg_'+d);return (c&&c.v.cur)||'USD'},ENT=d=>{const c=S.bz.find(x=>x.id==='cfg_'+d);return (c&&c.v.name)||''};
+const nn=v=>Number(v)||0,CUR=d=>{const c=S.bz.find(x=>x.id==='cfg_'+d);return (c&&c.v.cur)||'USD'},ENT=d=>{const se=V.est&&S.bz.find(x=>x.id===V.est&&x.m==='_est'&&x.d===d);if(se)return se.v.nom;const c=S.bz.find(x=>x.id==='cfg_'+d);return (c&&c.v.name)||''};
 const fm=(v,d)=>(Math.round(nn(v)*100)/100).toLocaleString('fr-FR')+' '+CUR(d);
 /* ---- modèles de modules ---- */
 const PAY=['Espèces','Mobile Money','Carte','Crédit'],STR=['À commander','Commandée','Reçue','Annulée'],STP=['Reçu','En cours','Prêt','Livré'],STO=['En attente','En cours','Terminé','Annulé'];
@@ -3099,7 +3099,7 @@ return `<button class=bk onclick="go('home')">← Retour</button><h1>Commerce et
 function domFilt(){clearTimeout(domFilt.t);domFilt.t=setTimeout(()=>{const a=document.activeElement,p=a&&a.selectionStart;render();const i=document.querySelector('main input');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(e){}}},200)}
 function cfgSet(d,k,v){let c=S.bz.find(x=>x.id==='cfg_'+d);if(!c){c={id:'cfg_'+d,d,m:'_cfg',v:{}};S.bz.push(c)}c.v[k]=v;save()}
 VIEWS.domx=function(){const d=domOf(V.dom);if(!d)return VIEWS.dom();const cfg=S.bz.find(x=>x.id==='cfg_'+d.id),nm=ENT(d.id);
-const cnt=m=>S.bz.filter(x=>x.d===d.id&&x.m===m.id).length,td=today();
+const cnt=m=>S.bz.filter(x=>x.d===d.id&&x.m===m.id&&(!V.est||x.e===V.est)).length,td=today();
 return `<button class=bk onclick="go('dom')">← Tous les domaines</button><h1>${esc(d.n)}</h1><p class=small>${esc(d.d)}</p>
 <div class=c><label>Nom de l’établissement <small>(imprimé sur les PDF)</small></label><input value="${esc(nm)}" placeholder="Ex : Pharmacie La Santé" oninput="cfgSet('${d.id}','name',this.value)"><label>Devise</label><select onchange="cfgSet('${d.id}','cur',this.value)">${['USD','FC','EUR'].map(x=>`<option ${CUR(d.id)===x?'selected':''}>${x}</option>`).join('')}</select></div>
 <div class=dz2>${d.mods.map(m=>{const c=cnt(m);return `<button class=dt onclick="go('bzm',{dom:'${d.id}',mod:'${m.id}',bzAdd:false,bzE:null})"><i>${ic(m.ic,26)}</i><b>${esc(m.l)}</b><small>${c?c+' enregistrement(s)':'Aucun enregistrement'}</small></button>`}).join('')}</div>`};
@@ -3108,7 +3108,7 @@ const bzVal=(m,r,k)=>{const f=m.f.find(x=>x[0]===k);if(f)return r.v[k]!==undefin
 const bzFmt=(m,d,r,k)=>{const f=m.f.find(x=>x[0]===k);let v=bzVal(m,r,k);if(f){if(f[2]==='d')return v?new Date(v+'T12:00:00').toLocaleDateString('fr-FR'):'';if(f[2]==='n'){const mon=/^(mt|pu|pa|pv|du|paye|cout|acc|prix|tot|pk|com|vers|rec|carb|cau|pl|tar)$/.test(k);return v===''?'':(mon?fm(v,d):String(v))}return String(v)}
 const c=m.c.find(x=>x[0]===k);if(c&&c[3]==='m')return fm(v,d);return String(v)};
 const bzLbl=(m,k)=>{const f=m.f.find(x=>x[0]===k);if(f)return f[1];const c=m.c.find(x=>x[0]===k);return c?c[1]:k};
-const bzList=(d,m)=>S.bz.filter(x=>x.d===d&&x.m===m).sort((a,b)=>String(b.v.date||b.ts||'').localeCompare(String(a.v.date||a.ts||'')));
+const bzList=(d,m)=>S.bz.filter(x=>x.d===d&&x.m===m&&(!V.est||x.e===V.est)).sort((a,b)=>String(b.v.date||b.ts||'').localeCompare(String(a.v.date||a.ts||'')));
 function bzSum(m,d,L){const td=today(),mo=td.slice(0,7),sumT=l=>l.reduce((s,r)=>s+nn(bzVal(m,r,m.tot)),0),st=(v,l)=>l.filter(r=>r.v[m.sf]===v).length;
 const card=(l,v,c)=>`<div class=stat><b${c?` style="color:${c}"`:''}>${v}</b><small>${l}</small></div>`;
 if(m.k==='sale')return card('Aujourd’hui',fm(sumT(L.filter(r=>r.v.date===td)),d))+card('Ce mois',fm(sumT(L.filter(r=>String(r.v.date).slice(0,7)===mo)),d))+card('Enregistrements',L.length);
@@ -3173,7 +3173,7 @@ if(m.k==='plan')L.forEach(r=>{if(r.v[m.sf]===m.sts[0]&&r.v.date===td)A.push({lv:
 if(m.k==='status'&&m.id!=='req')L.forEach(r=>{if(r.v.prev&&r.v.prev<td&&r.v[m.sf]!==m.sts[m.sts.length-1]&&r.v[m.sf]!==m.sts[m.sts.length-2]&&m.sts.length>=3&&m.sf)A.push({lv:'med',g:'now',t:'En retard : '+(r.v[m.ti]||''),s:m.l+' · prévu le '+r.v.prev,m:m.id})})});
 return A}
 {const _x=VIEWS.domx;VIEWS.domx=function(){let h=_x();const d=domOf(V.dom);if(!d)return h;const ym=V.bzym||today().slice(0,7),[a,b]=mRange(ym),td=today();
-const hasData=S.bz.some(x=>x.d===d.id&&x.m!=='_cfg');
+const hasData=S.bz.some(x=>x.d===d.id&&x.m!=='_cfg'&&x.m!=='_est'&&(!V.est||x.e===V.est));
 const rev=dSum(d.id,INC,a,b),exp=dSum(d.id,EXPS,a,b),rj=dSum(d.id,INC,td,td);
 const days=[...Array(7)].map((_,i)=>addDays(td,i-6)),vals=days.map(x=>dSum(d.id,INC,x,x)),mx=Math.max(1,...vals);
 const AL=dAlerts(d.id);
@@ -3192,10 +3192,10 @@ const blocks=[{kv:[['Établissement',nm],['Période',mois],['Revenus',fm(rev,d.i
 if(AL.length)blocks.push({gap:6},{h:'Points à surveiller'},{t:{head:['N°','Alerte','Détail'],w:[24,230,260],rows:AL.slice(0,25).map((x,i)=>[String(i+1),x.t,x.s])}});blocks.push({gap:10},{sig:[['Signature',pdfWho()]]});
 listPdf(0,t,'Mokee-Admin_'+d.id+'_rapport_'+ym,()=>withEnt(nm,()=>docPDF(t,blocks,'')),'')}
 /* alertes dans les notifications */
-{const _n=notifs;notifs=function(){const L=_n();try{DOMS.forEach(d=>{if(!S.bz.some(x=>x.d===d.id&&x.m!=='_cfg'))return;dAlerts(d.id).forEach(x=>L.push({k:'bz',g:x.g,lv:x.lv,t:x.t,s:d.n+' · '+x.s,f:"go('bzm',{dom:'"+d.id+"',mod:'"+x.m+"'})"}))})}catch(e){}return L}}
+{const _n=notifs;notifs=function(){const L=_n();try{DOMS.forEach(d=>{if(!S.bz.some(x=>x.d===d.id&&x.m!=='_cfg'&&x.m!=='_est'))return;dAlerts(d.id).forEach(x=>L.push({k:'bz',g:x.g,lv:x.lv,t:x.t,s:d.n+' · '+x.s,f:"go('bzm',{dom:'"+d.id+"',mod:'"+x.m+"'})"}))})}catch(e){}return L}}
 /* vente : le stock baisse automatiquement */
 {const _s=bzSave;bzSave=function(){const d=V.dom,m=V.mod,isNew=!V.bzE,n0=S.bz.length;_s.apply(this,arguments);
-if(isNew&&m==='vente'&&S.bz.length>n0){const r=S.bz[S.bz.length-1],inv=domOf(d)&&domOf(d).mods.find(x=>x.id==='inv');if(inv){const it=S.bz.find(x=>x.d===d&&x.m==='inv'&&String(x.v.art||'').trim().toLowerCase()===String(r.v.art||'').trim().toLowerCase());if(it){it.v.stock=String(Math.max(0,nn(it.v.stock)-nn(r.v.qte)));save();toast('Vente enregistrée. Stock de « '+it.v.art+' » : '+it.v.stock+'.',3500);render()}}}}}
+if(isNew&&m==='vente'&&S.bz.length>n0){const r=S.bz[S.bz.length-1],inv=domOf(d)&&domOf(d).mods.find(x=>x.id==='inv');if(inv){const it=S.bz.find(x=>x.d===d&&x.m==='inv'&&(!V.est||x.e===V.est)&&String(x.v.art||'').trim().toLowerCase()===String(r.v.art||'').trim().toLowerCase());if(it){it.v.stock=String(Math.max(0,nn(it.v.stock)-nn(r.v.qte)));save();toast('Vente enregistrée. Stock de « '+it.v.art+' » : '+it.v.stock+'.',3500);render()}}}}}
 /* export CSV */
 function bzCsv(){const d=domOf(V.dom),m=d&&modOf(V.dom,V.mod);if(!m)return;const L=bzList(d.id,m.id);if(!L.length)return toast('Rien à exporter');const ks=[...m.f.map(f=>f[0]),...m.c.map(c=>c[0])],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
 const csv='﻿'+[ks.map(k=>q(bzLbl(m,k))).join(';'),...L.map(r=>ks.map(k=>q(bzVal(m,r,k))).join(';'))].join('\n');dlFile('Mokee-Admin_'+d.id+'_'+m.id+'.csv',csv,'text/csv')}
@@ -3445,7 +3445,7 @@ VIEWS.acb=function(){const b=acG(V.ab);if(!b)return VIEWS.acl();const f=V.acF&&(
 const sec=(t,nm,nms,px)=>{const L=acL(t).filter(x=>x.v.p===b.id);return `<div class=sec><h3>${nms} (${L.length})</h3><button class=b onclick="V.acF=V.acF&&V.acF.t==='${t}'&&!V.acF.id?null:{t:'${t}'};render()">+ Nouvel${t==='shop'?'le':''} ${nm}</button> ${L.length>1?`<button class=sm onclick="V.acRn=V.acRn==='${t}'?null:'${t}';render()">Renommer ${t==='shop'?'les boutiques':'les appartements'} en une fois</button>`:''}
 <div class=c><b>Créer plusieurs ${nms.toLowerCase()} d’un coup</b><small> (laissez vide ou 0 s’il n’y en a pas)</small><div class=r2><div><label>Nombre</label><input id=ac_nb_${t} type=number inputmode=numeric placeholder="0"></div><div><label>Premier numéro</label><input id=ac_st_${t} type=number inputmode=numeric value="1"></div><div><label>Début du nom</label><input id=ac_px_${t} value="${px}"></div></div><button class=sm onclick="acBulk('${b.id}','${t}')">Créer</button></div>
 ${V.acRn===t?`<div class=c><b>Renommer (ex : Rez-de-chaussée, 1er étage gauche…)</b>${L.map(a=>`<input class=ac_rn data-id="${a.id}" value="${esc(a.v.nom)}" style="margin-top:4px">`).join('')}<div style="margin-top:6px"><button class="b ok" onclick="acRnSave()">Enregistrer les noms</button> <button class=sm onclick="V.acRn=null;render()">Annuler</button></div></div>`:''}
-${L.map(a=>{const c=acCnt(a.id);return `<div class="c click" onclick="go('aca',{aa:'${a.id}'})"><b>${esc(a.v.nom)}</b>${a.v.occ?` <small>· ${esc(a.v.occ)}</small>`:''}<br><small>${c.u} climatiseur(s)</small>${acBadge(c.al)}</div>`}).join('')||`<p class=mu>Aucun${t==='shop'?'e boutique':' appartement'} dans cet immeuble.</p>`}</div>`};
+${L.map(a=>{const c=acCnt(a.id);return `<div class="c click" onclick="go('aca',{aa:'${a.id}'})"><b>${esc(a.v.nom)}</b>${a.v.occ?` <small>· ${esc(a.v.occ)}</small>`:''}<br><small>${c.u} climatiseur(s)</small>${acBadge(c.al)}<br><button class=sm onclick="event.stopPropagation();acEdit('${a.id}')">Renommer / modifier</button> <button class=sm onclick="event.stopPropagation();acDel('${a.id}')">${V.arm==='ac'+a.id?'Confirmer ?':'Supprimer'}</button></div>`}).join('')||`<p class=mu>Aucun${t==='shop'?'e boutique':' appartement'} dans cet immeuble.</p>`}</div>`};
 return `<button class=bk onclick="go('acl')">← Immeubles</button><h1>${esc(b.v.nom)}</h1><small>${esc(b.v.adr||'')}</small><br>
 <button class=sm onclick="acEdit('${b.id}')">Modifier l’immeuble</button> <button class=sm onclick="acDel('${b.id}')">${V.arm==='ac'+b.id?'Confirmer ?':'Supprimer'}</button>${f}
 ${sec('apt','appartement','Appartements','Appartement')}${sec('shop','boutique','Boutiques','Boutique')}`};
@@ -3509,6 +3509,29 @@ const gxBlk=(dt)=>`<div class=c style="padding:10px"><b>Programmer le prochain e
 const rec=pe?(S[coll]||[]).find(x=>x.id===pe):((S[coll]||[]).length>n0?S[coll][S[coll].length-1]:null);if(rec&&(!pe||JSON.stringify(rec.ec||null)!==ecb)&&(dv||rec.dprc)){rec.dprc=dv||undefined;save()}return r}};
 gnSave=wrapS('gnSave','gs');geSave=wrapS('geSave','ge')}
 {const _g=VIEWS.gng;VIEWS.gng=function(){let h=_g();const g=gnG(V.gid);if(!g)return h;const nx=gnNextDate(g.id);if(!nx)return h;const d=dDiff(nx),al=d<=10;return h.replace('</h1>','</h1><div class="alr '+(al?'blink':'ok')+'"><b>Prochain entretien programmé : '+esc(nx)+' ('+alTxt(d)+')</b></div>')}}
+/* ===== V75 : plusieurs établissements (boutiques…) par domaine ===== */
+const estNoun=d=>{const n=String(d&&d.n||'').toLowerCase();return /boutique|magasin|habit|vêtement|chaussure|cosm|bijou/.test(n)?'boutique':/pharmac/.test(n)?'pharmacie':/restaurant|maquis|bar\b/.test(n)?'restaurant':/hôtel|hotel|auberge/.test(n)?'hôtel':/école|ecole/.test(n)?'école':/garage/.test(n)?'garage':'établissement'};
+const estPl=n=>n==='établissement'?'établissements':n+'s';
+const estFem=n=>n==='boutique'||n==='pharmacie'||n==='école';
+const estOf=d=>S.bz.filter(x=>x.d===d&&x.m==='_est').sort((a,b)=>String(a.ts).localeCompare(String(b.ts)));
+const estCur=()=>V.est?S.bz.find(x=>x.id===V.est&&x.m==='_est'):null;
+function estAdopt(d){const E=estOf(d.id),L=S.bz.filter(x=>x.d===d.id&&!x.e&&x.m&&x.m[0]!=='_');if(!L.length)return;let e=E[0];if(!e){const c=S.bz.find(x=>x.id==='cfg_'+d.id);e={id:uid(),d:d.id,m:'_est',v:{nom:(c&&c.v.name)||((estFem(estNoun(d))?'Ma ':'Mon ')+estNoun(d)),adr:'',tel:''},ts:new Date().toISOString()};S.bz.push(e)}L.forEach(x=>x.e=e.id);save()}
+{const _g=go;go=function(p,x){if(p!=='domx'&&p!=='bzm'||(x&&x.dom&&x.dom!==V.dom))V.est=null;V.esF=null;return _g(p,x)}}
+{const _s=bzSave;bzSave=function(){const n0=S.bz.length;_s.apply(this,arguments);if(V.est)for(let i=n0;i<S.bz.length;i++)if(!S.bz[i].e&&S.bz[i].m&&S.bz[i].m[0]!=='_'&&S.bz[i].d===V.dom){S.bz[i].e=V.est}save()}}
+function estSave(){const d=domOf(V.dom),g=i=>($('#'+i)?$('#'+i).value.trim():''),nom=g('es_n');if(!nom)return toast('Écrivez le nom',3000);const eo=V.esF&&V.esF.id?S.bz.find(x=>x.id===V.esF.id):null;
+if(eo){if(editsToday(eo)>=3)return toast(MSG,4500);const old=JSON.stringify(eo.v);eo.v={nom,adr:g('es_a'),tel:g('es_t')};if(JSON.stringify(eo.v)!==old)eo.ec=eo.ec&&eo.ec.d===today()?{d:today(),n:eo.ec.n+1}:{d:today(),n:isAdmin()?0:1};logA('Modification – '+estNoun(d)+' : '+nom)}
+else{S.bz.push({id:uid(),d:d.id,m:'_est',v:{nom,adr:g('es_a'),tel:g('es_t')},ts:new Date().toISOString()});logA('Ajout – '+estNoun(d)+' : '+nom)}
+V.esF=null;save();toast('Enregistré.');render()}
+function estDel(id){if(V.arm!=='es'+id){V.arm='es'+id;toast('Touchez encore « Confirmer ? » : cet établissement et toutes ses données seront supprimés.',4500);return render()}S.bz=S.bz.filter(x=>x.id!==id&&x.e!==id);logA('Suppression d’un établissement');V.arm=null;V.est=null;save();render()}
+{const _x=VIEWS.domx;VIEWS.domx=function(){const d=domOf(V.dom);if(!d)return _x();estAdopt(d);const no=estNoun(d),E=estOf(d.id),cur=estCur();
+if(cur&&cur.d===d.id){let h=_x();h=h.replace(/<button class=bk onclick="go\('dom'\)">← Tous les domaines<\/button>/,`<button class=bk onclick="V.est=null;render()">← Mes ${estPl(no)}</button>`).replace(/<h1>([^<]*)<\/h1>/,`<h1>$1 – ${esc(cur.v.nom)}</h1>`);
+h=h.replace(/value="[^"]*"( placeholder="Ex : Pharmacie La Santé" oninput=")cfgSet\('[^']*','name',this\.value\)"/,`value="${esc(cur.v.nom)}"$1estRn(this.value)"`);return h}
+V.est=null;const eo=V.esF&&V.esF.id?S.bz.find(x=>x.id===V.esF.id):null,Un=estFem(no)?'Une ':'Un ',ne=estFem(no)?'nouvelle ':'nouvel ';
+const form=V.esF?`<div class=c><b>${eo?'Modifier':'Nouvelle'} : ${esc(no)}</b><label>Nom de la ${esc(no)} *</label><input id=es_n value="${esc(eo?eo.v.nom:'')}" placeholder="Ex : Boutique Grâce"><label>Adresse</label><input id=es_a value="${esc(eo?eo.v.adr:'')}"><label>Téléphone</label><input id=es_t type=tel value="${esc(eo?eo.v.tel:'')}"><div style="margin-top:6px"><button class="b ok" onclick="estSave()">Enregistrer</button> <button class=sm onclick="V.esF=null;render()">Annuler</button></div></div>`:'';
+return `<button class=bk onclick="go('dom')">← Tous les domaines</button><h1>${esc(d.n)}</h1><p class=small>${esc(d.d)}</p><p class=small>Enregistrez d’abord ${estFem(no)?'votre':'votre'} ${esc(no)}. Touchez-la ensuite pour voir ses ventes, stocks, dépenses et tout le reste. Vous pouvez en enregistrer plusieurs : chacune garde ses propres données.</p>
+<button class=b onclick="V.esF=V.esF&&!V.esF.id?null:{};render()">+ Ajouter ${estFem(no)?'une':'un'} ${esc(no)}</button>${form}
+${E.map(e=>{const c=S.bz.filter(x=>x.e===e.id).length;return `<div class="c click" onclick="V.est='${e.id}';render()"><b>${esc(e.v.nom)}</b>${e.v.adr?` <small>· ${esc(e.v.adr)}</small>`:''}${e.v.tel?` <small>· ${esc(e.v.tel)}</small>`:''}<br><small>${c?c+' enregistrement(s)':'Aucune donnée'}</small><br><button class=sm onclick="event.stopPropagation();V.esF={id:'${e.id}'};render()">Modifier</button> <button class=sm onclick="event.stopPropagation();estDel('${e.id}')">${V.arm==='es'+e.id?'Confirmer ?':'Supprimer'}</button></div>`}).join('')||`<p class=mu>Aucune ${esc(no)} enregistrée. Touchez « + Ajouter ${estFem(no)?'une':'un'} ${esc(no)} ».</p>`}`}}
+function estRn(v){const e=estCur();if(!e)return;e.v.nom=v;save()}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
