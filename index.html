@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="85"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="86"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -161,7 +161,7 @@ const tile=(f,i,l,c)=>`<button class="t ${c||''}" onclick="${f}"><i>${i}</i>${l}
 
 const VIEWS={
 home(){const due=S.pl.filter(isDue).length;
-return `<h2>Bonjour${S.name?', '+esc(S.name):''}, bienvenue</h2><h1>Que souhaitez-vous gérer aujourd’hui ?</h1><div class=g>${tile("go('chan')",ic('site',34),'Chantier')}${tile("go('maint')",ic('wrench',34),'Maintenance')}${tile("go('mod',{t:'urgence'})",ic('alert',34),'Urgence')}${tile("go('dsel')",ic('chart',34),'Tableau de bord','wide')}</div>
+return `<h2>Bonjour${S.name?', '+esc(S.name):''}, bienvenue</h2><h1>Que souhaitez-vous gérer aujourd’hui ?</h1><div class=g>${tile("go('chan')",ic('site',34),'Chantier')}${tile("go('maint')",ic('wrench',34),'Maintenance')}${tile("go('mod',{t:'urgence'})",ic('alert',34),'Urgence')}${tile("go('dsel')",ic('chart',34),'Tableau de bord')}${tile("go('pl')",ic('complaint',34),'Plainte'+(due?' ('+due+')':''),'wide')}</div>
 <h3>Annonces</h3><div class=ann role=button onclick="go('a1')"><i>${ic('info',24)}</i><div><b>Bienvenue sur Mokee-Admin</b><p>Découvrez toutes les fonctionnalités pour gérer vos projets facilement.</p></div><span class=cv>${ic('chev',20)}</span></div><div class="ann gr" role=button onclick="go('a2')"><i>${ic('wallet',24)}</i><div><b>Gérez vos dépenses</b><p>Suivez et contrôlez vos budgets en toute simplicité.</p></div><span class=cv>${ic('chev',20)}</span></div><div class=ann role=button onclick="go('a3')"><i>${ic('doc',24)}</i><div><b>Envoyez vos rapports au chef</b><p>Transmettez rapidement vos rapports et observations au responsable.</p></div><span class=cv>${ic('chev',20)}</span></div>`},
 
 a1(){const m=(t,d)=>`<div class=mini><b>${t}</b>${d}</div>`;
@@ -2719,8 +2719,8 @@ const bt=document.createElement('button');bt.setAttribute('onclick',"menu(0);go(
 {const A=['home','a1','a2','a3','mod','grp','form','dsel','dash','rap','mrap','dos','dosl','pl','plc','dpl','prh','prg','dpr','prr','profil','notif'];PG_PREST.length=0;PG_PREST.push(...A);PG_RESP.length=0;PG_RESP.push(...A)}
 {const _h=VIEWS.home;VIEWS.home=function(){let h=_h();if(!cRestr())return h;const K=['Maintenance','Urgence','Plainte','Réalisation prestataire','Tableau de bord'];return h.replace(/<button class="t[^"]*" onclick="go\('[^']*'[^"]*">[\s\S]*?<\/button>/g,m=>{const t=m.replace(/<[^>]*>/g,'').trim();return K.some(k=>t.indexOf(k)>=0)?m:''})}}
 /* ===== V52 : page Approfondie, avancement des travaux ===== */
-VIEWS.apf=function(){const T=[['cal','Planning des tâches',"go('crud',{k:'tasks'})"],['camera','Saisie Scannage',"go('scan')"],['wallet','Gérer ma caisse',"go('cai')"],['check','Validation des dépenses',"go('valid')"],['site','Chantier',"go('chan')"],['wrench','Maintenance',"go('maint')"],['alert','Urgence',"go('mod',{t:'urgence'})"],['users','Équipe de l’entreprise',"go('eq')"],['doc','Devis',"go('dvl')"]];
-return `<button class=bk onclick="go('home')">← Retour</button><h1>Approfondie</h1><p class=small>Toutes les options détaillées de l’entreprise.</p><div class=g>${T.map(x=>tile(x[2],ic(x[0],34),x[1])).join('')}</div>`}
+VIEWS.apf=function(){const T=[['cal','Planning des tâches',"go('crud',{k:'tasks'})"],['camera','Saisie Scannage',"go('scan')"],['wallet','Gérer ma caisse',"go('cai')"],['check','Validation des dépenses',"go('valid')"],['site','Chantier',"go('chan')"],['wrench','Maintenance',"go('maint')"],['alert','Urgence',"go('mod',{t:'urgence'})"],['complaint','Plainte',"go('pl')"],['users','Réalisation prestataire',"go('prh')"],['wrench','Suivis de générateur',"go('gnh')"],['users','Équipe de l’entreprise',"go('eq')"],['doc','Devis',"go('dvl')"]];
+return `<button class=bk onclick="go('home')">← Retour</button><h1>Approfondie</h1><p class=small>Toutes les options détaillées de l’entreprise.</p><div class="g ol">${T.map(x=>tile(x[2],ic(x[0],34),x[1])).join('')}</div>`}
 const TVP=[10,20,30,40,50,60,70,80,90,100];
 function tvBlk(p,o){const tv=o&&o.tv||'',tp=o&&o.tp||'',tr=o&&o.tr||'';return `<label>Avancement des travaux</label><select id=${p}tv onchange="tvCh('${p}')"><option value="">Choisir</option><option value="nl" ${tv==='nl'?'selected':''}>Travaux pas encore lancés</option><option value="ec" ${tv==='ec'?'selected':''}>Travaux déjà lancés / en cours</option></select><div id=${p}tvp style="${tv==='ec'?'':'display:none'}"><label>Pourcentage d’avancement</label><select id=${p}tp><option value="">Choisir le pourcentage</option>${TVP.map(x=>`<option value="${x}" ${String(tp)===String(x)?'selected':''}>${x} %</option>`).join('')}</select></div><div id=${p}tvr style="${tv==='nl'?'':'display:none'}"><label>Raison : pourquoi les travaux ne sont-ils pas encore lancés ?</label><textarea id=${p}tr rows=3 placeholder="Ex : en attente du matériel, du devis ou de l’accord du propriétaire">${esc(tr)}</textarea></div>`}
 function tvCh(p){const v=$('#'+p+'tv').value;$('#'+p+'tvp').style.display=v==='ec'?'':'none';$('#'+p+'tvr').style.display=v==='nl'?'':'none'}
@@ -2874,7 +2874,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 85${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 86${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -2946,7 +2946,7 @@ const k=h.indexOf('<div class=sec><h3>Mon activité</h3>');const sc=subCard();if
 function rpHtml(){let L=[];try{L=notifs()}catch(e){}const now=L.filter(x=>x.g==='now'),soon=L.filter(x=>x.g==='soon');
 const d=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const rs=(typeof cRestr==='function'&&cRestr());
-const Q=rs?[['Maintenance',"go('maint')"],['Urgence',"go('mod',{t:'urgence'})"]]:[['Maintenance',"go('maint')"],['Urgence',"go('mod',{t:'urgence'})"],['Chantier',"go('chan')"],['Planning',"go('crud',{k:'tasks'})"],['Rapports',"go('rap')"]];
+const Q=rs?[['Maintenance',"go('maint')"],['Urgence',"go('mod',{t:'urgence'})"],['Plainte',"go('pl')"],['Réalisation',"go('prh')"]]:[['Maintenance',"go('maint')"],['Urgence',"go('mod',{t:'urgence'})"],['Chantier',"go('chan')"],['Plainte',"go('pl')"],['Planning',"go('crud',{k:'tasks'})"],['Rapports',"go('rap')"]];
 let h=`<div class="rc"><h4>Aujourd’hui</h4><div style="text-transform:capitalize;font-weight:700;margin-bottom:8px">${d}</div><div style="display:flex;gap:18px"><div><div class=rn style="color:var(--or)">${now.length}</div><small>à traiter</small></div><div><div class=rn style="color:var(--gr)">${soon.length}</div><small>à venir</small></div></div></div>`;
 if(isOwn()&&PL.n)h+=`<div class="rc o1"><h4>Administration Mokee</h4><div class=rn>${PL.n}</div><small>dossier(s) d’entreprise en attente</small><div style="margin-top:8px"><button class=sm onclick="location.hash='#plateforme'">Ouvrir l’administration</button></div></div>`;
 h+=`<div class="rc o1"><h4>À traiter</h4>${now.slice(0,5).map(x=>`<button class=ri onclick="${esc(x.f||'')}">${esc(x.t)}<small>${esc(x.s||'')}</small></button>`).join('')||'<small>Rien d’urgent. Tout est à jour.</small>'}</div>`;
@@ -3403,11 +3403,11 @@ VIEWS.maint=function(){const A=maintAlerts(),due=(S.pl||[]).filter(p=>!p.done&&i
 const T=[['wrench','Rapports de maintenance',"go('mod',{t:'maintenance'})",'mod'],['users','Réalisation prestataire',"go('prh')",'prh'],['wrench','Suivi des générateurs',"go('gnh')",'gnh'],['bld','Suivi des climatiseurs',"go('acl')",'acl'],['doc','Demande journalière',"go('djl',{t:'maintenance'})",'djl'],['complaint','Plaintes'+(due?' ('+due+')':''),"go('pl')",'pl']].filter(x=>cAllow(x[3]));
 return `<button class=bk onclick="go('home')">← Retour</button><h1>Maintenance</h1><p class=small>Tout le suivi de la maintenance au même endroit : rapports de dépenses, prestataires, générateurs, climatiseurs et plaintes.</p>
 ${A.length?`<div class=sec><h3 style="color:#c0261c">Entretiens à faire (10 jours ou moins)</h3>${alRows(A)}</div>`:''}
-<div class=g>${T.map(x=>tile(x[2],ic(x[0],34),x[1],'')).join('')}</div>`};
+<div class="g ol">${T.map(x=>tile(x[2],ic(x[0],34),x[1],'')).join('')}</div>`};
 {const W=(n,fn)=>{const o=VIEWS[n];if(o)VIEWS[n]=function(){return fn(o())}};W('pl',h=>maintBack(h));W('prh',h=>maintBack(h));W('gnh',h=>maintBack(h));
 const _m=VIEWS.mod;VIEWS.mod=function(){let h=_m();if(V.t==='maintenance'){h=maintBack(h);h=h.replace(/(<h1[^>]*>)\s*Maintenance\s*(<\/h1>)/,'$1Rapports de maintenance$2')}return h}}
 /* menu et accès rapides : une seule entrée Maintenance */
-MENU.forEach(sec=>{sec[1]=sec[1].filter(m=>!['Plainte','Réalisation prestataire','Suivis de générateur'].includes(m[0]));sec[1].forEach(m=>{if(m[0]==='Maintenance')m[2]="go('maint')"})});
+MENU.forEach(sec=>{sec[1].forEach(m=>{if(m[0]==='Maintenance')m[2]="go('maint')"})});
 ['maint','acl','acb','aca','acu'].forEach(p=>{if(!PG_RESP.includes(p))PG_RESP.push(p)});if(Array.isArray(PG_PREST)){if(!PG_PREST.includes('maint'))PG_PREST.push('maint')}else if(PG_PREST&&PG_PREST.add)PG_PREST.add('maint');
 {const _g=go;go=function(p,x){V.acN=null;V.acRn=null;V.acF=null;return _g(p,x)}}
 /* ---------- Champs ---------- */
@@ -3669,16 +3669,16 @@ VIEWS.chan=function(){const t='chantier',pe=rjPend(t),dn=djL(t).length;
 const T=[['site','Rapports de chantier',"go('mod',{t:'chantier'})",'mod'],['doc','Demande journalière'+(dn?' ('+dn+')':''),"go('djl',{t:'chantier'})",'djl'],['chart','Rapports journaliers'+(pe.length?' ('+pe.length+' à compléter)':''),"go('rjl',{t:'chantier'})",'rjl']].filter(x=>cAllow(x[3]));
 return `<button class=bk onclick="go('home')">← Retour</button><h1>Chantier</h1><p class=small>Choisissez une option.</p>
 ${pe.length?`<div class="alr blink" onclick="go('rjl',{t:'chantier'})"><b>${pe.length} rapport(s) journalier(s) à compléter</b><br><small>Touchez ici : précisez le reste et les dépenses après le reste, puis confirmez.</small></div>`:''}
-<div class=g>${T.map(x=>tile(x[2],ic(x[0],34),x[1],'')).join('')}</div>`};
+<div class="g ol">${T.map(x=>tile(x[2],ic(x[0],34),x[1],'')).join('')}</div>`};
 VIEWS.rjl=function(){const t=V.t==='maintenance'?'maintenance':'chantier',L=rjOps(t).sort((a,b)=>String(b.date).localeCompare(String(a.date))),pe=L.filter(o=>o.pend),ok=L.filter(o=>!o.pend);
 return `<button class=bk onclick="${t==='maintenance'?"go('maint')":"go('chan')"}">← ${t==='maintenance'?'Maintenance':'Chantier'}</button><h1>Rapports journaliers – ${djT(t)}</h1><p class=small>Créés automatiquement après chaque décaissement d’une demande journalière. Un rapport en rouge reste à compléter : touchez « Modifier » pour préciser le reste d’argent et les dépenses après le reste, puis « Confirmer le rapport ».</p>
 ${pe.length?`<div class=sec><h3 style="color:#c0261c">À compléter (${pe.length})</h3>${pe.map(o=>card(o)).join('')}</div>`:'<p class=mu>Aucun rapport à compléter.</p>'}
 <h3>Rapports confirmés (${ok.length})</h3>${ok.map(o=>card(o)).join('')||'<p class=mu>Aucun rapport confirmé.</p>'}
 <button class=sm onclick="go('djl',{t:'${t}'})">Voir les demandes journalières</button>`};
 {const _m=VIEWS.mod;VIEWS.mod=function(){let h=_m();if(V.t==='chantier')h=h.replace(/<button class=bk onclick="go\('home'\)">← Retour<\/button>/,`<button class=bk onclick="go('chan')">← Chantier</button>`);return h}}
-{const _h=VIEWS.maint;VIEWS.maint=function(){let h=_h();const pe=rjPend('maintenance'),b=`<div class=g>${tile("go('rjl',{t:'maintenance'})",ic('chart',34),'Rapports journaliers'+(pe.length?' ('+pe.length+' à compléter)':''),'')}</div>`;
+{const _h=VIEWS.maint;VIEWS.maint=function(){let h=_h();const pe=rjPend('maintenance'),b=tile("go('rjl',{t:'maintenance'})",ic('chart',34),'Rapports journaliers'+(pe.length?' ('+pe.length+' à compléter)':''),'');
 const al=pe.length?`<div class="alr blink" onclick="go('rjl',{t:'maintenance'})"><b>${pe.length} rapport(s) journalier(s) à compléter</b><br><small>Touchez ici pour compléter.</small></div>`:'';
-return h.replace(/(<\/p>)/,'$1'+al)+b}}
+return h.replace(/(<\/p>)/,'$1'+al).replace(/<\/div>\s*$/,b+'</div>')}}
 {const _d=VIEWS.djl;VIEWS.djl=function(){let h=_d();return h.replace(`go('mod',{t:'chantier'})`,`go('chan')`)}}
 /* ===== V81 : rapport total du mois (chantier / maintenance) + notifications lues ===== */
 if(Array.isArray(PG_RESP)&&!PG_RESP.includes('mcl'))PG_RESP.push('mcl');
@@ -3706,7 +3706,7 @@ const e={p:'mois',date:today(),opt:t,mm:m,ids:L.map(o=>o.id)},i=mcBo(t,m);if(i>=
 function mcPdf(i,sh){const b=S.bo[i];if(!b)return;const L=S.ops.filter(o=>b.ids.includes(o.id));const t='RAPPORT TOTAL DU MOIS – '+mcT(b.opt).toUpperCase()+' – '+mLbl(b.mm).toUpperCase(),nm='Mokee-Admin_Rapport_mois_'+b.opt+'_'+b.mm;sh?shareOps(L,t,W.mois,nm):printReport(L,t,W.mois,nm)}
 /* accès : menus Chantier / Maintenance */
 {const add=(hub,t)=>{const _h=VIEWS[hub];VIEWS[hub]=function(){let h=_h();const du=mcDue(t),al=du.length?`<div class="alr blink" onclick="go('mcl',{t:'${t}',mm:'${du[0]}'})"><b>Boucler ${esc(mLbl(du[0]))}</b><br><small>Touchez ici : bouclez le mois et téléchargez le rapport total à signer.</small></div>`:'';
-const tl=`<div class=g>${tile(`go('mcl',{t:'${t}',mm:''})`,ic('doc',34),'Rapport total du mois'+(du.length?' (à boucler)':''),'')}</div>`;return h.replace(/(<\/p>)/,'$1'+al)+tl}};add('chan','chantier');add('maint','maintenance')}
+const tl=tile(`go('mcl',{t:'${t}',mm:''})`,ic('doc',34),'Rapport total du mois'+(du.length?' (à boucler)':''),'');return h.replace(/(<\/p>)/,'$1'+al).replace(/<\/div>\s*$/,tl+'</div>')}};add('chan','chantier');add('maint','maintenance')}
 {const _r=VIEWS.rjl;VIEWS.rjl=function(){const t=V.t==='maintenance'?'maintenance':'chantier';return _r().replace(/(<button class=sm onclick="go\('djl')/,`<button class=sm onclick="go('dash',{per:'jour',opt:'${t}'})">Boucler la journée</button> <button class=sm onclick="go('mcl',{t:'${t}',mm:''})">Rapport total du mois</button> $1`)}}
 /* notifications : mois à boucler, étiquettes, et « lu » quand on entre dedans */
 {const _n=notifs;notifs=function(){const L=_n();try{['chantier','maintenance'].forEach(t=>mcDue(t).forEach(m=>L.push({k:'mois',tg:'Clôture',g:'now',lv:'high',t:'Boucler '+mLbl(m)+' – '+mcT(t),s:'Rapport total du mois à boucler, télécharger et signer',f:"go('mcl',{t:'"+t+"',mm:'"+m+"'})"})));
@@ -3716,6 +3716,7 @@ L.forEach(x=>{if(!x.tg&&!['pl','task','dep','loy'].includes(x.k))x.tg=tags[x.k]|
 if(S.nseen&&S.nseen[key]===today()&&x.g==='now'){x.g='soon';x.lv='low';x.s=x.s+' · vu aujourd’hui'}
 else if(x.f&&x.g==='now'&&!/nRead/.test(x.f))x.f="nRead("+JSON.stringify(key).replace(/"/g,'&quot;')+");"+x.f})}catch(e){}return L}}
 function nRead(k){S.nseen=S.nseen||{};S.nseen[k]=today();save();try{chrome()}catch(e){}}
+{const st=document.createElement('style');st.textContent='.g.ol,body.pc .g.ol{display:flex!important;flex-direction:column;gap:0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--sf);margin:8px 0}.g.ol .t{flex-direction:row;justify-content:flex-start;gap:14px;padding:13px 16px;border:0;border-bottom:1px solid var(--bd);border-radius:0;box-shadow:none;width:100%;text-align:left;font-size:16px;min-height:0!important;transform:none!important}.g.ol .t:last-child{border-bottom:0}.g.ol .t i{width:36px;height:36px;color:var(--pr)!important;flex:0 0 auto}.g.ol .t::after{content:"›";margin-left:auto;color:var(--mu);font-size:24px;line-height:1}.dz2{display:flex!important;flex-direction:column;gap:0!important;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--sf)}.dz2 .dt{display:grid!important;grid-template-columns:46px 1fr;column-gap:12px;align-items:center;min-height:0!important;border:0!important;border-bottom:1px solid var(--bd)!important;border-radius:0!important;padding:11px 14px!important;box-shadow:none!important;transform:none!important;width:100%}.dz2 .dt:last-child{border-bottom:0!important}.dz2 .dt i{grid-row:1/3;width:40px!important;height:40px!important}.dz2 .dt b{font-size:15px!important}.dz2 .dt small{font-size:12px!important}';document.head.appendChild(st)}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
