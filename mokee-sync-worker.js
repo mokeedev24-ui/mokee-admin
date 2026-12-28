@@ -25,7 +25,8 @@ async function init(env){if(ready)return;
  env.DB.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)'),
  env.DB.prepare('CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY,cid TEXT,uid TEXT,tz TEXT,last TEXT,created INTEGER)'),
  env.DB.prepare('CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,ts INTEGER,act TEXT,cid TEXT,cname TEXT,info TEXT)'),
- env.DB.prepare('CREATE TABLE IF NOT EXISTS announces(id TEXT PRIMARY KEY,ts INTEGER,title TEXT,body TEXT,exp INTEGER)')]);
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS announces(id TEXT PRIMARY KEY,ts INTEGER,title TEXT,body TEXT,exp INTEGER)'),
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS shares(tok TEXT PRIMARY KEY,cid TEXT,did TEXT,data TEXT,sg TEXT,sgn TEXT,sgt INTEGER,created INTEGER)')]);
  for(const q of ["ALTER TABLE companies ADD COLUMN status TEXT DEFAULT 'active'","ALTER TABLE companies ADD COLUMN prof TEXT","ALTER TABLE companies ADD COLUMN reason TEXT","ALTER TABLE companies ADD COLUMN decided INTEGER","ALTER TABLE companies ADD COLUMN plan TEXT","ALTER TABLE companies ADD COLUMN exp INTEGER","ALTER TABLE companies ADD COLUMN act INTEGER","ALTER TABLE users ADD COLUMN last INTEGER"]){try{await env.DB.prepare(q).run()}catch(e){}}
  try{const m=await env.DB.prepare("SELECT v FROM kv WHERE k='mig_trial'").first();if(!m){await env.DB.prepare("UPDATE companies SET plan='essai',exp=? WHERE COALESCE(status,'active')='active' AND plan IS NULL AND exp IS NULL").bind(Date.now()+30*864e5).run();await env.DB.prepare("INSERT INTO kv(k,v) VALUES('mig_trial','1')").run()}}catch(e){}
  ready=true}
@@ -125,7 +126,19 @@ if(req.method==='GET'&&p==='/pricing')return J(await getTar(env));
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();const c=u?await env.DB.prepare('SELECT rec FROM companies WHERE id=?').bind(u.cid).first():null;
   if(!u||u.role!=='admin'||!c||c.rec!==await sha(String(b.recovery||'').trim().toUpperCase())){await failed(env,k);return ERR('Code de récupération incorrect.',401)}
   const salt=rnd(12);await env.DB.prepare('UPDATE users SET salt=?,hash=? WHERE id=?').bind(salt,await sha(salt+':'+b.pw),u.id).run();await env.DB.prepare('DELETE FROM sessions WHERE uid=?').bind(u.id).run();return J({ok:true})}
+
+ /* ---- page publique de signature (demande journalière) : accès par lien secret ---- */
+ if(p==='/share/get'&&req.method==='POST'||p==='/share/sign'&&req.method==='POST'){const tok=String(b.tok||'');if(!/^[0-9a-f]{32}$/.test(tok))return ERR('Lien invalide',404);const k='s:'+tok;if(await tooMany(env,k))return ERR('Trop de tentatives.',429);
+  const r=await env.DB.prepare('SELECT * FROM shares WHERE tok=?').bind(tok).first();if(!r){await failed(env,k);return ERR('Lien introuvable ou expiré.',404)}
+  let doc={};try{doc=JSON.parse(r.data)}catch(e){}
+  if(p==='/share/sign'&&!r.sgt){const sg=String(b.sig||''),nm=String(b.name||'').trim().slice(0,120);if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(sg)||sg.length>300000)return ERR('Signature invalide');if(!nm)return ERR('Écrivez votre nom');
+   await env.DB.prepare('UPDATE shares SET sg=?,sgn=?,sgt=? WHERE tok=? AND sgt IS NULL').bind(sg,nm,Date.now(),tok).run();r.sg=sg;r.sgn=nm;r.sgt=Date.now()}
+  if(!r.sgt)return J({ok:true,signed:false,meta:{ent:doc.ent||'',titre:doc.titre||'',date:doc.date||'',don:doc.don||''}});
+  return J({ok:true,signed:true,doc,sg:r.sg,sgn:r.sgn,sgt:r.sgt})}
  const me=await auth(env,req);if(!me)return ERR('Session expirée. Reconnectez-vous.',401);
+ if(p==='/share/create'&&req.method==='POST'){if(!canWrite(me,'dj'))return ERR('Non autorisé',403);const d=b.doc&&typeof b.doc==='object'?b.doc:null,did=String(b.did||'');if(!d||!did||did.length>64)return ERR('Demande invalide');const s=JSON.stringify(d);if(s.length>400000)return ERR('Demande trop volumineuse');
+  const o=await env.DB.prepare('SELECT tok FROM shares WHERE cid=? AND did=?').bind(me.cid,did).first();if(o){await env.DB.prepare('UPDATE shares SET data=? WHERE tok=? AND sgt IS NULL').bind(s,o.tok).run();return J({tok:o.tok})}
+  const tok=rnd(16);await env.DB.prepare('INSERT INTO shares(tok,cid,did,data,created) VALUES(?,?,?,?,?)').bind(tok,me.cid,did,s,Date.now()).run();return J({tok})}
  if(p==='/me')return J({user:await pubOwn(me),company:{...await env.DB.prepare('SELECT id,name,plan,exp FROM companies WHERE id=?').bind(me.cid).first(),...await priceFor(env,me.cid),cat:await catOf(env,me.cid)}});
  if(p==='/announces'){const r=(await env.DB.prepare('SELECT id,ts,title,body FROM announces WHERE exp>? ORDER BY ts DESC LIMIT 5').bind(Date.now()).all()).results||[];return J({list:r})}
  if(p==='/export'){if(me.role!=='admin')return ERR('Réservé à l’administrateur de l’entreprise.',403);await logA(env,'export',me.cid,'',me.email);return J(await exportCo(env,me.cid))}

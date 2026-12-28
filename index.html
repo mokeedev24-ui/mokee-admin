@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="78"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="79"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2873,7 +2873,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 78${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 79${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3588,10 +3588,11 @@ d.don=dd;d.st=mode;d.cd=today();const dec=djDec(d),g=djGroup(d.type),ach=d.items
 const o={id:uid(),gid:g.id,type:d.type,gname:g.name,motif:d.titre,tech:'',donneur:dd,date:d.date,devis:djTot(d),recu:dec,achat:dec,apres:[],ach,d1:note,ent:d.ent,pend:true,dj:d.id};S.ops.push(o);d.opid=o.id;
 logA('Décaissement '+(mode==='complet'?'complet':'partiel')+' – '+d.titre);V.djD=null;V.djM='';save();toast('Décaissement confirmé. Rapport journalier créé : à compléter (reste et dépenses après le reste).',5000);render()}
 function djOk(id){const o=S.ops.find(x=>x.id===id);if(!o)return;o.pend=false;logA('Rapport journalier confirmé – '+o.motif);save();toast('Rapport journalier confirmé.');render()}
-function djPdf(id,sh){const d=S.dj.find(x=>x.id===id);if(!d)return;const tot=djTot(d),dc=!!d.st,hd=['N°','Besoin','Prix'],w=[28,dc?230:300,80];if(dc){hd.push('Décaissé');w.push(80)}
+function djPdf(id,sh){const d=S.dj.find(x=>x.id===id);if(!d)return;return djPdfD(d,sh)}
+function djPdfD(d,sh){const tot=djTot(d),dc=!!d.st,hd=['N°','Besoin','Prix'],w=[28,dc?230:300,80];if(dc){hd.push('Décaissé');w.push(80)}
 const rows=d.items.map((i,k)=>{const r=[String(k+1),i.n,money(n(i.p))];if(dc)r.push(i.s==='non'?'Non décaissé':money(n(i.d))+(i.s==='part'?' (partiel)':''));return r});const tr=['','TOTAL',money(tot)];if(dc)tr.push(money(djDec(d)));rows.push(tr);
 const bl=[{kv:[['Rubrique',djT(d.type)],['Titre',d.titre],['Date',fd(d.date)]].concat(d.dem?[['Demandeur',d.dem]]:[],d.don?[['Donneur d’argent',d.don]]:[])}];d.subs.forEach(s=>bl.push({p:s,b:true}));bl.push({gap:6},{t:{head:hd,w,rows}});
-const kv=[];if(d.avance)kv.push(['Déjà remis',money(n(d.avance))],['Reste à remettre',money(Math.max(0,tot-n(d.avance)))]);if(d.st)kv.push(['Statut',djSt(d)]);if(d.st==='partiel')kv.push(['Reste à décaisser',money(n(d.rest))],['Raison',d.raison||'-']);if(kv.length)bl.push({gap:4},{kv});bl.push({sig:[['Signature du demandeur',d.dem||'',d.sgd||''],['Signature du donneur',d.don||'',d.sgg||'']],rt:1});
+const kv=[];if(d.avance)kv.push(['Déjà remis',money(n(d.avance))],['Reste à remettre',money(Math.max(0,tot-n(d.avance)))]);if(d.st)kv.push(['Statut',djSt(d)]);if(d.st==='partiel')kv.push(['Reste à décaisser',money(n(d.rest))],['Raison',d.raison||'-']);if(kv.length)bl.push({gap:4},{kv});bl.push({sig:[['Signature du demandeur',d.dem||'',d.sgd||''],['Signature du donneur',d.sgn||d.don||'',d.sgg||'']],rt:1});
 const nm='Mokee-Admin_Demande_'+d.type+'_'+d.date;listPdf(sh,'DEMANDE JOURNALIÈRE',nm,()=>withEnt(d.ent,()=>docPDF('DEMANDE JOURNALIÈRE',bl,fd(d.date))),'Bonjour,\nVoici la demande journalière « '+d.titre+' » du '+fd(d.date)+' ('+money(tot)+').\nLe PDF est joint.')}
 /* rapport en attente : rouge + confirmation */
 {const _c=card0;card0=function(o){let h=_c(o);if(!o.pend)return h;return h.replace('<div class=c>','<div class=c style="border:1px solid #f0b4af;border-left:6px solid #c0261c;background:#fff5f4"><b class=blink style="color:#c0261c">Rapport à compléter</b> <small>(précisez le reste et les dépenses après le reste, puis confirmez)</small><br>').replace(/<button class=sm onclick="editOp\('([^']+)'\)">/,'<button class="sm" onclick="djOk(\'$1\')"><b>Confirmer le rapport</b></button> <button class=sm onclick="editOp(\'$1\')">')}}
@@ -3614,7 +3615,7 @@ return `<div class=c style="margin-top:8px"><b>${w==='dem'?'Signature du demande
 <div style="margin-top:6px"><button class="b ok" onclick="djSign('${d.id}','${w}')">Enregistrer la signature</button> <button class=sm onclick="V.djS=null;render()">Fermer</button></div></div>`}
 function djSign(id,w){const d=S.dj.find(x=>x.id===id);if(!d)return;const sg=padGet('dj_sx');if(!sg)return toast('Signez d’abord dans le cadre',3000);
 if(w==='dem')d.sgd=sg;else{d.sgg=sg;d.sggd=today()}d.sgts=new Date().toISOString();logA('Signature – demande journalière : '+d.titre);V.djS=null;save();toast('Signature enregistrée.');render()}
-function djLink(id){const d=S.dj.find(x=>x.id===id);if(!d)return;const url=DJ_URL+'#dj='+id,txt='Demande journalière à signer : « '+d.titre+' » du '+fd(d.date)+' ('+money(djTot(d))+'). Ouvrez ce lien avec votre compte Mokee-Admin (même entreprise) pour voir la demande et signer : '+url;
+var djLink=function djLink0(id){const d=S.dj.find(x=>x.id===id);if(!d)return;const url=DJ_URL+'#dj='+id,txt='Demande journalière à signer : « '+d.titre+' » du '+fd(d.date)+' ('+money(djTot(d))+'). Ouvrez ce lien avec votre compte Mokee-Admin (même entreprise) pour voir la demande et signer : '+url;
 if(navigator.share){navigator.share({title:'Demande journalière',text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt);toast('Lien copié. Collez-le dans WhatsApp ou un message.',4000)}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}}}
 {const _r=render;render=function(){_r.apply(this,arguments);if(V.p==='djl')document.querySelectorAll('canvas.pad').forEach(padAttach)}}
 {const _g=go;go=function(p,x){if(p!=='djl')V.djS=null;return _g(p,x)}}
@@ -3623,6 +3624,42 @@ let DJ0=null;const djHash=()=>{try{const m=/[#&]dj=([^&]+)/.exec(location.hash||
 function djOpenHash(){if(!DJ0)return true;if(!(typeof acct==='function'&&acct()))return false;const d=(S.dj||[]).find(x=>x.id===DJ0);if(!d)return false;DJ0=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}go('djl',{t:d.type,djS:{id:d.id,w:'don'}});return true}
 addEventListener('hashchange',()=>{djHash();djOpenHash()});
 {let k=0;const iv=setInterval(()=>{k++;if(!DJ0||k>120)return clearInterval(iv);try{djOpenHash()}catch(e){}},1500)}
+/* ===== V79 : page publique de signature + synchronisation de la signature du donneur ===== */
+const djDoc=d=>({ent:d.ent,titre:d.titre,date:d.date,dem:d.dem||'',don:d.don||'',subs:d.subs||[],items:(d.items||[]).map(i=>({n:i.n,p:i.p,s:i.s,d:i.d})),avance:d.avance||'',st:d.st||'',rest:d.rest||'',raison:d.raison||'',type:d.type,sgd:d.sgd||'',cur:(S.set&&S.set.cur)||'$'});
+async function djShare(id){const d=S.dj.find(x=>x.id===id);if(!d)return null;if(typeof CL==='undefined'||!CL.token){toast('Connectez-vous à votre compte pour créer un lien de signature.',4500);return null}
+try{const r=await cApi('/share/create',{did:id,doc:djDoc(d)});if(!r||!r.tok)throw 0;d.shtok=r.tok;save();return DJ_URL+'#sign='+r.tok}catch(e){toast('Impossible de créer le lien : vérifiez la connexion.',4500);return null}}
+djLink=async function(id){const d=S.dj.find(x=>x.id===id);if(!d)return;const url=await djShare(id);if(!url)return;
+const txt='Demande journalière à signer : « '+d.titre+' » du '+fd(d.date)+'. Ouvrez ce lien, signez avec le doigt, puis vous verrez la demande : '+url;
+if(navigator.share){navigator.share({title:'Demande journalière à signer',text:txt}).catch(()=>{})}else{try{await navigator.clipboard.writeText(txt);toast('Lien copié. Collez-le dans WhatsApp ou un message.',4000)}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}}}
+/* l'application de l'émetteur récupère la signature du donneur */
+let DJP=0;
+async function djPull(force){if(typeof CL==='undefined'||!CL.token)return;if(!force&&Date.now()-DJP<12000)return;DJP=Date.now();let ch=false;
+for(const d of (S.dj||[])){if(!d.shtok||d.sgg)continue;try{const r=await fetch(cUrl()+'/share/get',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tok:d.shtok})}).then(x=>x.json());if(r&&r.signed&&r.sg){d.sgg=r.sg;d.sggd=new Date(r.sgt).toISOString().slice(0,10);d.sgn=r.sgn;ch=true;toast('Le donneur « '+r.sgn+' » a signé : '+d.titre,5000)}}catch(e){}}
+if(ch){save();if(V.p==='djl')render()}}
+{const _r=render;render=function(){_r.apply(this,arguments);if(V.p==='djl')djPull()}}
+setInterval(()=>{if(V.p==='djl'||V.p==='dash')djPull()},15000);
+/* ---- page publique ---- */
+const SGN={tok:'',st:'load',meta:null,doc:null,sg:'',sgn:'',err:''};
+const signTok=()=>{const m=/[#&]sign=([0-9a-f]{32})/.exec(location.hash||'');return m?m[1]:''};
+async function sgnApi(path,body){const r=await fetch(cUrl()+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:'Réponse invalide'}));if(!r.ok)throw new Error(j.error||'Erreur');return j}
+async function sgnLoad(){SGN.tok=signTok();SGN.st='load';SGN.err='';sgnDraw();try{const j=await sgnApi('/share/get',{tok:SGN.tok});if(j.signed){SGN.st='doc';SGN.doc=j.doc;SGN.sg=j.sg;SGN.sgn=j.sgn}else{SGN.st='sign';SGN.meta=j.meta}}catch(e){SGN.st='err';SGN.err=e.message||'Lien invalide'}sgnDraw()}
+async function sgnGo(){const nm=($('#sg_nm')||{}).value.trim(),sg=padGet('sg_pad');if(!nm)return toast('Écrivez votre nom',3000);if(!sg)return toast('Signez d’abord dans le cadre avec le doigt',3500);
+try{const j=await sgnApi('/share/sign',{tok:SGN.tok,sig:sg,name:nm});SGN.st='doc';SGN.doc=j.doc;SGN.sg=j.sg;SGN.sgn=j.sgn;sgnDraw()}catch(e){toast(e.message||'Erreur',4000)}}
+function sgnDoc(){const d=SGN.doc||{};return {...d,sgg:SGN.sg,sgn:SGN.sgn,don:SGN.sgn||d.don}}
+function sgnPdf(sh){const d=sgnDoc();const k=S.set.cur;if(d.cur)S.set.cur=d.cur;try{djPdfD(d,sh)}finally{S.set.cur=k}}
+function sgnDraw(){const a=$('#app');if(!a)return;document.body.classList.add('noauth');const key=SGN.st+'|'+SGN.err;if(a.dataset.sgk===key&&a.firstElementChild&&a.firstElementChild.dataset.sign)return;a.dataset.sgk=key;
+const k=S.set.cur;if(SGN.doc&&SGN.doc.cur)S.set.cur=SGN.doc.cur;let h='';
+if(SGN.st==='load')h='<p class=mu>Chargement…</p>';
+else if(SGN.st==='err')h=`<div class=c><b>${esc(SGN.err)}</b><br><small>Demandez un nouveau lien à la personne qui vous l’a envoyé.</small></div>`;
+else if(SGN.st==='sign'){const m=SGN.meta||{};h=`<h1>Demande journalière</h1><p class=small>${esc(m.ent)}</p><div class=c><b>${esc(m.titre)}</b> <small>· ${esc(sd(m.date))}</small></div><p class=small>Pour voir la demande, signez d’abord avec le doigt dans le cadre.</p>
+<label>Votre nom</label><input id=sg_nm value="${esc(m.don||'')}"><label>Votre signature <small>(à la main, avec le doigt)</small></label>${padHtml('sg_pad')}<div style="margin-top:8px"><button class="b ok" onclick="sgnGo()">Signer et voir la demande</button></div>`}
+else{const d=sgnDoc(),tot=(d.items||[]).reduce((s,i)=>s+n(i.p),0),dc=!!d.st;h=`<h1>Demande journalière</h1><p class=small>${esc(d.ent)} · ${esc(sd(d.date))}</p><div class=c><b>${esc(d.titre)}</b>${d.dem?`<br><small>Demandeur : ${esc(d.dem)}</small>`:''}<br><small>Donneur : ${esc(d.don)}</small>${(d.subs||[]).map(x=>`<br><b>${esc(x)}</b>`).join('')}</div>
+<div class=tw><table><thead><tr><th>N°</th><th>Besoin</th><th>Prix</th>${dc?'<th>Décaissé</th>':''}</tr></thead><tbody>${(d.items||[]).map((i,q)=>`<tr><td>${q+1}</td><td class=l>${esc(i.n)}</td><td>${money(n(i.p))}</td>${dc?`<td>${i.s==='non'?'Non décaissé':money(n(i.d))}</td>`:''}</tr>`).join('')}<tr><td></td><td class=l><b>TOTAL</b></td><td><b>${money(tot)}</b></td>${dc?'<td></td>':''}</tr></tbody></table></div>
+${d.avance?`<p class=small>Déjà remis : ${money(n(d.avance))} · Reste à remettre : ${money(Math.max(0,tot-n(d.avance)))}</p>`:''}<p class=small style="color:var(--pr)"><b>Votre signature est enregistrée.</b></p>${pdfBtnsP()}`}
+S.set.cur=k;a.innerHTML=`<div data-sign=1 style="max-width:640px;margin:0 auto;padding:12px">${h}</div>`;if(SGN.st==='sign')padAttach($('#sg_pad'))}
+const pdfBtnsP=()=>`<div style="margin:6px 0"><button class=sm onclick="sgnPdf(0)">${ic('doc',14)} Télécharger en PDF</button> <button class=sm onclick="sgnPdf(2)">${ic('eye',14)} Ouvrir</button> <button class=sm onclick="sgnPdf(1)">${ic('upload',14)} Partager</button></div>`;
+{const _r=render;render=function(){if(signTok()){if(SGN.tok!==signTok())sgnLoad();else sgnDraw();return}return _r.apply(this,arguments)}}
+addEventListener('hashchange',()=>{if(signTok()){SGN.tok='';render()}});
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
