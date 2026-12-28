@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="79"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="80"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -577,6 +577,7 @@ if(b.t){const T=b.t,tw=T.w.reduce((a,c)=>a+c,0),sc=(W-2*M)/tw,cw=T.w.map(x=>x*sc
 const hd=()=>{fillR(M,y,W-2*M,20,NAVY);let x=M;T.head.forEach((h,i)=>{tx(x+4,y+13,h,8,true,[255,255,255]);x+=cw[i]});y+=20};need(50);hd();
 T.rows.forEach(r=>{const Ls=r.map((c,i)=>wrap(String(c==null?'':c),9,false,cw[i]-8));const h=Math.max(...Ls.map(l=>l.length))*11+8;if(y+h>H-M-10){np();hd()}
 let x=M;Ls.forEach((l,i)=>{boxR(x,y,cw[i],h);l.forEach((s,k)=>tx(x+4,y+12+k*11,s,9));x+=cw[i]});y+=h});y+=6}
+if(b.sig&&b.rt){need(120);y+=14;const w=Math.min(230,(W-2*M-30)/b.sig.length);b.sig.forEach((s,i)=>{const x=b.sig.length===2?(i?W-M-w:M):M+i*(w+30);tx(x,y,s[0],10,true);if(s[1])tx(x,y+13,s[1],9,false,GR);if(s[2]&&(s===SG||s===SG2))cs.push(`q 130 0 0 49 ${x} ${(H-(y+20)-49).toFixed(1)} cm /${s===SG?'Im1':'Im2'} Do Q`);cs.push(`0.6 w ${col([0,0,0])} RG ${x} ${H-(y+74)} m ${x+w} ${H-(y+74)} l S`)});y+=90;return}
 if(b.sig){need(100);y+=(IMG?56:34);const w=Math.min(230,(W-2*M-30)/b.sig.length);b.sig.forEach((s,i)=>{const x=b.rt&&b.sig.length===2?(i?W-M-w:M):M+i*(w+30);if(s[2]&&(s===SG||s===SG2))cs.push(`q 130 0 0 49 ${x} ${(H-y+2).toFixed(1)} cm /${s===SG?'Im1':'Im2'} Do Q`);cs.push(`0.6 w ${col([0,0,0])} RG ${x} ${H-y} m ${x+w} ${H-y} l S`);tx(x,y+13,s[0],10,true);{const sb=(s[1]&&pdfWho()&&s[1]===pdfWho()&&pdfRole())?s[1]+' - '+pdfRole():s[1];if(sb)tx(x,y+26,sb,9,false,GR)}});y+=40}});
 pages.push(cs);const N=pages.length;let out='%PDF-1.4\n';const offs=[];const add=b=>{offs.push(out.length);out+=`${offs.length} 0 obj\n${b}\nendobj\n`};
 add('<< /Type /Catalog /Pages 2 0 R >>');add(`<< /Type /Pages /Kids [${pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}] /Count ${N} >>`);
@@ -2873,7 +2874,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 79${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 80${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
