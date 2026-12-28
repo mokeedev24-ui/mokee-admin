@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="86"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="87"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -360,8 +360,8 @@ try{const d=await claude.use('downloads');
 if(d){await d.save({filename:file,data:u});toast('PDF téléchargé : '+file);return}}catch(e){if(e&&e.code==='declined')return;}
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download=file;document.body.appendChild(a);a.click();a.remove();toast('PDF téléchargé : '+file)}
 const W={jour:'de la journée',semaine:'de la semaine',mois:'du mois',tout:'au total'};
-function pdfAll(){printReport(inPer(),'LIBELLÉ ADMINISTRATIF – '+PER[V.per],W[V.per],'Mokee-Admin_Rapport_'+V.per)}
-function pdf1(id){printReport(S.ops.filter(o=>o.id===id),'LIBELLÉ ADMINISTRATIF – 1 OPÉRATION','de l’opération','Mokee-Admin_Operation')}
+function pdfAll(){printReport(inPer(),'LIBELLÉ ADMINISTRATIF – '+PER[V.per],W[V.per],'Rapport_'+V.per)}
+function pdf1(id){printReport(S.ops.filter(o=>o.id===id),'LIBELLÉ ADMINISTRATIF – 1 OPÉRATION','de l’opération','Operation')}
 
 function savePl(){const t=$('#p_t').value.trim();if(!t)return toast('Écrivez un titre');
 S.pl.push({id:uid(),titre:t,desc:$('#p_d').value,lieu:$('#p_l').value,date:$('#p_dt').value,lvl:$('#p_n').value,pers:$('#p_p').value,rap:$('#p_rp').value||today(),done:false});logA('Nouvelle plainte – '+t);save();V.add=false;toast('Plainte enregistrée, rappel programmé');render()}
@@ -428,12 +428,12 @@ if(d)S.tasks.push({...x,id:uid(),done:false,doneOn:undefined,date:addDays(x.date
 function hRes(){V.hq=$('#h_q').value;V.ho=$('#h_o').value;V.h1=$('#h_d1').value;V.h2=$('#h_d2').value;const q=V.hq.trim().toLowerCase();
 const L=S.ops.filter(o=>(!V.ho||o.type===V.ho)&&(!V.h1||o.date>=V.h1)&&(!V.h2||o.date<=V.h2)&&(!q||[o.motif,o.tech,o.donneur,o.gname,o.date].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
 $('#hres').innerHTML=`<p class=mu><b>${L.length}</b> résultat(s) · Achats ${mf(MS(L,o=>calc(o).achat))}</p>`+(L.map(card).join('')||'<p class=mu>Aucun résultat.</p>')}
-function repPdf(){const o=V.ro||'',p=V.rp||'jour';printReport(opsFor(o,p),'LIBELLÉ ADMINISTRATIF – '+PER[p]+(o?' – '+T[o]:''),W[p],'Mokee-Admin_Rapport_'+(o||'global')+'_'+p)}
-function bouclePdf(i){const b=S.bo[i];if(!b)return;const L=S.ops.filter(o=>b.ids.includes(o.id));printReport(L,'LIBELLÉ ADMINISTRATIF – '+PER[b.p]+(b.opt?' – '+T[b.opt]:'')+' ('+b.date+')',W[b.p],'Mokee-Admin_Bouclage_'+b.p)}
+function repPdf(){const o=V.ro||'',p=V.rp||'jour';printReport(opsFor(o,p),'LIBELLÉ ADMINISTRATIF – '+PER[p]+(o?' – '+T[o]:''),W[p],'Rapport_'+(o||'global')+'_'+p)}
+function bouclePdf(i){const b=S.bo[i];if(!b)return;const L=S.ops.filter(o=>b.ids.includes(o.id));printReport(L,'LIBELLÉ ADMINISTRATIF – '+PER[b.p]+(b.opt?' – '+T[b.opt]:'')+' ('+b.date+')',W[b.p],'Bouclage_'+b.p)}
 function exportCSV(){const rows=[['Date','Option','Chantier / Lieu','Motif','Technicien','Argent donné par','Devis','Montant reçu','Achats','Reste','Dépenses après reste','Retour','Détail après reste','Devise']];
 S.ops.forEach(o=>{const c=calc(o);rows.push([o.date,T[o.type],o.gname,o.motif,o.tech,o.donneur,o.devis,o.recu,c.achat,c.reste,c.apres,c.retour,o.apres.map(x=>x.n+' '+x.m).join(' + '),cuOf(o)])});
 const q=v=>{if(typeof v==='number')return String(v);let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-dlFile('Mokee-Admin_depenses_'+today()+'.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
+dlFile('depenses_'+today()+'.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
 function exportJSON(){S.set.lastExport=new Date().toLocaleString('fr-FR');save();dlFile('Mokee-Admin_sauvegarde_'+today()+'.json',JSON.stringify(S),'application/json');render()}
 function impFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.ops)||!Array.isArray(x.pl))throw 0;V.imp=x;render()}catch(e){toast('Fichier de sauvegarde invalide')}};r.readAsText(f)}
 function confirmImp(){if(!V.imp)return;{const ka=S.accts||[],ia=V.imp.accts||[];V.imp.accts=[...ia,...ka.filter(k=>!ia.some(i=>i.id===k.id))]}S=norm(V.imp);V.imp=null;save();applyTheme();toast('Sauvegarde restaurée');render()}
@@ -618,7 +618,7 @@ shPick();return true}
 function shPick(){const r=SH.rc[+$('#sh_r').value]||{};$('#sh_t').value=r.t||'';$('#sh_e').value=r.m||'';shUp()}
 function shUp(){const t=waNum($('#sh_t').value),e=$('#sh_e').value.trim(),x=$('#sh_x').value;
 $('#sh_wa').href='https://wa.me/'+t+'?text='+encodeURIComponent(x);
-$('#sh_ml').href='mailto:'+encodeURIComponent(e).replace(/%40/g,'@')+'?subject='+encodeURIComponent('Mokee-Admin – '+SH.sp.title)+'&body='+encodeURIComponent(x);
+$('#sh_ml').href='mailto:'+encodeURIComponent(e).replace(/%40/g,'@')+'?subject='+encodeURIComponent(''+SH.sp.title)+'&body='+encodeURIComponent(x);
 if($('#sh_r').value==String(SH.rc.length-1)){S.set.shtel=$('#sh_t').value;S.set.shmail=e;save()}}
 function shClose(){const m=$('#shm');if(m)m.remove()}
 async function shSys(){try{await navigator.share({files:[SH.f],title:SH.sp.title,text:$('#sh_x').value});logA('PDF partagé – '+SH.sp.title);toast('Partage lancé')}catch(e){if(e&&e.name==='AbortError')return;$('#sh_s').innerHTML='<b>Partage direct indisponible sur cet appareil.</b> Utilisez WhatsApp ou E-mail ci-dessous : le PDF est enregistré pour être joint.'}}
@@ -630,8 +630,8 @@ const sg='';
 const tt=cuList(L).map(cc=>{const t=totOf(L.filter(o=>cuOf(o)===cc));return 'TOTAL achats ('+cc+') : '+money(t.A,cc)+'\nMONTANT TOTAL RETOUR ('+cc+') : '+money(t.Rt,cc)}).join('\n');
 return 'Bonjour'+(S.prof.chef?' '+S.prof.chef:'')+',\nVoici le '+title.toLowerCase()+' du '+fd(today())+'.\n\n'+rows+'\n\n'+tt+'\n\nLe rapport PDF est joint.'+sg}
 function shareOps(L,title,w,name){if(!L.length)return toast('Aucune opération à partager');sharePDF({title,name,text:opsText(L,title),build:()=>buildPDF(L,title,w)})}
-function shareAll(){shareOps(inPer(),'LIBELLÉ ADMINISTRATIF – '+PER[V.per],W[V.per],'Mokee-Admin_Rapport_'+V.per)}
-function share1(id){const o=S.ops.find(x=>x.id===id);if(o)shareOps([o],'LIBELLÉ ADMINISTRATIF – 1 OPÉRATION','de l’opération','Mokee-Admin_Operation')}
+function shareAll(){shareOps(inPer(),'LIBELLÉ ADMINISTRATIF – '+PER[V.per],W[V.per],'Rapport_'+V.per)}
+function share1(id){const o=S.ops.find(x=>x.id===id);if(o)shareOps([o],'LIBELLÉ ADMINISTRATIF – 1 OPÉRATION','de l’opération','Operation')}
 const addShare=h=>h.replace(/(<button class=sm onclick="pdf1\('([^']+)'\)">[\s\S]*?PDF<\/button>)/g,`$1 <button class=sm onclick="share1('$2')">${ic('upload',13)} Partager</button>`);
 
 /* ===== V7 B : photos, devis, budget, validation, fournisseur ===== */
@@ -752,11 +752,11 @@ function impayes(sh){const m=V.lm||today().slice(0,7),L=lb(m).filter(b=>paidB(b,
 if(!L.length)return toast('Aucun impayé pour '+mLbl(m));
 const bl=[{h:'Loyers impayés – '+mLbl(m)},{t:{head:['N°','Bien','Occupant','Description','Dû','Payé','Reste'],w:[24,100,90,96,70,70,70],rows:L.map((b,i)=>[String(i+1),b.nom,b.occ||'-','Loyer de '+mLbl(m),moo(b,dueB(b)),moo(b,paidB(b,m)),moo(b,dueB(b)-paidB(b,m))])}},{gap:10},{p:'TOTAL des impayés : '+mf(MS(L,b=>dueB(b)-paidB(b,m))),b:1},{sig:[['Gestionnaire',pdfWho()],['Chef','']]}];
 const build=()=>docPDF('LOYERS IMPAYÉS',bl,'Date : '+fd(today()));
-if(sh)return sharePDF({title:'Loyers impayés – '+mLbl(m),name:'Mokee-Admin_Impayes_'+m,build,text:'Bonjour'+(S.prof.chef?' '+S.prof.chef:'')+',\nVoici la liste des loyers impayés de '+mLbl(m)+' ('+L.length+' bien(s)) : total '+mf(MS(L,b=>dueB(b)-paidB(b,m)))+'.\nLe PDF est joint.'+''});
-saveBytes('Mokee-Admin_Impayes_'+m+'.pdf',build()).then(ok=>ok&&toast('PDF téléchargé'))}
+if(sh)return sharePDF({title:'Loyers impayés – '+mLbl(m),name:'Impayes_'+m,build,text:'Bonjour'+(S.prof.chef?' '+S.prof.chef:'')+',\nVoici la liste des loyers impayés de '+mLbl(m)+' ('+L.length+' bien(s)) : total '+mf(MS(L,b=>dueB(b)-paidB(b,m)))+'.\nLe PDF est joint.'+''});
+saveBytes('Impayes_'+m+'.pdf',build()).then(ok=>ok&&toast('PDF téléchargé'))}
 function quitt(id,sh){const b=S.biens.find(x=>x.id===id);if(!b)return;const m=V.lm||today().slice(0,7),p=paidB(b,m),d=dueB(b),ps=S.pay.filter(x=>x.bid===id&&x.mois===m);
 const bl=[{h:'Quittance de loyer – '+mLbl(m)},{kv:[['Bien',b.nom],['Adresse',b.adr],['Propriétaire',b.prop],['Locataire / occupant',b.occ],['Loyer mensuel',moo(b,b.loyer)],['Charges mensuelles',moo(b,b.charges)],['Total dû',moo(b,d)],['Total reçu',moo(b,p)],['Reste à payer',moo(b,Math.max(0,d-p))]]},{gap:6},{h:'Paiements reçus'},{t:{head:['Date','Montant'],w:[200,100],rows:ps.map(x=>[x.date,moo(b,x.m)])}},{gap:8},{p:'Je soussigné(e) '+(pdfWho()||'le gestionnaire')+' reconnais avoir reçu la somme de '+moo(b,p)+' au titre du loyer et des charges de '+mLbl(m)+' pour le bien désigné ci-dessus'+(p>=d?', et lui en donne quittance.':'. Ce paiement est partiel.')},{sig:[['Le gestionnaire',pdfWho()],['Le locataire',b.occ]]}];
-const build=()=>docPDF('QUITTANCE DE LOYER',bl,'Date : '+fd(today())),nm='Mokee-Admin_Quittance_'+b.nom.replace(/\W+/g,'_')+'_'+m;
+const build=()=>docPDF('QUITTANCE DE LOYER',bl,'Date : '+fd(today())),nm='Quittance_'+b.nom.replace(/\W+/g,'_')+'_'+m;
 if(sh)return sharePDF({title:'Quittance '+b.nom+' – '+mLbl(m),name:nm,build,text:'Bonjour'+(b.occ?' '+b.occ:'')+',\nVoici la quittance de loyer de '+mLbl(m)+' pour '+b.nom+' (montant reçu : '+moo(b,p)+').\nLe PDF est joint.'+''});
 saveBytes(nm+'.pdf',build()).then(ok=>ok&&toast('Quittance téléchargée'))}
 {const _n=notifs;notifs=function(){const L=_n(),t=today(),cm=t.slice(0,7);[addM(cm,-1),cm].forEach(m=>{lb(m).forEach(b=>{const r=dueB(b)-paidB(b,m);if(r>0&&t>echB(b,m))L.push({k:'loy',g:'now',lv:m<cm?'high':'med',t:'Loyer impayé – '+b.nom,s:mLbl(m)+' · reste '+money(r,cuOf(b))+(b.occ?' · '+b.occ:''),f:"go('loy',{lm:'"+m+"'})"})})});return L}}
@@ -780,7 +780,7 @@ const bl=[{h:'État des lieux – '+x.type},{kv:[['Bien',b.nom],['Adresse',b.adr
 {t:ent?{head:['Élément','Entrée ('+ent.date+')','Sortie','Observations'],w:[150,80,80,200],rows}:{head:['Élément','État','Observations'],w:[170,80,260],rows}},{gap:8}];
 if(x.note)bl.push({p:'Remarques : '+x.note});bl.push({sig:[['Le gestionnaire',pdfWho()],['L’occupant',x.occ||b.occ]]});
 return docPDF('ÉTAT DES LIEUX – '+x.type.toUpperCase(),bl,b.nom)}
-function edlPdf(id,sh){const x=S.edl.find(e=>e.id===id);if(!x)return;const b=S.biens.find(y=>y.id===x.bid)||{nom:'bien'},nm='Mokee-Admin_EtatDesLieux_'+x.type+'_'+b.nom.replace(/\W+/g,'_');
+function edlPdf(id,sh){const x=S.edl.find(e=>e.id===id);if(!x)return;const b=S.biens.find(y=>y.id===x.bid)||{nom:'bien'},nm='EtatDesLieux_'+x.type+'_'+b.nom.replace(/\W+/g,'_');
 if(sh)return sharePDF({title:'État des lieux '+x.type.toLowerCase()+' – '+b.nom,name:nm,build:()=>edlBuild(x),text:'Bonjour,\nVoici l’état des lieux ('+x.type.toLowerCase()+') de '+b.nom+' du '+x.date+'.\nLe PDF est joint.'+''});
 saveBytes(nm+'_'+x.date+'.pdf',edlBuild(x)).then(ok=>ok&&toast('PDF téléchargé'))}
 VIEWS.edl=function(){const f=V.ef;
@@ -850,8 +850,8 @@ return sec}
 const _set=VIEWS.set;VIEWS.set=function(){setTimeout(async()=>{const b=$('#bio_b');if(b&&await bioAvail())b.style.display=''},0);return _set().replace('<div class=sec><h3>Zone sensible</h3>',setExtra()+'<div class=sec><h3>Zone sensible</h3>').replace('version 2.0','version 3.0')};
 const _chrome=chrome;chrome=function(){_chrome();const m=me();if(m){const s=$('#dr .dh small');if(s)s.textContent=m.nom+' · '+m.role}};
 /* Rapports et bouclages : partage */
-repPdf=function(sh){const o=V.ro||'',p=V.rp||'jour',L=opsFor(o,p),t='LIBELLÉ ADMINISTRATIF – '+PER[p]+(o?' – '+T[o]:''),nm='Mokee-Admin_Rapport_'+(o||'global')+'_'+p;sh?shareOps(L,t,W[p],nm):printReport(L,t,W[p],nm)};
-bouclePdf=function(i,sh){const b=S.bo[i];if(!b)return;const L=S.ops.filter(o=>b.ids.includes(o.id)),t='LIBELLÉ ADMINISTRATIF – '+PER[b.p]+(b.opt?' – '+T[b.opt]:'')+' ('+b.date+')',nm='Mokee-Admin_Bouclage_'+b.p;sh?shareOps(L,t,W[b.p],nm):printReport(L,t,W[b.p],nm)};
+repPdf=function(sh){const o=V.ro||'',p=V.rp||'jour',L=opsFor(o,p),t='LIBELLÉ ADMINISTRATIF – '+PER[p]+(o?' – '+T[o]:''),nm='Rapport_'+(o||'global')+'_'+p;sh?shareOps(L,t,W[p],nm):printReport(L,t,W[p],nm)};
+bouclePdf=function(i,sh){const b=S.bo[i];if(!b)return;const L=S.ops.filter(o=>b.ids.includes(o.id)),t='LIBELLÉ ADMINISTRATIF – '+PER[b.p]+(b.opt?' – '+T[b.opt]:'')+' ('+b.date+')',nm='Bouclage_'+b.p;sh?shareOps(L,t,W[b.p],nm):printReport(L,t,W[b.p],nm)};
 {const _r=VIEWS.rap;VIEWS.rap=function(){return _r().replace('Télécharger le PDF</button>','Télécharger le PDF</button> <button class=b onclick="repPdf(1)">'+ic('upload',16)+' Partager via WhatsApp</button>').replace(/(<button class=sm onclick="bouclePdf\((\d+)\)">[\s\S]*?PDF<\/button>)/g,`$1 <button class=sm onclick="bouclePdf($2,1)">${ic('upload',13)} Partager</button>`)}}
 if(S.set.pin)lockShow();
 
@@ -886,7 +886,7 @@ function closePlan(){const p=getPlan(V.pd||tom());if(!p)return;if(!SGd)return to
 const d=$('#sgc').toDataURL('image/jpeg',.85);p.sig=d;p.closed=new Date().toISOString();p.by='';S.set.sig=d;logA('Planification bouclée et signée – '+p.date+' (coût total '+mf(pMS(p))+')');save();$('#sgm').remove();toast('Planification bouclée. Vous pouvez télécharger le PDF.');render()}
 function planBuild(p){const bl=[{kv:[['Date planifiée',fd(p.date)],['Nombre de tâches',String(p.items.length)]]},{h:'Tâches planifiées'},{t:{head:['N°','Tâche','Prix'],w:[40,330,120],rows:p.items.map((x,i)=>[String(i+1),x.t,moo(x,x.p)])}},{gap:8},{p:'COÛT TOTAL : '+mf(pMS(p)),b:1},{sig:[['Signature',pdfRole(),p.sig||null]]}];
 if(!p.sig)bl[bl.length-1]={sig:[['Signature',pdfRole()]]};return docPDF('PLANNING DES TÂCHES',bl,'Date : '+fd(today()))}
-function planPdf(d,sh){const p=getPlan(d);if(!p)return;const nm='Mokee-Admin_Planning_'+p.date;
+function planPdf(d,sh){const p=getPlan(d);if(!p)return;const nm='Planning_'+p.date;
 if(sh)return sharePDF({title:'Planning du '+p.date,name:nm,build:()=>planBuild(p),text:'Bonjour'+(S.prof.chef?' '+S.prof.chef:'')+',\nVoici la planification du '+fd(p.date)+' : '+p.items.length+' tâche(s), coût total '+mf(pMS(p))+'.\nLe PDF signé est joint.'+''});
 saveBytes(nm+'.pdf',planBuild(p)).then(ok=>ok&&toast('PDF téléchargé : '+nm+'.pdf'))}
 /* Télécharger l'application */
@@ -1040,7 +1040,7 @@ const rows=d.items.map((x,i)=>[String(i+1),x.d,x.u,String(x.q),moo(d,x.p),moo(d,
 rows.push(['','SOUS-TOTAL','','','',moo(d,c.sub),'']);if(n(d.rem))rows.push(['','Remise '+d.rem+' %','','','','- '+moo(d,c.rem),'']);if(n(d.tva))rows.push(['','TVA '+d.tva+' %','','','',moo(d,c.tva),'']);rows.push(['','TOTAL À PAYER','','','',moo(d,c.ttc),'']);
 const bl=[{h:d.titre},{kv:[['N° du devis',d.num],['Date',fd(d.date)],['Valable jusqu’au',fd(ymd(ex))],['Client / destinataire',d.client],['Chantier / lieu',d.lieu],['Établi par',d.par||'']]},{gap:6},{t:{head:['N°','Matériel / Description','Unité','Qté','Prix unitaire','Prix total','Observations'],w:[26,150,38,34,64,66,110],rows}},{gap:10}];
 if(d.cond)bl.push({p:'Conditions : '+d.cond});bl.push({sig:[['Établi par',d.par||''],['Bon pour accord (client)',d.client]]});return docPDF('DEVIS',bl,'')}
-function dvPdf(id,sh){const d=S.dv.find(x=>x.id===id);if(!d)return;const nm='Mokee-Admin_Devis_'+String(d.num).replace(/\W+/g,'_');
+function dvPdf(id,sh){const d=S.dv.find(x=>x.id===id);if(!d)return;const nm='Devis_'+String(d.num).replace(/\W+/g,'_');
 if(sh)return sharePDF({title:d.titre,name:nm,build:()=>dvBuild(d),text:'Bonjour,\nVoici le devis « '+d.titre+' » ('+d.num+') du '+dLong(d.date)+', d’un montant total de '+moo(d,dvTot(d).ttc)+'.\nLe PDF est joint.'+''});
 saveBytes(nm+'.pdf',dvBuild(d)).then(ok=>ok&&toast('PDF téléchargé : '+nm+'.pdf'))}
 {const _h=VIEWS.home;VIEWS.home=function(){return _h().replace('<button class="t wide" onclick="go(\'pl\')">',tile("go('dvl')",ic('doc',34),'Devis','wide')+'<button class="t wide" onclick="go(\'pl\')">')}}
@@ -1085,7 +1085,7 @@ function caiDel(id){if(V.arm!==id){V.arm=id;return render()}S.cais=S.cais.filter
 function caiRows(c,p){const s=caiStart(p),all=[...c.items].sort((a,b)=>a.date.localeCompare(b.date)),prev=rd2(all.filter(x=>s&&x.date<s).reduce((t,x)=>t+(x.t==='out'?-1:1)*n(x.m),0)),L=all.filter(x=>!s||x.date>=s);let run=prev,i=0,o=0;
 const rows=L.map(x=>{const v=n(x.m);if(x.t==='out'){o+=v;run-=v}else{i+=v;run+=v}return[fd(x.date),x.motif,x.t==='out'?'':money(v),x.t==='out'?money(v):'',money(rd2(run))]});return{rows,prev,i:rd2(i),o:rd2(o),end:rd2(run),s}}
 function caiBuild(c,p){const r=caiRows(c,p);const bl=[{h:'Caisse : '+c.nom},{kv:[['Période',CP[p][0]+(r.s?' (depuis le '+fd(r.s)+')':'')],['Date d’édition',fd(today())],['Solde antérieur',money(r.prev)],['Total des entrées',money(r.i)],['Total des sorties',money(r.o)],['SOLDE À RÉCUPÉRER',money(r.end)]]},{gap:6},{t:{head:['Date','Motif','Entrée','Sortie','Solde'],w:[70,200,70,70,70],rows:r.rows.length?r.rows:[['','Aucun mouvement sur cette période','','','']]}},{gap:8},{p:'SOLDE DE LA CAISSE : '+money(r.end),b:1},{sig:[['Signature',pdfWho()]]}];return docPDF('RAPPORT DE CAISSE',bl,'')}
-function caiPdf(id,sh){const c=S.cais.find(x=>x.id===id);if(!c)return;const p=V.cp||'mois',nm='Mokee-Admin_Caisse_'+c.nom.replace(/\W+/g,'_')+'_'+p;
+function caiPdf(id,sh){const c=S.cais.find(x=>x.id===id);if(!c)return;const p=V.cp||'mois',nm='Caisse_'+c.nom.replace(/\W+/g,'_')+'_'+p;
 if(sh){const r=caiRows(c,p);return sharePDF({title:'Rapport de caisse – '+c.nom,name:nm,build:()=>caiBuild(c,p),text:'Bonjour,\nVoici le rapport de la caisse « '+c.nom+' » ('+CP[p][0].toLowerCase()+') : entrées '+money(r.i)+', sorties '+money(r.o)+', solde '+money(r.end)+'.\nLe PDF est joint.'+''})}
 saveBytes(nm+'.pdf',caiBuild(c,p)).then(ok=>ok&&toast('PDF téléchargé : '+nm+'.pdf'))}
 function prtHTML(h){try{const e=$('#print');e.innerHTML=h;setTimeout(()=>{try{window.print()}catch(x){toast('Impression indisponible ici : téléchargez le PDF puis imprimez-le')}},50)}catch(x){toast('Impression indisponible ici : téléchargez le PDF')}}
@@ -1156,7 +1156,7 @@ sc.raw=a>=0&&b>a?txt.slice(a+19,b).trim():'';sc.letter=(b>=0?txt.slice(b+12):txt
 if(!sc.letter)throw {code:'vide'};logA('Saisie Scannage – '+sc.type);toast('Lettre créée. Relisez et corrigez avant de télécharger.',4500)}
 catch(e){const c=e&&e.code;toast(c==='not_granted'?'Autorisation refusée : la lecture n’a pas été lancée':c==='rate_limited'?'Trop de demandes : patientez un instant':'Lecture impossible. Essayez une photo plus nette et bien éclairée.',5000)}
 sc.busy=false;render()}
-const scName=()=>'Mokee-Admin_'+String(V.sc.type||'Lettre').replace(/[^\w]+/g,'_');
+const scName=()=>''+String(V.sc.type||'Lettre').replace(/[^\w]+/g,'_');
 function scPdf(){scKeep();const t=V.sc.letter;if(!t.trim())return;saveBytes(scName()+'.pdf',letterPDF(t)).then(ok=>ok&&toast('PDF téléchargé'))}
 function scDocx(){scKeep();const t=V.sc.letter;if(!t.trim())return;saveBytes(scName()+'.docx',docxBuild(t,V.sc.type),'application/vnd.openxmlformats-officedocument.wordprocessingml.document').then(ok=>ok&&toast('Fichier Word téléchargé'))}
 function scPrint(){scKeep();const t=V.sc.letter;if(!t.trim())return;prtHTML('<div style="font-family:Georgia,serif;font-size:13px;line-height:1.5;white-space:pre-wrap">'+esc(t)+'</div>')}
@@ -1176,7 +1176,7 @@ const PL=S.plans.filter(p=>inR(p.date));R.push({n:'Planning',ic:'cal',c:PL.lengt
 const dsList=()=>{const q=(V.dq||'').toLowerCase();return dsRows().filter(r=>!q||(r.n+' '+r.c).toLowerCase().includes(q)).map(r=>`<div class=lr role=button onclick="${r.go}"><i>${ic(r.ic,22)}</i><div><b>${esc(r.n)}</b><small>${esc(r.c)}${r.d?' · dernière : '+esc(fd(r.d)):''}</small></div><div class=lv>${esc(r.v)}</div><span class=cv>${ic('chev',18)}</span></div>`).join('')||'<p class=mu>Aucun résultat.</p>'};
 function dsFind(v){V.dq=v;const e=$('#ds_l');if(e)e.innerHTML=dsList()}
 const dsOps=()=>{const f=V.dsf||'',t=V.dst||'';return S.ops.filter(o=>(!f||o.date>=f)&&(!t||o.date<=t))};
-function dsPdf(sh){const L=dsOps();if(!L.length)return toast('Aucune opération sur cette période');(sh?shareOps:printReport)(L,'Rapport général','au total','Mokee-Admin_Tableau_de_bord')}
+function dsPdf(sh){const L=dsOps();if(!L.length)return toast('Aucune opération sur cette période');(sh?shareOps:printReport)(L,'Rapport général','au total','Tableau_de_bord')}
 function dsPrint(){const R=dsRows();prtHTML(`<h1>Tableau de bord</h1><p>Édité le ${esc(fd(today()))}${V.dsf||V.dst?' · période '+esc(V.dsf||'…')+' au '+esc(V.dst||'…'):''}</p><table border=1 cellpadding=4><thead><tr><th>Point</th><th>Détail</th><th>Total</th><th>Dernière date</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.c)}</td><td>${esc(r.v)}</td><td>${esc(r.d?fd(r.d):'-')}</td></tr>`).join('')}</tbody></table>`)}
 VIEWS.dsel=function(){const t=today(),ws=wkStart(),ms=t.slice(0,8)+'01',g=dsOps();
 const sm=(a)=>{const L=S.ops.filter(o=>o.date>=a);return `<b>${mf(MS(L,o=>calc(o).achat))}</b><small>${L.length} opération(s)</small>`};
@@ -1354,7 +1354,7 @@ return{rows,prev,i,o,end:{...run},s}}
 function caiBuild(c,p){const r=caiRows(c,p);const kv=[['Période',CP[p][0]+(r.s?' (depuis le '+fd(r.s)+')':'')],['Date d’édition',fd(today())]];
 CUS.forEach(k=>{kv.push(['Solde antérieur '+k,money(r.prev[k],k)],['Total des entrées '+k,money(r.i[k],k)],['Total des sorties '+k,money(r.o[k],k)],['SOLDE À RÉCUPÉRER '+k,money(r.end[k],k)])});
 const bl=[{h:'Caisse : '+c.nom},{kv},{gap:6},{t:{head:['N°','Date','Motif / Description','Entrée','Sortie','Cumul du jour'],w:[26,60,140,80,80,84],rows:r.rows.length?r.rows.map((x,i)=>[String(i+1),...x]):[['','','Aucun mouvement sur cette période','','','']]}},{gap:8},{p:'SOLDE DE LA CAISSE : '+CUS.map(k=>money(r.end[k],k)).join('  +  '),b:1},{sig:[['Signature',pdfWho()]]}];return docPDF('RAPPORT DE CAISSE',bl,'')}
-function caiPdf(id,sh){const c=S.cais.find(x=>x.id===id);if(!c)return;const p=V.cp||'mois',nm='Mokee-Admin_Caisse_'+c.nom.replace(/\W+/g,'_')+'_'+p;
+function caiPdf(id,sh){const c=S.cais.find(x=>x.id===id);if(!c)return;const p=V.cp||'mois',nm='Caisse_'+c.nom.replace(/\W+/g,'_')+'_'+p;
 if(sh){const r=caiRows(c,p);return sharePDF({title:'Rapport de caisse – '+c.nom,name:nm,build:()=>caiBuild(c,p),text:'Bonjour,\nVoici le rapport de la caisse « '+c.nom+' » ('+CP[p][0].toLowerCase()+') :\n'+CUS.map(k=>k+' : entrées '+money(r.i[k],k)+', sorties '+money(r.o[k],k)+', solde '+money(r.end[k],k)).join('\n')+'\nLe PDF est joint.'+''})}
 saveBytes(nm+'.pdf',caiBuild(c,p)).then(ok=>ok&&toast('PDF téléchargé : '+nm+'.pdf'))}
 function caiPrint(id){const c=S.cais.find(x=>x.id===id);if(!c)return;const p=V.cp||'mois',r=caiRows(c,p);
@@ -1428,10 +1428,10 @@ const arDesc=e=>{const x=(e.det||[]).find(y=>/description/i.test(y[0]));return x
 function arRowsOut(){return arList().map((e,i)=>[i+1,e.d,e.ty,e.nom,e.motif,arDesc(e),e.sg==='+'?'Entrée':e.sg==='-'?'Sortie':'',e.m==null?'':e.m,e.cu,e.by,e.del?'Supprimée':'Actif'])}
 function arCsv(){const rows=[['N°','Date','Type','Nom (caisse / chantier / bien)','Motif','Description','Sens','Montant','Devise','Utilisateur','Statut'],...arRowsOut()];
 const q=v=>{if(typeof v==='number')return String(v);let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-dlFile('Mokee-Admin_Archive_'+today()+'.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
+dlFile('Archive_'+today()+'.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
 function arPdf(sh){const L=arList();if(!L.length)return toast('Aucun enregistrement à exporter');const rows=L.slice(0,400).map((e,i)=>[String(i+1),fd(e.d),e.ty,(e.nom?e.nom+' – ':'')+e.motif+(arDesc(e)?' – '+arDesc(e):''),arAmt(e),e.del?'Supprimée':'']);
 const bl=[{kv:[['Édité le',fd(today())],['Nombre d’enregistrements',String(L.length)]]},{gap:6},{t:{head:['N°','Date','Type','Nom / Motif / Description','Montant','Statut'],w:[26,64,54,176,90,60],rows}}];
-const nm='Mokee-Admin_Archive_'+today(),build=()=>docPDF('ARCHIVE DES OPÉRATIONS',bl,'');
+const nm='Archive_'+today(),build=()=>docPDF('ARCHIVE DES OPÉRATIONS',bl,'');
 if(sh)return sharePDF({title:'Archive des opérations',name:nm,build,text:'Bonjour,\nVoici l’archive des opérations ('+L.length+' enregistrement(s)).\nLe PDF est joint.'+''});
 saveBytes(nm+'.pdf',build()).then(ok=>ok&&toast('PDF téléchargé : '+nm+'.pdf'))}
 VIEWS.arch=function(){const ty=[...new Set(['Chantier','Maintenance','Urgence','Caisse','Devis','Loyer','Planning','Plainte','État des lieux',...S.arc.map(e=>e.ty)])];
@@ -1457,7 +1457,7 @@ function caiRecu(cid,iid,sh){const c=S.cais.find(x=>x.id===cid);if(!c)return;con
 let run=0,dayR=0;[...c.items].sort((a,b)=>a.date.localeCompare(b.date)).some(y=>{if(cuOf(y)===k){const sg=(y.t==='out'?-1:1)*n(y.m);run=rd2(run+sg);if(y.date===x.date)dayR=rd2(dayR+sg)}return y===x});
 const num='REC-'+String(x.date).replace(/-/g,'')+'-'+String(iid).slice(-4).toUpperCase(),who=pdfWho();
 const bl=[{h:(out?'Reçu de retrait – ':'Reçu de versement – ')+c.nom},{kv:[['N° du reçu',num],['Date',fd(x.date)],['Caisse',c.nom],['Opération',out?'Retrait (argent récupéré)':'Versement (argent encaissé)'],['Motif',x.motif],['Montant',money(x.m,k)],['Devise',k],['Cumul du jour (en '+k+')',money(dayR,k)],['Solde de la caisse après (en '+k+')',money(run,k)],...(who?[['Enregistré par',who]]:[])]},{gap:10},{p:(out?'Montant récupéré : ':'Montant encaissé : ')+money(x.m,k),b:1},{sig:[[out?'Signature de celui qui récupère':'Signature du caissier',who]]}];
-const build=()=>docPDF(out?'REÇU DE RETRAIT':'REÇU DE CAISSE',bl,''),nm='Mokee-Admin_Recu_'+num;
+const build=()=>docPDF(out?'REÇU DE RETRAIT':'REÇU DE CAISSE',bl,''),nm='Recu_'+num;
 if(sh)return sharePDF({title:'Reçu '+num+' – '+c.nom,name:nm,build,text:'Bonjour,\nVoici le reçu '+num+' de la caisse « '+c.nom+' » : '+(out?'retrait':'versement')+' de '+money(x.m,k)+'.\nLe PDF est joint.'+''});
 saveBytes(nm+'.pdf',build()).then(ok=>ok&&toast('Reçu téléchargé : '+nm+'.pdf'))}
 /* Archive : accès par rôle + Excel */
@@ -1473,7 +1473,7 @@ return zipStore([['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlf
 ['xl/workbook.xml',X+`<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xe(sheet||'Feuille1')}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
 ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
 ['xl/styles.xml',st],['xl/worksheets/sheet1.xml',sh]])}
-function arXlsx(){const rows=arRowsOut();if(!rows.length)return toast('Aucun enregistrement à exporter');const nm='Mokee-Admin_Archive_'+today()+'.xlsx';
+function arXlsx(){const rows=arRowsOut();if(!rows.length)return toast('Aucun enregistrement à exporter');const nm='Archive_'+today()+'.xlsx';
 saveBytes(nm,xlsxBuild(['N°','Date','Type','Nom (caisse / chantier / bien)','Motif','Description','Sens','Montant','Devise','Utilisateur','Statut'],rows,'Archive'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').then(ok=>ok&&toast('Fichier Excel téléchargé'))}
 /* sauvegarde chiffrée */
 const b64e=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -1723,7 +1723,7 @@ const gdL=()=>{const c=GD[V.kd];return c?c.items().filter(x=>perOk(c.dt(x),V.per
 function gdBoucler(p){const c=GD[V.kd];V.per=p;const e={p,date:today(),opt:V.kd,dg:V.dg,ids:gdL().map(x=>x.id)},i=S.bo.findIndex(b=>b.p===p&&b.date===e.date&&(b.opt||'')===e.opt&&(b.dg||'')===e.dg);if(i>=0)S.bo[i]=e;else S.bo.push(e);logA('Bouclage '+({jour:'de la journée',semaine:'de la semaine',mois:'du mois'}[p])+' – '+c.t);save();V.done=p;render()}
 function gdPdf(sh){const c=GD[V.kd],L=gdL(),nm=c.nm(V.dg);if(!L.length)return toast('Aucun élément sur cette période');
 const bl=[{kv:[['Dossier',c.t+' : '+nm],['Période',PER[V.per]||''],['Édité le',fd(today())],['Nombre',String(L.length)],...c.tot(L)]},{gap:6},{t:{head:c.head,w:c.w,rows:L.map((x,i)=>c.row(x,i))}}];
-const fn='Mokee-Admin_'+c.t+'_'+nm.replace(/[^\w]+/g,'_').slice(0,30),build=()=>docPDF((c.t+' – '+nm).toUpperCase(),bl,'');
+const fn=''+c.t+'_'+nm.replace(/[^\w]+/g,'_').slice(0,30),build=()=>docPDF((c.t+' – '+nm).toUpperCase(),bl,'');
 if(sh)return sharePDF({title:c.t+' – '+nm,name:fn,build,text:'Bonjour,\nVoici le tableau de bord « '+nm+' » ('+L.length+' élément(s)).\nLe PDF est joint.'+''});
 saveBytes(fn+'.pdf',build()).then(ok=>ok&&toast('PDF téléchargé : '+fn+'.pdf'))}
 VIEWS.dos=function(){const c=GD[V.kd];if(!c)return VIEWS.dsel();const L=gdL(),nm=c.nm(V.dg),per=[['jour','Jour'],['semaine','Semaine'],['mois','Mois'],['tout','Tout']].map(([k,l])=>`<button class="sm ${V.per===k?'on':''}" onclick="V.per='${k}';V.done=null;render()">${l}</button>`).join('');
@@ -1779,7 +1779,7 @@ function shMsg(){const g=shG(),sp=SH.sp,hi='Bonjour'+(g?' '+g:'');let x;
 if(sp.kind&&KIND[sp.kind])x=hi+', voici le '+KIND[sp.kind]+' du '+dLong()+'.\n\nLe rapport PDF est joint.'+'';
 else x=hi+',\n'+String(sp.text||'').replace(/^Bonjour[^\n]*\n/,'');
 const t=$('#sh_x');if(t)t.value=x;shUp()}
-shUp=function(){const e=($('#sh_e')&&$('#sh_e').value||'').trim(),x=$('#sh_x').value;const w=$('#sh_wa');if(w)w.href='https://wa.me/?text='+encodeURIComponent(x);const m=$('#sh_ml');if(m)m.href='mailto:'+encodeURIComponent(e).replace(/%40/g,'@')+'?subject='+encodeURIComponent('Mokee-Admin – '+SH.sp.title)+'&body='+encodeURIComponent(x)};
+shUp=function(){const e=($('#sh_e')&&$('#sh_e').value||'').trim(),x=$('#sh_x').value;const w=$('#sh_wa');if(w)w.href='https://wa.me/?text='+encodeURIComponent(x);const m=$('#sh_ml');if(m)m.href='mailto:'+encodeURIComponent(e).replace(/%40/g,'@')+'?subject='+encodeURIComponent(''+SH.sp.title)+'&body='+encodeURIComponent(x)};
 async function shPickC(){try{if(navigator.contacts&&navigator.contacts.select){const r=await navigator.contacts.select(['name'],{multiple:false});if(r&&r.length&&r[0].name&&r[0].name[0]){const o=$('#sh_o');if(o){o.value=r[0].name[0];shMsg()}}}}catch(e){}}
 function shDest(){const d=$('#sh_d'),v=d.value,row=$('#sh_or');row.style.display=v==='o'?'block':'none';
 if(v[0]==='c'){const r=SH.rc[+v.slice(2)]||{};$('#sh_e').value=r.m||''}
@@ -2039,7 +2039,7 @@ const xr=out.length;out+=`xref\n0 ${offs.length+1}\n0000000000 65535 f \n`+offs.
 const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
 /* pages « Description 2 » ajoutées à la suite du rapport (même PDF) */
 function richExtra(L,init){const its=(L||[]).filter(o=>d2Txt(o.d2)).map((o,i)=>({flow:1,head:i?'':'DESCRIPTIONS DÉTAILLÉES',title:o.motif||'Description',meta:[T[o.type]+' : '+o.gname,'Date : '+fd(o.date)],html:o.d2}));return its.length?richLay(its,842,595,36,init):[]}
-function d2Pdf(id,sh){const o=S.ops.find(x=>x.id===id);if(!o||!d2Txt(o.d2))return;const nm='Mokee-Admin_Description_'+String(o.motif||'').replace(/[^\w]+/g,'_').slice(0,40);
+function d2Pdf(id,sh){const o=S.ops.find(x=>x.id===id);if(!o||!d2Txt(o.d2))return;const nm='Description_'+String(o.motif||'').replace(/[^\w]+/g,'_').slice(0,40);
 const build=()=>withEnt(o.ent,()=>richPDF('DESCRIPTION DÉTAILLÉE',[T[o.type]+' : '+o.gname,'Motif : '+o.motif,'Date : '+fd(o.date)],o.d2));
 if(sh)return sharePDF({title:'Description – '+o.motif,name:nm,build,text:'Bonjour,\nVoici la description détaillée de « '+o.motif+' » du '+dLong(o.date)+'.\nLe PDF est joint.'});
 saveBytes(nm+'.pdf',build()).then(ok=>ok&&toast('PDF téléchargé : '+nm+'.pdf'))}
@@ -2090,9 +2090,9 @@ const pdfBtns=(a)=>`<div style="margin:6px 0"><button class=sm onclick="${a}()">
 const plStat=p=>p.done?'Traitée':isDue(p)?'Rappel à traiter':'En cours';
 function plBuild(L,title){return withEnt(entsOf(L),()=>docPDF(title,[{kv:[['Date',fd(today())],['Nombre de plaintes',String(L.length)]]},{gap:6},{t:{head:['N°','Titre / Description','Lieu','Date','Niveau','Concerné','Statut'],w:[24,150,62,54,70,70,58],rows:L.map((p,i)=>[String(i+1),String(p.titre||'')+(p.desc?' - '+p.desc:''),p.lieu||'',p.date||'',CAT[p.lvl]?CAT[p.lvl][0]:'',p.pers||'-',plStat(p)])}},{gap:10},{sig:[['Signature',pdfWho()]]}],''))}
 function plPer(per){const t=today(),d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));const ms=ymd(d);return S.pl.filter(p=>per==='tout'||(per==='jour'&&p.date===t)||(per==='semaine'&&p.date>=ms&&p.date<=t)||(per==='mois'&&String(p.date).slice(0,7)===t.slice(0,7)))}
-function plPdfList(sh){let L,t,nm;if(V.p==='plc'){L=S.pl.filter(p=>p.lvl===V.cat);t='LISTE DES PLAINTES – '+CAT[V.cat][0].toUpperCase();nm='Mokee-Admin_Plaintes_'+V.cat}else{L=plPer(V.per||'jour');t='LISTE DES PLAINTES – '+PER[V.per||'jour'].replace('RAPPORT ','').toUpperCase();nm='Mokee-Admin_Plaintes_'+(V.per||'jour')}
+function plPdfList(sh){let L,t,nm;if(V.p==='plc'){L=S.pl.filter(p=>p.lvl===V.cat);t='LISTE DES PLAINTES – '+CAT[V.cat][0].toUpperCase();nm='Plaintes_'+V.cat}else{L=plPer(V.per||'jour');t='LISTE DES PLAINTES – '+PER[V.per||'jour'].replace('RAPPORT ','').toUpperCase();nm='Plaintes_'+(V.per||'jour')}
 if(!L.length)return toast('Aucune plainte à télécharger');listPdf(sh,t,nm,()=>plBuild(L,t),'Bonjour,\nVoici la '+t.toLowerCase()+' du '+dLong()+' ('+L.length+' plainte(s)).\nLe PDF est joint.')}
-function plFiche(id,sh){const p=S.pl.find(x=>x.id===id);if(!p)return;const nm='Mokee-Admin_Plainte_'+String(p.titre||'').replace(/[^\w]+/g,'_').slice(0,40);
+function plFiche(id,sh){const p=S.pl.find(x=>x.id===id);if(!p)return;const nm='Plainte_'+String(p.titre||'').replace(/[^\w]+/g,'_').slice(0,40);
 const build=()=>withEnt(p.ent,()=>docPDF('FICHE DE PLAINTE',[{kv:[['Titre',p.titre],['Niveau',CAT[p.lvl]?CAT[p.lvl][0]:''],['Date',fd(p.date)],['Lieu',p.lieu],['Personne concernée',p.pers||'-'],['Rappel prévu',fd(p.rap)],['Statut',plStat(p)]]},{gap:6},{h:'Description'},{p:p.desc||'-'},{gap:10},{sig:[['Signature',pdfWho()]]}],''));
 listPdf(sh,'Plainte – '+p.titre,nm,build,'Bonjour,\nVoici la fiche de la plainte « '+p.titre+' ».\nLe PDF est joint.')}
 {const _v=VIEWS.plc;VIEWS.plc=function(){let h=_v();h=h.replace(/(\+ Nouvelle plainte<\/button>)/,'$1'+pdfBtns('plPdfList'));h=h.replace(/(<button class=sm onclick="togPl\('([^']+)'\)">)/g,`<button class=sm onclick="plFiche('$2')">${ic('doc',13)} PDF</button> $1`);
@@ -2102,9 +2102,9 @@ const e=V.add&&V.pe?S.pl.find(x=>x.id===V.pe):null;return h.replace('<label>Titr
 if(pe){const p=S.pl.find(x=>x.id===pe);if(p&&JSON.stringify(p)!==snap){p.ent=en;save()}}else if(S.pl.length>n0){S.pl[S.pl.length-1].ent=en;save()}}}
 /* Tâches et contacts */
 function crudPdf(sh){const K=V.k,F=FORMS[K];if(K==='tasks'){const tab=V.tab||'todo',L=S.tasks.filter(x=>tab==='done'?x.done:!x.done).sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(!L.length)return toast('Aucune tâche à télécharger');
-const t='PLANNING DES TÂCHES – '+(tab==='done'?'TERMINÉES':'À FAIRE');listPdf(sh,t,'Mokee-Admin_Taches_'+tab,()=>withEnt(entsOf(L),()=>docPDF(t,[{kv:[['Date',fd(today())],['Nombre de tâches',String(L.length)]]},{gap:6},{t:{head:['N°','Tâche','Option','Lieu / bien','Date prévue','Répétition','Statut'],w:[24,142,62,76,56,66,62],rows:L.map((x,i)=>[String(i+1),String(x.titre||'')+(x.note?' - '+x.note:''),x.type||'',x.lieu||'',x.date||'',x.rec||'Aucune',x.done?'Terminée':(x.date<today()?'En retard':'À faire')])}},{gap:10},{sig:[['Signature',pdfWho()]]}],'')),'Bonjour,\nVoici le '+t.toLowerCase()+' du '+dLong()+'.\nLe PDF est joint.')}
+const t='PLANNING DES TÂCHES – '+(tab==='done'?'TERMINÉES':'À FAIRE');listPdf(sh,t,'Taches_'+tab,()=>withEnt(entsOf(L),()=>docPDF(t,[{kv:[['Date',fd(today())],['Nombre de tâches',String(L.length)]]},{gap:6},{t:{head:['N°','Tâche','Option','Lieu / bien','Date prévue','Répétition','Statut'],w:[24,142,62,76,56,66,62],rows:L.map((x,i)=>[String(i+1),String(x.titre||'')+(x.note?' - '+x.note:''),x.type||'',x.lieu||'',x.date||'',x.rec||'Aucune',x.done?'Terminée':(x.date<today()?'En retard':'À faire')])}},{gap:10},{sig:[['Signature',pdfWho()]]}],'')),'Bonjour,\nVoici le '+t.toLowerCase()+' du '+dLong()+'.\nLe PDF est joint.')}
 else if(K==='contacts'){const L=[...S.contacts].sort((a,b)=>String(a.nom).localeCompare(String(b.nom)));if(!L.length)return toast('Aucun contact à télécharger');
-const t='CONTACTS ET TECHNICIENS';listPdf(sh,t,'Mokee-Admin_Contacts',()=>withEnt(entsOf(L),()=>docPDF(t,[{kv:[['Date',fd(today())],['Nombre de contacts',String(L.length)]]},{gap:6},{t:{head:['N°','Nom','Catégorie','Spécialité','Téléphone','E-mail','Notes'],w:[24,100,62,76,66,92,68],rows:L.map((x,i)=>[String(i+1),x.nom||'',x.role||'',x.spec||'',x.tel||'',x.mail||'',x.note||''])}},{gap:10},{sig:[['Signature',pdfWho()]]}],'')),'Bonjour,\nVoici la liste des contacts du '+dLong()+'.\nLe PDF est joint.')}}
+const t='CONTACTS ET TECHNICIENS';listPdf(sh,t,'Contacts',()=>withEnt(entsOf(L),()=>docPDF(t,[{kv:[['Date',fd(today())],['Nombre de contacts',String(L.length)]]},{gap:6},{t:{head:['N°','Nom','Catégorie','Spécialité','Téléphone','E-mail','Notes'],w:[24,100,62,76,66,92,68],rows:L.map((x,i)=>[String(i+1),x.nom||'',x.role||'',x.spec||'',x.tel||'',x.mail||'',x.note||''])}},{gap:10},{sig:[['Signature',pdfWho()]]}],'')),'Bonjour,\nVoici la liste des contacts du '+dLong()+'.\nLe PDF est joint.')}}
 {const _v=VIEWS.crud;VIEWS.crud=function(){let h=_v();if(V.k!=='tasks'&&V.k!=='contacts')return h;return h.replace(/(\+ (?:Nouvelle tâche|Nouveau contact)<\/button>)/,'$1'+pdfBtns('crudPdf'))}}
 /* ---- Suppression : toujours possible, récupérable dans « Éléments supprimés » ---- */
 Object.assign(TRK,{grp:'Rapport / dossier',plans:'Planification',cais:'Caisse',edl:'État des lieux',tasks:'Tâche',contacts:'Contact',biens:'Bien',fourn:'Fournisseur'});
@@ -2192,10 +2192,10 @@ const xr=out.length;out+=`xref\n0 ${offs.length+1}\n0000000000 65535 f \n`+offs.
 const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
 function prBuild(L,title,sub,cl){return withEnt(entsOf(L),()=>prPDF(prSorted(L),title,sub,cl))}
 function prPdfRep(sh){const g=prG(V.gid);if(!g)return;const L=prSorted(S.pr.filter(p=>p.gid===g.id));if(!L.length)return toast('Aucune intervention à télécharger');
-const t='RÉALISATION PRESTATAIRE';const nm='Mokee-Admin_Prestataire_'+String(g.name).replace(/[^\w]+/g,'_').slice(0,40);
+const t='RÉALISATION PRESTATAIRE';const nm='Prestataire_'+String(g.name).replace(/[^\w]+/g,'_').slice(0,40);
 listPdf(sh,t,nm,()=>prBuild(L,t,[['Rapport',g.name],['Date d’édition',fd(today())]],S.prc.filter(c=>c.gid===g.id).sort((a,b)=>String(a.date).localeCompare(String(b.date)))),'Bonjour,\nVoici le rapport « '+g.name+' » : '+L.length+' intervention(s) réalisée(s) par les prestataires.\nLe PDF est joint.')}
 function prPdfDash(sh){const per=V.per||'jour',pp=V.pp||'',L=prSorted(prPer(per).filter(p=>!pp||p.prest===pp));if(!L.length)return toast('Aucune intervention à télécharger');
-const t='RÉALISATION PRESTATAIRE – '+PER[per].replace('RAPPORT ','');const nm='Mokee-Admin_Prestataire_'+per+(pp?'_'+pp.replace(/[^\w]+/g,'_').slice(0,20):'');
+const t='RÉALISATION PRESTATAIRE – '+PER[per].replace('RAPPORT ','');const nm='Prestataire_'+per+(pp?'_'+pp.replace(/[^\w]+/g,'_').slice(0,20):'');
 const grp=[...L].sort((a,b)=>S.prg.findIndex(g=>g.id===a.gid)-S.prg.findIndex(g=>g.id===b.gid));
 listPdf(sh,t,nm,()=>withEnt(entsOf(L),()=>prPDF(grp,t,[['Date d’édition',fd(today())]].concat(pp?[['Prestataire',pp]]:[]),S.prc.filter(c=>L.some(p=>p.gid===c.gid&&p.date===c.date&&p.prest===c.prest)).sort((a,b)=>String(a.date).localeCompare(String(b.date))))),'Bonjour,\nVoici le '+t.toLowerCase()+' du '+dLong()+' ('+L.length+' intervention(s)).\nLe PDF est joint.')}
 /* ---------- Vues ---------- */
@@ -2327,10 +2327,10 @@ const cost=[];if(gnPcsTot(o))cost.push(['Pièces : '+money(gnPcsTot(o),cu)]);if(
 const tr=[];if(o.anom)tr.push(['Anomalie : '+o.anom]);if(o.trav)tr.push([o.trav]);if(o.obs)tr.push(['Obs. : '+o.obs]);
 const pr=[];if(o.proch)pr.push([o.proch+' h']);if(o.prochD)pr.push([sdf(o.prochD)]);
 rows.push({cells:[[[String(idx)]],[[sdf(o.date)]],[[o.type||'-',1],[o.tech||'-']].concat(o.saisi?[['Noté par : '+o.saisi]]:[]),[[o.h!==''&&o.h!=null?String(o.h):'-']],[[c.dh!=null?String(Math.round(c.dh*10)/10):'-']],[[o.km?String(o.km):'-']],[[o.lit?o.lit+' L':'-']].concat(c.conso!=null?[[(c.conso).toFixed(1).replace('.',',')+' L/h']]:[]),ms.length?ms:[['-']],pc.length?pc:[['-']],cost.length?cost:[['-']],tr.length?tr:[['-']],pr.length?pr:[['-']],[[gnEt(o.etat),1,o.etat==='panne'?[180,35,24]:o.etat==='surv'?[180,83,9]:null]]]})});return rows}
-function gnPdfGen(sh){const g=gnG(V.gid);if(!g)return;const L=gnSorted(S.gs.filter(x=>x.gid===g.id));if(!L.length)return toast('Aucun suivi à télécharger');const t='SUIVI DE GÉNÉRATEUR',nm='Mokee-Admin_Generateur_'+String(g.name).replace(/[^\w]+/g,'_').slice(0,40),info=gnInfo(g);
+function gnPdfGen(sh){const g=gnG(V.gid);if(!g)return;const L=gnSorted(S.gs.filter(x=>x.gid===g.id));if(!L.length)return toast('Aucun suivi à télécharger');const t='SUIVI DE GÉNÉRATEUR',nm='Generateur_'+String(g.name).replace(/[^\w]+/g,'_').slice(0,40),info=gnInfo(g);
 listPdf(sh,t,nm,()=>withEnt(entsOf(L),()=>tblPDF({title:t,cols:GCOLS,rows:gnRows(L),syn:gnSynTxt(L,g.cu).concat([['Compteur actuel',info.cur+' h'+(info.next?' – prochain entretien à '+info.next+' h':'')]]),synT:'SYNTHÈSE DU SUIVI',
 sub:[['Générateur',g.name],['Site',g.site||'-'],['Marque / modèle',[g.marque,g.modele].filter(Boolean).join(' ')||'-'],['Puissance / n° de série',(g.kva?g.kva+' kVA':'-')+' / '+(g.serie||'-')],['Entretien tous les',g.inter?g.inter+' h':'-'],['Date d’édition',fd(today())]]})),'Bonjour,\nVoici le suivi du générateur « '+g.name+' » ('+L.length+' suivi(s)).\nLe PDF est joint.')}
-function gnPdfDash(sh){const per=V.per||'jour',gg=V.gg||'',L=gnPer(per).filter(o=>!gg||o.gid===gg);if(!L.length)return toast('Aucun suivi à télécharger');const t='SUIVI DE GÉNÉRATEUR – '+PER[per].replace('RAPPORT ','');const nm='Mokee-Admin_Generateur_'+per;
+function gnPdfDash(sh){const per=V.per||'jour',gg=V.gg||'',L=gnPer(per).filter(o=>!gg||o.gid===gg);if(!L.length)return toast('Aucun suivi à télécharger');const t='SUIVI DE GÉNÉRATEUR – '+PER[per].replace('RAPPORT ','');const nm='Generateur_'+per;
 const S2=gnSorted(L).sort((a,b)=>S.gn.findIndex(g=>g.id===a.gid)-S.gn.findIndex(g=>g.id===b.gid));const g1=gg?gnG(gg):null;
 listPdf(sh,t,nm,()=>withEnt(entsOf(L),()=>tblPDF({title:t,cols:GCOLS,rows:gnRows(S2),syn:gnSynTxt(L,g1?g1.cu:'USD'),synT:'SYNTHÈSE',sub:[['Date d’édition',fd(today())]].concat(g1?[['Générateur',g1.name]]:[])})),'Bonjour,\nVoici le '+t.toLowerCase()+' du '+dLong()+' ('+L.length+' suivi(s)).\nLe PDF est joint.')}
 function gnPer(per){const t=today(),d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));const ms=ymd(d);return S.gs.filter(p=>per==='tout'||(per==='jour'&&p.date===t)||(per==='semaine'&&p.date>=ms&&p.date<=t)||(per==='mois'&&String(p.date).slice(0,7)===t.slice(0,7)))}
@@ -2448,10 +2448,10 @@ const pr=[];if(o.proch)pr.push([o.proch+' h']);if(o.prochD)pr.push([sdf(o.prochD
 rows.push({cells:[[[String(idx)]],[[sdf(o.date)]],[[g.name||'-',1],[o.type||'-'],[o.tech||'-']].concat(o.saisi?[['Noté par : '+o.saisi]]:[]),[[o.h!==''&&o.h!=null?String(o.h):'-']],pc.length?pc:[['-']],ds.length?ds:[['-']],cost,fo,[[o.garant?o.garant+' mois':'-']],[[geEt(o.etat),1,o.etat==='panne'?[180,35,24]:o.etat==='surv'?[180,83,9]:null]],pr.length?pr:[['-']]]})});return rows}
 /* PDF : suivis puis entretiens dans le même fichier */
 function gnSections(Ls,Le){const s=[];if(Ls.length)s.push({title:'SUIVIS ET RELEVÉS',cols:GCOLS,rows:gnRows(Ls)});if(Le.length)s.push({title:'ENTRETIENS',cols:GECOLS,rows:geRows(Le)});return s}
-gnPdfGen=function(sh){const g=gnG(V.gid);if(!g)return;const Ls=gnSorted(S.gs.filter(x=>x.gid===g.id)),Le=geSorted(S.ge.filter(x=>x.gid===g.id));if(!Ls.length&&!Le.length)return toast('Rien à télécharger');const t='SUIVI DE GÉNÉRATEUR',nm='Mokee-Admin_Generateur_'+String(g.name).replace(/[^\w]+/g,'_').slice(0,40),info=gnInfo(g);
+gnPdfGen=function(sh){const g=gnG(V.gid);if(!g)return;const Ls=gnSorted(S.gs.filter(x=>x.gid===g.id)),Le=geSorted(S.ge.filter(x=>x.gid===g.id));if(!Ls.length&&!Le.length)return toast('Rien à télécharger');const t='SUIVI DE GÉNÉRATEUR',nm='Generateur_'+String(g.name).replace(/[^\w]+/g,'_').slice(0,40),info=gnInfo(g);
 listPdf(sh,t,nm,()=>withEnt(entsOf(Ls.concat(Le)),()=>tblPDF({title:t,sections:gnSections(Ls,Le),syn:(Ls.length?gnSynTxt(Ls,g.cu):[]).concat(Le.length?geSyn(Le,g.cu):[]).concat([['Compteur actuel',info.cur+' h'+(info.next?' – prochain entretien à '+info.next+' h':'')]]),synT:'SYNTHÈSE',
 sub:[['Générateur',g.name],['Site',g.site||'-'],['Marque / modèle',[g.marque,g.modele].filter(Boolean).join(' ')||'-'],['Puissance / n° de série',(g.kva?g.kva+' kVA':'-')+' / '+(g.serie||'-')],['Entretien tous les',g.inter?g.inter+' h':'-'],['Date d’édition',fd(today())]]})),'Bonjour,\nVoici le dossier du générateur « '+g.name+' » ('+Ls.length+' suivi(s), '+Le.length+' entretien(s)).\nLe PDF est joint.')}
-gnPdfDash=function(sh){const per=V.per||'jour',gg=V.gg||'',Ls=gnPer(per).filter(o=>!gg||o.gid===gg),Le=gePer(per).filter(o=>!gg||o.gid===gg);if(!Ls.length&&!Le.length)return toast('Rien à télécharger');const t='SUIVI DE GÉNÉRATEUR – '+PER[per].replace('RAPPORT ','');const nm='Mokee-Admin_Generateur_'+per;
+gnPdfDash=function(sh){const per=V.per||'jour',gg=V.gg||'',Ls=gnPer(per).filter(o=>!gg||o.gid===gg),Le=gePer(per).filter(o=>!gg||o.gid===gg);if(!Ls.length&&!Le.length)return toast('Rien à télécharger');const t='SUIVI DE GÉNÉRATEUR – '+PER[per].replace('RAPPORT ','');const nm='Generateur_'+per;
 const ord=a=>a.sort((x,y)=>S.gn.findIndex(g=>g.id===x.gid)-S.gn.findIndex(g=>g.id===y.gid));const g1=gg?gnG(gg):null,cu=g1?g1.cu:'USD';
 listPdf(sh,t,nm,()=>withEnt(entsOf(Ls.concat(Le)),()=>tblPDF({title:t,sections:gnSections(ord(gnSorted(Ls)),ord(geSorted(Le))),syn:(Ls.length?gnSynTxt(Ls,cu):[]).concat(Le.length?geSyn(Le,cu):[]),synT:'SYNTHÈSE',sub:[['Date d’édition',fd(today())]].concat(g1?[['Générateur',g1.name]]:[])})),'Bonjour,\nVoici le '+t.toLowerCase()+' du '+dLong()+'.\nLe PDF est joint.')}
 /* ---------- Vue Entretiens d'un générateur ---------- */
@@ -2733,7 +2733,7 @@ VIEWS.dlr=function(){return `<button class=bk onclick="go('home')">← Retour</b
 const DLX={maintenance:['Rapport de la maintenance','RAPPORT DE LA MAINTENANCE'],urgence:['Rapport des urgences','RAPPORT DES URGENCES'],plainte:['Rapport des plaintes','']};
 VIEWS.dlx=function(){const o=V.opt,d=DLX[o]||DLX.maintenance,per=V.per||'jour',cnt=o==='plainte'?plPer(per).length:opsFor(o,per).length;
 return `<button class=bk onclick="go('dlr')">← Retour</button><h1>${d[0]}</h1><label>Période</label><select onchange="V.per=this.value;render()">${[['jour','Aujourd’hui'],['semaine','Cette semaine'],['mois','Ce mois'],['tout','Tout']].map(x=>`<option value="${x[0]}" ${per===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><div class=c><b>${cnt}</b> élément(s) sur cette période.</div><button class="b rd" style="width:100%" onclick="dlxPdf()">${ic('dl',16)} Télécharger en PDF</button><div style="margin-top:8px"><button class=sm onclick="dlxPdf(1)">${ic('upload',14)} Partager</button></div>`};
-function dlxPdf(sh){const o=V.opt,per=V.per||'jour';if(o==='plainte'){V.p='dlx';return plPdfList(sh)}const L=opsFor(o,per),d=DLX[o]||DLX.maintenance;if(!L.length)return toast('Aucune donnée sur cette période');const t=d[1]+' – '+PER[per].replace('RAPPORT ',''),nm='Mokee-Admin_'+o+'_'+per;listPdf(sh,t,nm,()=>buildPDF(L,t,W[per]),t)}
+function dlxPdf(sh){const o=V.opt,per=V.per||'jour';if(o==='plainte'){V.p='dlx';return plPdfList(sh)}const L=opsFor(o,per),d=DLX[o]||DLX.maintenance;if(!L.length)return toast('Aucune donnée sur cette période');const t=d[1]+' – '+PER[per].replace('RAPPORT ',''),nm=''+o+'_'+per;listPdf(sh,t,nm,()=>buildPDF(L,t,W[per]),t)}
 PG_PREST.push('dlr','dlx');PG_RESP.push('dlr','dlx');
 {const _g=go;go=function(p,x){if(cRestr()){if(p==='dsel')return _g('dlr');if(p==='dash'){const o=(x&&x.opt)||V.opt;return ['maintenance','urgence'].includes(o)?_g('dlx',{opt:o,per:'jour'}):_g('dlr')}if(p==='dpl')return _g('dlx',{opt:'plainte',per:(x&&x.per)||'jour'})}return _g.apply(this,arguments)}}
 /* rappels quotidiens : plaintes non traitées, urgences non traitées, planning */
@@ -2874,7 +2874,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 86${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 87${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3148,7 +3148,7 @@ function bzNext(id){const r=S.bz.find(x=>x.id===id),m=modOf(r.d,r.m);if(!r||!m||
 function bzPdf(sh){const d=domOf(V.dom),m=d&&modOf(V.dom,V.mod);if(!m)return;const L=bzList(d.id,m.id);if(!L.length)return toast('Rien à télécharger');const nm=ENT(d.id);if(!nm){toast('Écrivez d’abord le nom de l’établissement.',4000);return go('domx',{dom:d.id})}
 const cols=m.cols,t=(m.l).toUpperCase(),W=Math.floor(514/cols.length),w=[24,...cols.map((c,i)=>i===cols.length-1?514-W*(cols.length-1):W)];
 const sum=m.tot?[['Total',fm(L.reduce((s,r)=>s+nn(bzVal(m,r,m.tot)),0),d.id)]]:[];
-listPdf(sh,t,'Mokee-Admin_'+d.id+'_'+m.id,()=>withEnt(nm,()=>docPDF(t,[{kv:[['Établissement',nm],['Date',fd(today())],['Nombre de lignes',String(L.length)],...sum]},{gap:6},{t:{head:['N°',...cols.map(c=>bzLbl(m,c))],w,rows:L.map((r,i)=>[String(i+1),...cols.map(c=>bzFmt(m,d.id,r,c))])}},{gap:10},{sig:[['Signature',pdfWho()]]}],'')),'Bonjour,\nVoici le document « '+m.l+' » de '+nm+' du '+dLong()+'.\nLe PDF est joint.')}
+listPdf(sh,t,''+d.id+'_'+m.id,()=>withEnt(nm,()=>docPDF(t,[{kv:[['Établissement',nm],['Date',fd(today())],['Nombre de lignes',String(L.length)],...sum]},{gap:6},{t:{head:['N°',...cols.map(c=>bzLbl(m,c))],w,rows:L.map((r,i)=>[String(i+1),...cols.map(c=>bzFmt(m,d.id,r,c))])}},{gap:10},{sig:[['Signature',pdfWho()]]}],'')),'Bonjour,\nVoici le document « '+m.l+' » de '+nm+' du '+dLong()+'.\nLe PDF est joint.')}
 /* ---- menu : accès aux domaines (mobile) ---- */
 try{const g=MENU.find(x=>x[0]==='Gestion');if(g&&!g[1].some(x=>x[0]==='Commerce et services'))g[1].push(['Commerce et services','store',"go('dom')"])}catch(e){}
 /* ---- colonne droite : domaines d'activité ---- */
@@ -3191,7 +3191,7 @@ const rows=[];let rev=0,exp=0;d.mods.filter(isMon).forEach(m=>{const t=bzList(d.
 const AL=dAlerts(d.id);const t='RAPPORT DU MOIS – '+mois.toUpperCase();
 const blocks=[{kv:[['Établissement',nm],['Période',mois],['Revenus',fm(rev,d.id)],['Dépenses',fm(exp,d.id)],['Résultat',fm(rev-exp,d.id)]]},{gap:6},{h:'Détail par rubrique'},{t:{head:['N°','Rubrique','Nature','Montant'],w:[24,290,100,100],rows:rows.map((r,i)=>[String(i+1),...r])}}];
 if(AL.length)blocks.push({gap:6},{h:'Points à surveiller'},{t:{head:['N°','Alerte','Détail'],w:[24,230,260],rows:AL.slice(0,25).map((x,i)=>[String(i+1),x.t,x.s])}});blocks.push({gap:10},{sig:[['Signature',pdfWho()]]});
-listPdf(0,t,'Mokee-Admin_'+d.id+'_rapport_'+ym,()=>withEnt(nm,()=>docPDF(t,blocks,'')),'')}
+listPdf(0,t,''+d.id+'_rapport_'+ym,()=>withEnt(nm,()=>docPDF(t,blocks,'')),'')}
 /* alertes dans les notifications */
 {const _n=notifs;notifs=function(){const L=_n();try{DOMS.forEach(d=>{if(!S.bz.some(x=>x.d===d.id&&x.m!=='_cfg'&&x.m!=='_est'))return;dAlerts(d.id).forEach(x=>L.push({k:'bz',g:x.g,lv:x.lv,t:x.t,s:d.n+' · '+x.s,f:"go('bzm',{dom:'"+d.id+"',mod:'"+x.m+"'})"}))})}catch(e){}return L}}
 /* vente : le stock baisse automatiquement */
@@ -3199,7 +3199,7 @@ listPdf(0,t,'Mokee-Admin_'+d.id+'_rapport_'+ym,()=>withEnt(nm,()=>docPDF(t,block
 if(isNew&&m==='vente'&&S.bz.length>n0){const r=S.bz[S.bz.length-1],inv=domOf(d)&&domOf(d).mods.find(x=>x.id==='inv');if(inv){const it=S.bz.find(x=>x.d===d&&x.m==='inv'&&(!V.est||x.e===V.est)&&String(x.v.art||'').trim().toLowerCase()===String(r.v.art||'').trim().toLowerCase());if(it){it.v.stock=String(Math.max(0,nn(it.v.stock)-nn(r.v.qte)));save();toast('Vente enregistrée. Stock de « '+it.v.art+' » : '+it.v.stock+'.',3500);render()}}}}}
 /* export CSV */
 function bzCsv(){const d=domOf(V.dom),m=d&&modOf(V.dom,V.mod);if(!m)return;const L=bzList(d.id,m.id);if(!L.length)return toast('Rien à exporter');const ks=[...m.f.map(f=>f[0]),...m.c.map(c=>c[0])],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-const csv='﻿'+[ks.map(k=>q(bzLbl(m,k))).join(';'),...L.map(r=>ks.map(k=>q(bzVal(m,r,k))).join(';'))].join('\n');dlFile('Mokee-Admin_'+d.id+'_'+m.id+'.csv',csv,'text/csv')}
+const csv='﻿'+[ks.map(k=>q(bzLbl(m,k))).join(';'),...L.map(r=>ks.map(k=>q(bzVal(m,r,k))).join(';'))].join('\n');dlFile(''+d.id+'_'+m.id+'.csv',csv,'text/csv')}
 {const _m=VIEWS.bzm;VIEWS.bzm=function(){return _m().replace(/(<button class=b onclick="V\.bzAdd=!V\.bzAdd;V\.bzE=null;render\(\)">\+ Ajouter<\/button>)/,'$1 <button class=sm onclick="bzCsv()">'+ic('dl',13)+' Excel (CSV)</button>')}}
 /* ===== V62 : choix de la catégorie à l'inscription, entreprises hors immobilier, RCCM facultatif ===== */
 const CATS=()=>[{id:'immo',n:'Immobilier et chantiers',ic:'bld',g:'Immobilier',d:'Chantiers, maintenance, urgences, plaintes, loyers, états des lieux, planning'},...DOMS];
@@ -3277,7 +3277,7 @@ return `<div class=sec id=svc><h3>Suivi commun de l’entreprise</h3><p class=sm
 ${L.length?`<label>Nom de l’entreprise (imprimé sur le PDF)</label><input id=sv_en value="${esc(f.en||'')}" oninput="V.sv=V.sv||{};V.sv.en=this.value">${pdfBtns('svPdf')}`:''}</div>`}
 function svPdf(sh){const L=svFilt();if(!L.length)return toast('Rien à télécharger');const en=String(($('#sv_en')||{}).value||(V.sv||{}).en||'').trim();if(!en)return toast('Écrivez d’abord le nom de l’entreprise.',3500);
 const t='SUIVI COMMUN DE L’ENTREPRISE',w=[24,50,60,170,90,70,50].map((x,i,a)=>i===6?514-a.slice(0,6).reduce((s,y)=>s+y,0):x);
-listPdf(sh,t,'Mokee-Admin_Suivi_commun',()=>withEnt(en,()=>docPDF(t,[{kv:[['Entreprise',en],['Date',fd(today())],['Nombre de lignes',String(L.length)]]},{gap:6},{t:{head:['N°','Date','Type','Objet','Lieu / site','Personne','Statut'],w,rows:L.map((r,i)=>[String(i+1),sd(r.d),SVT[r.k]||r.k,r.o||'-',r.l||'-',r.p||'-',r.s||'-'])}}],'')),'Bonjour,\nVoici le suivi commun de '+en+' du '+dLong()+'.\nLe PDF est joint.')}
+listPdf(sh,t,'Suivi_commun',()=>withEnt(en,()=>docPDF(t,[{kv:[['Entreprise',en],['Date',fd(today())],['Nombre de lignes',String(L.length)]]},{gap:6},{t:{head:['N°','Date','Type','Objet','Lieu / site','Personne','Statut'],w,rows:L.map((r,i)=>[String(i+1),sd(r.d),SVT[r.k]||r.k,r.o||'-',r.l||'-',r.p||'-',r.s||'-'])}}],'')),'Bonjour,\nVoici le suivi commun de '+en+' du '+dLong()+'.\nLe PDF est joint.')}
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();if(isOwn())return h;return h+svHtml()}}
 /* ===== V66 : formulaire Chantier – achats détaillés, reste du devis, sans site ===== */
 const isCh=()=>{const g=S.groups.find(x=>x.id===V.gid);return !!g&&g.type==='chantier'};
@@ -3499,10 +3499,10 @@ V.acF=null;save();toast(v.next?'Entretien enregistré. Prochain entretien progra
 function acPdf(sh){const U=acL('unit').map(u=>{const a=acG(u.v.p),b=a&&acG(a.v.p),L=acLogs(u.id);return {u,a,b,last:L[0]?L[0].v.date:'',nx:acNext(u)}}).sort((x,y)=>String(x.nx||'9999').localeCompare(String(y.nx||'9999')));
 if(!U.length)return toast('Aucun climatiseur à imprimer');const en=String(($('#ac_en')||{}).value||V.acEn||'').trim();if(!en)return toast('Écrivez d’abord le nom de l’entreprise.',3500);
 const t='PROGRAMME D’ENTRETIEN DES CLIMATISEURS',w=[22,80,66,80,70,56,60,80];
-listPdf(sh,t,'Mokee-Admin_Programme_climatiseurs',()=>withEnt(en,()=>docPDF(t,[{kv:[['Entreprise',en],['Date',fd(today())],['Climatiseurs',String(U.length)]]},{gap:6},{t:{head:['N°','Immeuble','Appartement','Climatiseur','Marque / modèle','Dernier','Prochain','État'],w,rows:U.map((r,i)=>[String(i+1),r.b?r.b.v.nom:'-',r.a?r.a.v.nom:'-',r.u.v.nom||'-',[r.u.v.marque,r.u.v.modele].filter(Boolean).join(' ')||'-',r.last?sd(r.last):'-',r.nx?sd(r.nx):'non programmé',r.u.v.etat||'-'])}}],'')),'Bonjour,\nVoici le programme d’entretien des climatiseurs de '+en+' du '+dLong()+'.\nLe PDF est joint.')}
+listPdf(sh,t,'Programme_climatiseurs',()=>withEnt(en,()=>docPDF(t,[{kv:[['Entreprise',en],['Date',fd(today())],['Climatiseurs',String(U.length)]]},{gap:6},{t:{head:['N°','Immeuble','Appartement','Climatiseur','Marque / modèle','Dernier','Prochain','État'],w,rows:U.map((r,i)=>[String(i+1),r.b?r.b.v.nom:'-',r.a?r.a.v.nom:'-',r.u.v.nom||'-',[r.u.v.marque,r.u.v.modele].filter(Boolean).join(' ')||'-',r.last?sd(r.last):'-',r.nx?sd(r.nx):'non programmé',r.u.v.etat||'-'])}}],'')),'Bonjour,\nVoici le programme d’entretien des climatiseurs de '+en+' du '+dLong()+'.\nLe PDF est joint.')}
 function acuPdf(sh){const u=acG(V.au);if(!u)return;const L=acLogs(u.id);if(!L.length)return toast('Aucun entretien à imprimer');const en=String(($('#ac_en')||{}).value||V.acEn||'').trim();if(!en)return toast('Écrivez d’abord le nom de l’entreprise.',3500);
 const a=acG(u.v.p),b=a&&acG(a.v.p),t='HISTORIQUE D’ENTRETIEN DU CLIMATISEUR',w=[24,56,100,70,56,62,50,96].map((x,i,A)=>i===7?514-A.slice(0,7).reduce((s,y)=>s+y,0):x);
-listPdf(sh,t,'Mokee-Admin_Historique_climatiseur',()=>withEnt(en,()=>docPDF(t,[{kv:[['Entreprise',en],['Immeuble',b?b.v.nom:'-'],['Appartement',a?a.v.nom:'-'],['Climatiseur',[u.v.nom,u.v.marque,u.v.modele].filter(Boolean).join(' ')],['Date',fd(today())]]},{gap:6},{t:{head:['N°','Date','Entretien','Technicien','Coût','Payé','Prochain','Observations'],w,rows:L.slice().reverse().map((l,i)=>[String(i+1),sd(l.v.date),[l.v.type,l.v.trav].filter(Boolean).join(' : '),l.v.tech||'-',l.v.cout?money(n(l.v.cout),l.v.cu||'USD'):'-',l.v.paye||'-',l.v.next?sd(l.v.next):'-',l.v.obs||'-'])}}],'')),'Bonjour,\nVoici l’historique d’entretien du climatiseur « '+(u.v.nom||'')+' » ('+en+') du '+dLong()+'.\nLe PDF est joint.')}
+listPdf(sh,t,'Historique_climatiseur',()=>withEnt(en,()=>docPDF(t,[{kv:[['Entreprise',en],['Immeuble',b?b.v.nom:'-'],['Appartement',a?a.v.nom:'-'],['Climatiseur',[u.v.nom,u.v.marque,u.v.modele].filter(Boolean).join(' ')],['Date',fd(today())]]},{gap:6},{t:{head:['N°','Date','Entretien','Technicien','Coût','Payé','Prochain','Observations'],w,rows:L.slice().reverse().map((l,i)=>[String(i+1),sd(l.v.date),[l.v.type,l.v.trav].filter(Boolean).join(' : '),l.v.tech||'-',l.v.cout?money(n(l.v.cout),l.v.cu||'USD'):'-',l.v.paye||'-',l.v.next?sd(l.v.next):'-',l.v.obs||'-'])}}],'')),'Bonjour,\nVoici l’historique d’entretien du climatiseur « '+(u.v.nom||'')+' » ('+en+') du '+dLong()+'.\nLe PDF est joint.')}
 /* ---------- Générateurs : date du prochain entretien + rappels ---------- */
 const gxBlk=(dt)=>`<div class=c style="padding:10px"><b>Programmer le prochain entretien (date)</b><div class=r2><div><label>Dans</label><select id=gx_m onchange="acMonths(this.value,document.getElementById('gs_dt')?'gs_dt':'ge_dt','gx_dt')"><option value="">-</option>${['1','2','3','4','6','12'].map(x=>`<option value="${x}">${x} mois</option>`).join('')}</select></div><div><label>Date précise</label><input type=date id=gx_dt value="${esc(dt||'')}"></div></div><small>Vous serez prévenu chaque jour à partir de 10 jours avant cette date.</small></div>`;
 {const inj=(vn,idph,coll)=>{const o=VIEWS[vn];if(!o)return;VIEWS[vn]=function(){let h=o();const i=h.indexOf('id='+idph);if(i<0||h.includes('id=gx_dt'))return h;const j=h.indexOf('</div></div>',i);if(j<0)return h;const rec=V.pe?(S[coll]||[]).find(x=>x.id===V.pe):null;return h.slice(0,j+12)+gxBlk(rec&&rec.dprc)+h.slice(j+12)}};inj('gng','gs_ph','gs');inj('gne','ge_ph','ge')}
@@ -3594,7 +3594,7 @@ function djPdfD(d,sh){const tot=djTot(d),dc=!!d.st,hd=['N°','Besoin','Prix'],w=
 const rows=d.items.map((i,k)=>{const r=[String(k+1),i.n,money(n(i.p))];if(dc)r.push(i.s==='non'?'Non décaissé':money(n(i.d))+(i.s==='part'?' (partiel)':''));return r});const tr=['','TOTAL',money(tot)];if(dc)tr.push(money(djDec(d)));rows.push(tr);
 const bl=[{gap:12},{p:djT(d.type).toUpperCase(),z:9,c:[90,100,120]},{gap:2},{p:d.titre,b:true,z:18,c:[11,42,91]},{gap:2},{p:fd(d.date),z:10,c:[90,100,120]},{gap:14}];d.subs.forEach(s=>bl.push({p:s,b:true,z:12,c:[11,42,91]}));if(d.subs.length)bl.push({gap:14});bl.push({t:{head:hd,w,rows,nc:dc?[0,2,3]:[0,2],nf:1,tr:1}});
 const kv=[];if(d.avance)kv.push(['Déjà remis',money(n(d.avance))],['Reste à remettre',money(Math.max(0,tot-n(d.avance)))]);if(d.st)kv.push(['Statut',djSt(d)]);if(d.st==='partiel')kv.push(['Reste à décaisser',money(n(d.rest))],['Raison',d.raison||'-']);if(kv.length)bl.push({gap:12},{kv});bl.push({gap:14},{sig:[['Signature du demandeur',d.dem||'',d.sgd||''],['Signature du donneur',d.sgn||d.don||'',d.sgg||'']],rt:1});
-const nm='Mokee-Admin_Demande_'+d.type+'_'+d.date;listPdf(sh,'DEMANDE JOURNALIÈRE',nm,()=>withEnt(d.ent,()=>docPDF('DEMANDE JOURNALIÈRE',bl,'')),'Bonjour,\nVoici la demande journalière « '+d.titre+' » du '+fd(d.date)+' ('+money(tot)+').\nLe PDF est joint.')}
+const nm='Demande_'+d.type+'_'+d.date;listPdf(sh,'DEMANDE JOURNALIÈRE',nm,()=>withEnt(d.ent,()=>docPDF('DEMANDE JOURNALIÈRE',bl,'')),'Bonjour,\nVoici la demande journalière « '+d.titre+' » du '+fd(d.date)+' ('+money(tot)+').\nLe PDF est joint.')}
 /* rapport en attente : rouge + confirmation */
 {const _c=card0;card0=function(o){let h=_c(o);if(!o.pend)return h;return h.replace('<div class=c>','<div class=c style="border:1px solid #f0b4af;border-left:6px solid #c0261c;background:#fff5f4"><b class=blink style="color:#c0261c">Rapport à compléter</b> <small>(précisez le reste et les dépenses après le reste, puis confirmez)</small><br>').replace(/<button class=sm onclick="editOp\('([^']+)'\)">/,'<button class="sm" onclick="djOk(\'$1\')"><b>Confirmer le rapport</b></button> <button class=sm onclick="editOp(\'$1\')">')}}
 /* entrées : chantier, maintenance, tableau de bord, notifications */
@@ -3703,7 +3703,7 @@ return `<button class=bk onclick="${back}">← ${mcT(t)}</button><h1>Rapport tot
 <label>Mois</label><select onchange="V.mm=this.value;render()">${all.map(x=>`<option value="${x}" ${x===m?'selected':''}>${esc(mLbl(x))}${mcBo(t,x)>=0?' – bouclé':due.includes(x)?' – à boucler':''}</option>`).join('')}</select>${stat}${act}`};
 function mcClose(t,m){const L=mcOps(t,m);if(!L.length)return toast('Aucune opération ce mois-ci');if(L.some(o=>o.pend))return toast('Complétez d’abord les rapports journaliers en rouge',4000);
 const e={p:'mois',date:today(),opt:t,mm:m,ids:L.map(o=>o.id)},i=mcBo(t,m);if(i>=0)S.bo[i]=e;else S.bo.push(e);logA('Bouclage du mois '+m+' – '+mcT(t));V.mm=m;save();toast('Mois bouclé. Vous pouvez télécharger le rapport total.',4000);render()}
-function mcPdf(i,sh){const b=S.bo[i];if(!b)return;const L=S.ops.filter(o=>b.ids.includes(o.id));const t='RAPPORT TOTAL DU MOIS – '+mcT(b.opt).toUpperCase()+' – '+mLbl(b.mm).toUpperCase(),nm='Mokee-Admin_Rapport_mois_'+b.opt+'_'+b.mm;sh?shareOps(L,t,W.mois,nm):printReport(L,t,W.mois,nm)}
+function mcPdf(i,sh){const b=S.bo[i];if(!b)return;const L=S.ops.filter(o=>b.ids.includes(o.id));const t='RAPPORT TOTAL DU MOIS – '+mcT(b.opt).toUpperCase()+' – '+mLbl(b.mm).toUpperCase(),nm='Rapport_mois_'+b.opt+'_'+b.mm;sh?shareOps(L,t,W.mois,nm):printReport(L,t,W.mois,nm)}
 /* accès : menus Chantier / Maintenance */
 {const add=(hub,t)=>{const _h=VIEWS[hub];VIEWS[hub]=function(){let h=_h();const du=mcDue(t),al=du.length?`<div class="alr blink" onclick="go('mcl',{t:'${t}',mm:'${du[0]}'})"><b>Boucler ${esc(mLbl(du[0]))}</b><br><small>Touchez ici : bouclez le mois et téléchargez le rapport total à signer.</small></div>`:'';
 const tl=tile(`go('mcl',{t:'${t}',mm:''})`,ic('doc',34),'Rapport total du mois'+(du.length?' (à boucler)':''),'');return h.replace(/(<\/p>)/,'$1'+al).replace(/<\/div>\s*$/,tl+'</div>')}};add('chan','chantier');add('maint','maintenance')}
