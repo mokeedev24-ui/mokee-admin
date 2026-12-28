@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="83"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="84"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2874,7 +2874,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 83${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 84${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3680,6 +3680,42 @@ ${pe.length?`<div class=sec><h3 style="color:#c0261c">À compléter (${pe.length
 const al=pe.length?`<div class="alr blink" onclick="go('rjl',{t:'maintenance'})"><b>${pe.length} rapport(s) journalier(s) à compléter</b><br><small>Touchez ici pour compléter.</small></div>`:'';
 return h.replace(/(<\/p>)/,'$1'+al)+b}}
 {const _d=VIEWS.djl;VIEWS.djl=function(){let h=_d();return h.replace(`go('mod',{t:'chantier'})`,`go('chan')`)}}
+/* ===== V81 : rapport total du mois (chantier / maintenance) + notifications lues ===== */
+if(Array.isArray(PG_RESP)&&!PG_RESP.includes('mcl'))PG_RESP.push('mcl');
+const MC_START='2026-12';
+const mcLast=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate()};
+const mcOps=(t,m)=>S.ops.filter(o=>o.type===t&&String(o.date).slice(0,7)===m);
+const mcBo=(t,m)=>{for(let i=S.bo.length-1;i>=0;i--){const b=S.bo[i];if(b.p==='mois'&&b.opt===t&&b.mm===m)return i}return -1};
+function mcDue(t){const td=today(),cm=td.slice(0,7),day=Number(td.slice(8,10)),A=[];const ms=new Set(S.ops.filter(o=>o.type===t).map(o=>String(o.date).slice(0,7)));ms.add(cm);
+[...ms].filter(m=>m>=MC_START&&mcOps(t,m).length&&mcBo(t,m)<0&&(m<cm||(m===cm&&day>=mcLast(m)-2))).sort().forEach(m=>A.push(m));return A}
+const mcT=t=>t==='maintenance'?'Maintenance':'Chantier';
+VIEWS.mcl=function(){const t=V.t==='maintenance'?'maintenance':'chantier',due=mcDue(t),cm=today().slice(0,7);
+const all=[...new Set(S.ops.filter(o=>o.type===t).map(o=>String(o.date).slice(0,7)).concat([cm]))].sort().reverse();
+const m=V.mm&&all.includes(V.mm)?V.mm:(due[0]||cm),L=mcOps(t,m),bi=mcBo(t,m),pe=L.filter(o=>o.pend);
+const dj=L.filter(o=>o.dj).length;
+const stat=L.length?`<div class=stats><div class=stat><b>${L.length}</b><small>Opérations</small></div><div class=stat><b>${dj}</b><small>Rapports journaliers</small></div><div class=stat><b>${mf(MS(L,o=>calc(o).achat))}</b><small>Achats</small></div><div class=stat><b>${mf(MS(L,o=>calc(o).retour))}</b><small>Retour exact</small></div></div>`:'<p class=mu>Aucune opération ce mois-ci.</p>';
+const back=t==='maintenance'?"go('maint')":"go('chan')";
+let act='';
+if(bi>=0){const b=S.bo[bi];act=`<div class=c style="border:1px solid #9bd3ae;background:#f1faf4"><b style="color:#166534">${ic('check',16)} Mois bouclé le ${esc(sd(b.date))}</b> <small>· ${b.ids.length} opération(s)</small><br><small>Téléchargez le rapport total, signez avec le doigt, puis envoyez-le à votre hiérarchie.</small><div style="margin-top:6px"><button class="b ok" onclick="mcPdf(${bi},0)">${ic('dl',16)} Télécharger le rapport du mois</button> <button class=b onclick="mcPdf(${bi},1)">${ic('upload',16)} Partager</button></div><button class=sm onclick="mcClose('${t}','${m}')" style="margin-top:6px">Reboucler (inclure les opérations ajoutées depuis)</button></div>`}
+else if(pe.length){act=`<div class="alr blink"><b>${pe.length} rapport(s) journalier(s) encore à compléter</b><br><small>Complétez-les et confirmez-les avant de boucler le mois.</small></div><button class=b onclick="go('rjl',{t:'${t}'})">Aller aux rapports à compléter</button>`}
+else if(L.length){act=`<div class="${due.includes(m)?'alr blink':'c'}"><b>${due.includes(m)?'Le mois est terminé ou presque : ':''}Boucler ${esc(mLbl(m))}</b><br><small>Tous les rapports du mois seront réunis en un seul rapport total.</small></div><button class="b ok" onclick="mcClose('${t}','${m}')">Boucler le mois</button>`}
+return `<button class=bk onclick="${back}">← ${mcT(t)}</button><h1>Rapport total du mois – ${mcT(t)}</h1><p class=small>À la fin de chaque mois, vous bouclez et vous téléchargez le rapport total, que vous signez à la main.</p>
+<label>Mois</label><select onchange="V.mm=this.value;render()">${all.map(x=>`<option value="${x}" ${x===m?'selected':''}>${esc(mLbl(x))}${mcBo(t,x)>=0?' – bouclé':due.includes(x)?' – à boucler':''}</option>`).join('')}</select>${stat}${act}`};
+function mcClose(t,m){const L=mcOps(t,m);if(!L.length)return toast('Aucune opération ce mois-ci');if(L.some(o=>o.pend))return toast('Complétez d’abord les rapports journaliers en rouge',4000);
+const e={p:'mois',date:today(),opt:t,mm:m,ids:L.map(o=>o.id)},i=mcBo(t,m);if(i>=0)S.bo[i]=e;else S.bo.push(e);logA('Bouclage du mois '+m+' – '+mcT(t));V.mm=m;save();toast('Mois bouclé. Vous pouvez télécharger le rapport total.',4000);render()}
+function mcPdf(i,sh){const b=S.bo[i];if(!b)return;const L=S.ops.filter(o=>b.ids.includes(o.id));const t='RAPPORT TOTAL DU MOIS – '+mcT(b.opt).toUpperCase()+' – '+mLbl(b.mm).toUpperCase(),nm='Mokee-Admin_Rapport_mois_'+b.opt+'_'+b.mm;sh?shareOps(L,t,W.mois,nm):printReport(L,t,W.mois,nm)}
+/* accès : menus Chantier / Maintenance */
+{const add=(hub,t)=>{const _h=VIEWS[hub];VIEWS[hub]=function(){let h=_h();const du=mcDue(t),al=du.length?`<div class="alr blink" onclick="go('mcl',{t:'${t}',mm:'${du[0]}'})"><b>Boucler ${esc(mLbl(du[0]))}</b><br><small>Touchez ici : bouclez le mois et téléchargez le rapport total à signer.</small></div>`:'';
+const tl=`<div class=g>${tile(`go('mcl',{t:'${t}',mm:''})`,ic('doc',34),'Rapport total du mois'+(du.length?' (à boucler)':''),'')}</div>`;return h.replace(/(<\/p>)/,'$1'+al)+tl}};add('chan','chantier');add('maint','maintenance')}
+{const _r=VIEWS.rjl;VIEWS.rjl=function(){const t=V.t==='maintenance'?'maintenance':'chantier';return _r().replace(/(<button class=sm onclick="go\('djl')/,`<button class=sm onclick="go('dash',{per:'jour',opt:'${t}'})">Boucler la journée</button> <button class=sm onclick="go('mcl',{t:'${t}',mm:''})">Rapport total du mois</button> $1`)}}
+/* notifications : mois à boucler, étiquettes, et « lu » quand on entre dedans */
+{const _n=notifs;notifs=function(){const L=_n();try{['chantier','maintenance'].forEach(t=>mcDue(t).forEach(m=>L.push({k:'mois',tg:'Clôture',g:'now',lv:'high',t:'Boucler '+mLbl(m)+' – '+mcT(t),s:'Rapport total du mois à boucler, télécharger et signer',f:"go('mcl',{t:'"+t+"',mm:'"+m+"'})"})));
+if(S.nseen)for(const k in S.nseen)if(S.nseen[k]!==today())delete S.nseen[k];
+const tags={maint:'Entretien',rj:'Rapport',bz:'Domaine'};
+L.forEach(x=>{if(!x.tg&&!['pl','task','dep','loy'].includes(x.k))x.tg=tags[x.k]||'Alerte';const key=x.k+'|'+x.t;
+if(S.nseen&&S.nseen[key]===today()&&x.g==='now'){x.g='soon';x.lv='low';x.s=x.s+' · vu aujourd’hui'}
+else if(x.f&&x.g==='now'&&!/nRead/.test(x.f))x.f="nRead("+JSON.stringify(key).replace(/"/g,'&quot;')+");"+x.f})}catch(e){}return L}}
+function nRead(k){S.nseen=S.nseen||{};S.nseen[k]=today();save();try{chrome()}catch(e){}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>
