@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="75"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="76"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -91,7 +91,7 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14
 const $=s=>document.querySelector(s);
 let S=null;try{S=JSON.parse(localStorage.getItem('mk')||'null')}catch(e){}
 S=S||{ops:[],groups:[],pl:[],bo:[],name:''};
-function norm(x){x.ops=x.ops||[];x.groups=x.groups||[];x.pl=x.pl||[];x.bo=x.bo||[];x.name=x.name||'';x.biens=x.biens||[];x.contacts=x.contacts||[];x.tasks=x.tasks||[];x.log=x.log||[];x.prof=x.prof||{};
+function norm(x){x.ops=x.ops||[];x.dj=x.dj||[];x.groups=x.groups||[];x.pl=x.pl||[];x.bo=x.bo||[];x.name=x.name||'';x.biens=x.biens||[];x.contacts=x.contacts||[];x.tasks=x.tasks||[];x.log=x.log||[];x.prof=x.prof||{};
 x.fourn=x.fourn||[];x.plans=x.plans||[];x.cais=x.cais||[];x.dv=x.dv||[];x.pay=x.pay||[];x.edl=x.edl||[];x.users=x.users||[];x.set=Object.assign({cur:'$',theme:'auto',remind:true,cc:'243',lock:30},x.set||{});x.set.rem=x.set.rem||{};x.set.org=x.set.org||{};x.arc=x.arc||[];x.accts=x.accts||[];x.trash=x.trash||[];const dc=(x.set.cur==='FC'||x.set.cur==='CDF')?'CDF':'USD';x.ops.forEach(o=>{if(!o.cu)o.cu=dc});x.biens.forEach(b=>{if(!b.cu)b.cu=dc});x.dv.forEach(d=>{if(!d.cu)d.cu=dc});x.groups.forEach(g=>{if(!g.cu)g.cu=dc});x.plans.forEach(p=>(p.items||[]).forEach(i=>{if(!i.cu)i.cu=p.cu||dc}));x.cais.forEach(c=>(c.items||[]).forEach(i=>{if(!i.cu)i.cu=c.cu||dc}));return x}
 S=norm(S);
 const save=()=>{try{arcSync()}catch(e){}S.set.ver=Date.now();try{localStorage.setItem('mk',JSON.stringify(S))}catch(e){toast('Stockage plein : exportez une sauvegarde dans Paramètres',4500)}try{syncSoon()}catch(e){}};
@@ -2873,7 +2873,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 75${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 76${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3399,7 +3399,7 @@ d.innerHTML=`<h3 class=blink>Entretiens à faire</h3><small>Rappel automatique :
 /* ---------- Page Maintenance (regroupe les branches) ---------- */
 const maintBack=(h,go0)=>{const bk=`<button class=bk onclick="go('maint')">← Maintenance</button>`;return /<button class=bk onclick="go\('home'\)">← Retour<\/button>/.test(h)?h.replace(/<button class=bk onclick="go\('home'\)">← Retour<\/button>/,bk):bk+h};
 VIEWS.maint=function(){const A=maintAlerts(),due=(S.pl||[]).filter(p=>!p.done&&isDue(p)).length;
-const T=[['wrench','Rapports de maintenance',"go('mod',{t:'maintenance'})",'mod'],['users','Réalisation prestataire',"go('prh')",'prh'],['wrench','Suivi des générateurs',"go('gnh')",'gnh'],['bld','Suivi des climatiseurs',"go('acl')",'acl'],['complaint','Plaintes'+(due?' ('+due+')':''),"go('pl')",'pl']].filter(x=>cAllow(x[3]));
+const T=[['wrench','Rapports de maintenance',"go('mod',{t:'maintenance'})",'mod'],['users','Réalisation prestataire',"go('prh')",'prh'],['wrench','Suivi des générateurs',"go('gnh')",'gnh'],['bld','Suivi des climatiseurs',"go('acl')",'acl'],['doc','Demande journalière',"go('djl',{t:'maintenance'})",'djl'],['complaint','Plaintes'+(due?' ('+due+')':''),"go('pl')",'pl']].filter(x=>cAllow(x[3]));
 return `<button class=bk onclick="go('home')">← Retour</button><h1>Maintenance</h1><p class=small>Tout le suivi de la maintenance au même endroit : rapports de dépenses, prestataires, générateurs, climatiseurs et plaintes.</p>
 ${A.length?`<div class=sec><h3 style="color:#c0261c">Entretiens à faire (10 jours ou moins)</h3>${alRows(A)}</div>`:''}
 <div class=g>${T.map(x=>tile(x[2],ic(x[0],34),x[1],'')).join('')}</div>`};
@@ -3532,6 +3532,74 @@ return `<button class=bk onclick="go('dom')">← Tous les domaines</button><h1>$
 <button class=b onclick="V.esF=V.esF&&!V.esF.id?null:{};render()">+ Ajouter ${estFem(no)?'une':'un'} ${esc(no)}</button>${form}
 ${E.map(e=>{const c=S.bz.filter(x=>x.e===e.id).length;return `<div class="c click" onclick="V.est='${e.id}';render()"><b>${esc(e.v.nom)}</b>${e.v.adr?` <small>· ${esc(e.v.adr)}</small>`:''}${e.v.tel?` <small>· ${esc(e.v.tel)}</small>`:''}<br><small>${c?c+' enregistrement(s)':'Aucune donnée'}</small><br><button class=sm onclick="event.stopPropagation();V.esF={id:'${e.id}'};render()">Modifier</button> <button class=sm onclick="event.stopPropagation();estDel('${e.id}')">${V.arm==='es'+e.id?'Confirmer ?':'Supprimer'}</button></div>`}).join('')||`<p class=mu>Aucune ${esc(no)} enregistrée. Touchez « + Ajouter ${estFem(no)?'une':'un'} ${esc(no)} ».</p>`}`}}
 function estRn(v){const e=estCur();if(!e)return;e.v.nom=v;save()}
+/* ===== V76 : Demande journalière (chantier / maintenance) ===== */
+if(!Array.isArray(S.dj))S.dj=[];if(typeof SYNC_COLS!=='undefined'&&!SYNC_COLS.includes('dj'))SYNC_COLS.push('dj');
+if(Array.isArray(PG_RESP)&&!PG_RESP.includes('djl'))PG_RESP.push('djl');
+const djT=t=>t==='maintenance'?'Maintenance':'Chantier';
+const djL=t=>(S.dj||[]).filter(x=>x.type===t).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.ts).localeCompare(String(a.ts)));
+const djTot=d=>(d.items||[]).reduce((s,i)=>s+n(i.p),0),djDec=d=>(d.items||[]).reduce((s,i)=>s+n(i.d),0);
+const djSt=d=>d.st==='complet'?'Décaissement complet':d.st==='partiel'?'Décaissement partiel':'En attente de décaissement';
+const djRow=(i,nm,p)=>`<div class="r2 djr" style="margin-top:4px"><div><input class=dn placeholder="Besoin (ex : Ciment 10 sacs)" value="${esc(nm||'')}"></div><div><input class=dp type=number inputmode=decimal placeholder="Prix" value="${esc(p==null?'':p)}" oninput="djCalc()"></div></div>`;
+function djAddIt(){const d=document.createElement('div');d.innerHTML=djRow();$('#dj_it').appendChild(d.firstChild);djCalc()}
+function djAddSub(){const d=document.createElement('div');d.innerHTML='<input class=djs placeholder="Sous-titre" style="margin-top:4px">';$('#dj_sb').appendChild(d.firstChild)}
+function djCalc(){const el=$('#dj_tot');if(!el)return;const t=[...document.querySelectorAll('#dj_it .dp')].reduce((s,e)=>s+n(e.value),0);el.textContent=money(t)}
+VIEWS.djl=function(){const t=V.t==='maintenance'?'maintenance':'chantier',L=djL(t),eo=V.djE?S.dj.find(x=>x.id===V.djE):null,pend=S.ops.filter(o=>o.type===t&&o.pend);
+const form=V.djF?`<div class=c><b>${eo?'Modifier la demande':'Nouvelle demande journalière'}</b>
+<label>Nom de l’entreprise (imprimé sur le PDF) *</label><input id=dj_en value="${esc(eo?eo.ent:(V.djEn||''))}">
+<div class=r2><div><label>Titre * (ex : ${t==='maintenance'?'Maintenance – climatisation':'Chantier – météo'})</label><input id=dj_ti value="${esc(eo?eo.titre:'')}"></div><div><label>Date</label><input id=dj_dt type=date value="${esc(eo?eo.date:today())}"></div></div>
+<label>Demandeur</label><input id=dj_dm value="${esc(eo?eo.dem:'')}" placeholder="Nom de la personne qui fait la demande">
+<label>Sous-titres</label><div id=dj_sb>${((eo&&eo.subs&&eo.subs.length)?eo.subs:['']).map(x=>`<input class=djs placeholder="Sous-titre" value="${esc(x)}" style="margin-top:4px">`).join('')}</div><button class=sm onclick="djAddSub()" style="margin-top:4px">+ Ajouter un sous-titre</button>
+<label style="margin-top:8px">Besoins de la journée</label><div id=dj_it>${((eo&&eo.items&&eo.items.length)?eo.items:[{},{}]).map((i,k)=>djRow(k,i.n,i.p)).join('')}</div><button class=sm onclick="djAddIt()" style="margin-top:4px">+ Ajouter un besoin</button>
+<div class=c style="margin-top:8px"><b>Total de la demande : <span id=dj_tot>${money(eo?djTot(eo):0)}</span></b></div>
+<label>Montant de la demande déjà remis</label><input id=dj_av type=number inputmode=decimal value="${esc(eo&&eo.avance?eo.avance:'')}" placeholder="0">
+<div style="margin-top:8px"><button class="b ok" onclick="djSave('${t}')">Enregistrer la demande</button> <button class=sm onclick="V.djF=false;V.djE=null;render()">Annuler</button></div></div>`:'';
+const cards=L.map(d=>{const tot=djTot(d),op=d.opid&&S.ops.find(o=>o.id===d.opid),open=V.djD===d.id;
+return `<div class=c style="border-left:6px solid ${d.st==='partiel'?'#c0261c':d.st==='complet'?'var(--pr)':'var(--bd)'}"><b>${esc(d.titre)}</b> <small>· ${esc(sd(d.date))}${d.dem?' · '+esc(d.dem):''}</small><br><small>${(d.items||[]).length} besoin(s) · Total <b>${money(tot)}</b>${d.avance?' · Déjà remis '+money(n(d.avance)):''}</small><br><small><b style="color:${d.st==='partiel'?'#c0261c':'inherit'}">${djSt(d)}</b>${d.st?' · décaissé '+money(djDec(d)):''}</small>
+<br><button class=sm onclick="djPdf('${d.id}',0)">${ic('doc',14)} PDF</button> <button class=sm onclick="djPdf('${d.id}',2)">${ic('eye',14)} Ouvrir</button> <button class=sm onclick="djPdf('${d.id}',1)">${ic('upload',14)} Partager</button>
+${d.st?'':`<button class=sm onclick="V.djD=${open?'null':`'${d.id}'`};V.djM='';render()">Décaisser</button> <button class=sm onclick="djEdit('${d.id}')">Modifier</button>`} <button class=sm onclick="djDel('${d.id}')">${V.arm==='dj'+d.id?'Confirmer ?':'Supprimer'}</button>
+${op?`<br><small>Rapport journalier créé : ${op.pend?'<b style="color:#c0261c">à compléter</b>':'confirmé'}</small>`:''}${open?djPanel(d):''}</div>`}).join('');
+const pn=pend.length?`<div class=sec><h3 style="color:#c0261c">Rapports journaliers à compléter (${pend.length})</h3>${pend.map(o=>card0(o)).join('')}</div>`:'';
+return `<button class=bk onclick="${t==='maintenance'?"go('maint')":"go('mod',{t:'chantier'})"}">← ${t==='maintenance'?'Maintenance':'Chantier'}</button><h1>Demande journalière – ${djT(t)}</h1><p class=small>Listez les besoins importants de la journée avec leur prix. Après décaissement, l’application crée un rapport journalier pour ${t==='maintenance'?'la maintenance':'le chantier'}, qui reste en rouge jusqu’à votre confirmation.</p>
+<button class=b onclick="V.djF=!V.djF;V.djE=null;render()">+ Nouvelle demande</button>${form}${pn}<h3>Archive des demandes</h3>${cards||'<p class=mu>Aucune demande pour le moment.</p>'}`};
+function djPanel(d){const m=V.djM||'';
+if(!m)return `<div class=c style="margin-top:8px"><b>Le décaissement est-il complet ?</b><div style="margin-top:6px"><button class="b ok" onclick="V.djM='c';render()">Décaissement complet</button> <button class=b onclick="V.djM='p';render()">Décaissement partiel</button></div></div>`;
+if(m==='c')return `<div class=c style="margin-top:8px"><b>Confirmer le décaissement complet de ${money(djTot(d))} ?</b><br><small>Un rapport journalier sera créé automatiquement, en rouge, jusqu’à ce que vous précisiez le reste et les dépenses après le reste.</small><div style="margin-top:6px"><button class="b ok" onclick="djConf('${d.id}','complet')">Confirmer</button> <button class=sm onclick="V.djM='';render()">Retour</button></div></div>`;
+return `<div class=c style="margin-top:8px"><b>Décaissement partiel : pour chaque besoin</b>${d.items.map((i,k)=>`<div style="margin-top:6px"><small>${esc(i.n)} – ${money(n(i.p))}</small><div class=r2><div><select class=dsl data-k=${k} onchange="djPs()"><option value=dec>Décaissé</option><option value=part>Partiellement</option><option value=non>Non décaissé</option></select></div><div><input class=dsd data-k=${k} type=number inputmode=decimal placeholder="Montant décaissé" style="display:none"></div></div></div>`).join('')}
+<label style="margin-top:8px">Montant qui reste à décaisser (ou qui ne sera pas décaissé) *</label><input id=dj_rs type=number inputmode=decimal><label>Raison *</label><textarea id=dj_rz rows=2 placeholder="Pourquoi tout n’a pas été décaissé"></textarea>
+<div style="margin-top:6px"><button class="b ok" onclick="djConf('${d.id}','partiel')">Confirmer le décaissement partiel</button> <button class=sm onclick="V.djM='';render()">Retour</button></div></div>`}
+function djPs(){document.querySelectorAll('.dsl').forEach(s=>{const i=document.querySelector('.dsd[data-k="'+s.dataset.k+'"]');if(i)i.style.display=s.value==='part'?'block':'none'});const rs=$('#dj_rs');if(rs&&!rs.dataset.t){const d=S.dj.find(x=>x.id===V.djD);if(d){let r=0;document.querySelectorAll('.dsl').forEach(s=>{const it=d.items[+s.dataset.k];if(s.value==='non')r+=n(it.p);if(s.value==='part'){const v=n((document.querySelector('.dsd[data-k="'+s.dataset.k+'"]')||{}).value);r+=Math.max(0,n(it.p)-v)}});rs.value=r||''}}}
+function djSave(t){const g=i=>($('#'+i)?$('#'+i).value.trim():'');const en=g('dj_en'),ti=g('dj_ti');if(!en)return toast('Écrivez le nom de l’entreprise');if(!ti)return toast('Écrivez le titre');
+const items=[...document.querySelectorAll('#dj_it .djr')].map(r=>({n:r.querySelector('.dn').value.trim(),p:r.querySelector('.dp').value.trim()})).filter(i=>i.n||i.p);if(!items.length)return toast('Ajoutez au moins un besoin');if(items.some(i=>!i.n))return toast('Écrivez le nom de chaque besoin');if(items.some(i=>n(i.p)<0))return toast('Les prix ne peuvent pas être négatifs');
+const subs=[...document.querySelectorAll('#dj_sb .djs')].map(e=>e.value.trim()).filter(Boolean);const v={ent:en,titre:ti,date:g('dj_dt')||today(),dem:g('dj_dm'),subs,items,avance:g('dj_av')};V.djEn=en;
+const eo=V.djE?S.dj.find(x=>x.id===V.djE):null;
+if(eo){if(editsToday(eo)>=3)return toast(MSG,4500);const old=JSON.stringify([eo.ent,eo.titre,eo.date,eo.dem,eo.subs,eo.items,eo.avance]);Object.assign(eo,v);if(JSON.stringify([eo.ent,eo.titre,eo.date,eo.dem,eo.subs,eo.items,eo.avance])!==old)eo.ec=eo.ec&&eo.ec.d===today()?{d:today(),n:eo.ec.n+1}:{d:today(),n:isAdmin()?0:1};logA('Modification – demande journalière : '+ti)}
+else{S.dj.push({id:uid(),type:t,st:'',ts:new Date().toISOString(),by:(S.name||''),...v});logA('Nouvelle demande journalière – '+djT(t)+' : '+ti)}
+V.djF=false;V.djE=null;save();toast('Demande enregistrée. Elle est dans le tableau de bord.',3500);render()}
+function djEdit(id){const d=S.dj.find(x=>x.id===id);if(!d)return;if(editsToday(d)>=3)return toast(MSG,4500);V.djE=id;V.djF=true;render();scrollTo(0,0)}
+function djDel(id){if(V.arm!=='dj'+id){V.arm='dj'+id;toast('Touchez encore « Confirmer ? » pour supprimer cette demande (le rapport journalier créé reste).',4500);return render()}S.dj=S.dj.filter(x=>x.id!==id);logA('Suppression – demande journalière');V.arm=null;save();render()}
+function djGroup(t){let g=S.groups.find(x=>x.type===t&&x.rj);if(!g){g={id:uid(),type:t,name:'Rapport journalier',rj:true};S.groups.push(g)}return g}
+function djConf(id,mode){const d=S.dj.find(x=>x.id===id);if(!d||d.st)return;let note='';
+if(mode==='complet'){d.items.forEach(i=>{i.s='dec';i.d=n(i.p)});d.rest='';d.raison=''}
+else{const its=d.items;for(let k=0;k<its.length;k++){const s=document.querySelector('.dsl[data-k="'+k+'"]'),dv=document.querySelector('.dsd[data-k="'+k+'"]');const st=s?s.value:'dec';its[k].s=st;if(st==='dec')its[k].d=n(its[k].p);else if(st==='non')its[k].d=0;else{const v=n(dv&&dv.value);if(!(v>0&&v<n(its[k].p)))return toast('Écrivez le montant réellement décaissé pour « '+its[k].n+' » (inférieur au prix)',4500);its[k].d=v}}
+const rs=($('#dj_rs')||{}).value,rz=(($('#dj_rz')||{}).value||'').trim();if(rs===''||rs==null)return toast('Écrivez le montant qui reste à décaisser');if(!rz)return toast('Écrivez la raison');d.rest=rs;d.raison=rz;note='Décaissement partiel. Reste à décaisser : '+money(n(rs))+'. Raison : '+rz}
+d.st=mode;d.cd=today();const dec=djDec(d),g=djGroup(d.type),ach=d.items.filter(i=>n(i.d)>0).map(i=>({n:i.n+(i.s==='part'?' (partiel)':''),m:n(i.d)}));
+const o={id:uid(),gid:g.id,type:d.type,gname:g.name,motif:d.titre,tech:'',donneur:'',date:d.date,devis:djTot(d),recu:dec,achat:dec,apres:[],ach,d1:note,ent:d.ent,pend:true,dj:d.id};S.ops.push(o);d.opid=o.id;
+logA('Décaissement '+(mode==='complet'?'complet':'partiel')+' – '+d.titre);V.djD=null;V.djM='';save();toast('Décaissement confirmé. Rapport journalier créé : à compléter (reste et dépenses après le reste).',5000);render()}
+function djOk(id){const o=S.ops.find(x=>x.id===id);if(!o)return;o.pend=false;logA('Rapport journalier confirmé – '+o.motif);save();toast('Rapport journalier confirmé.');render()}
+function djPdf(id,sh){const d=S.dj.find(x=>x.id===id);if(!d)return;const tot=djTot(d),dc=!!d.st,hd=['N°','Besoin','Prix'],w=[28,dc?230:300,80];if(dc){hd.push('Décaissé');w.push(80)}
+const rows=d.items.map((i,k)=>{const r=[String(k+1),i.n,money(n(i.p))];if(dc)r.push(i.s==='non'?'Non décaissé':money(n(i.d))+(i.s==='part'?' (partiel)':''));return r});const tr=['','TOTAL',money(tot)];if(dc)tr.push(money(djDec(d)));rows.push(tr);
+const bl=[{kv:[['Rubrique',djT(d.type)],['Titre',d.titre],['Date',fd(d.date)]].concat(d.dem?[['Demandeur',d.dem]]:[])}];d.subs.forEach(s=>bl.push({p:s,b:true}));bl.push({gap:6},{t:{head:hd,w,rows}});
+const kv=[];if(d.avance)kv.push(['Déjà remis',money(n(d.avance))],['Reste à remettre',money(Math.max(0,tot-n(d.avance)))]);if(d.st)kv.push(['Statut',djSt(d)]);if(d.st==='partiel')kv.push(['Reste à décaisser',money(n(d.rest))],['Raison',d.raison||'-']);if(kv.length)bl.push({gap:4},{kv});
+const nm='Mokee-Admin_Demande_'+d.type+'_'+d.date;listPdf(sh,'DEMANDE JOURNALIÈRE',nm,()=>withEnt(d.ent,()=>docPDF('DEMANDE JOURNALIÈRE',bl,fd(d.date))),'Bonjour,\nVoici la demande journalière « '+d.titre+' » du '+fd(d.date)+' ('+money(tot)+').\nLe PDF est joint.')}
+/* rapport en attente : rouge + confirmation */
+{const _c=card0;card0=function(o){let h=_c(o);if(!o.pend)return h;return h.replace('<div class=c>','<div class=c style="border:1px solid #f0b4af;border-left:6px solid #c0261c;background:#fff5f4"><b class=blink style="color:#c0261c">Rapport à compléter</b> <small>(précisez le reste et les dépenses après le reste, puis confirmez)</small><br>').replace(/<button class=sm onclick="editOp\('([^']+)'\)">/,'<button class="sm" onclick="djOk(\'$1\')"><b>Confirmer le rapport</b></button> <button class=sm onclick="editOp(\'$1\')">')}}
+/* entrées : chantier, maintenance, tableau de bord, notifications */
+{const _m=VIEWS.mod;VIEWS.mod=function(){let h=_m();if(V.t!=='chantier'&&V.t!=='maintenance')return h;const t=V.t,c=djL(t).length,p=S.ops.filter(o=>o.type===t&&o.pend).length;
+const b=`<div class="c click" style="border-left:6px solid var(--pr)" onclick="go('djl',{t:'${t}'})"><b>Demande journalière</b><br><small>${c} demande(s)${p?' · <b style="color:#c0261c">'+p+' rapport(s) à compléter</b>':''}</small></div>`;
+return /<\/h1>/.test(h)?h.replace(/<\/h1>/,'</h1>'+b):b+h}}
+{const _d=VIEWS.dash;VIEWS.dash=function(){let h=_d();if(V.opt!=='chantier'&&V.opt!=='maintenance')return h;const t=V.opt,L=djL(t);if(!L.length)return h;
+return h+`<div class=sec><h3>Demandes journalières</h3>${L.slice(0,15).map(d=>`<div class=c><b>${esc(d.titre)}</b> <small>· ${esc(sd(d.date))}</small><br><small>Total ${money(djTot(d))} · <b style="color:${d.st==='partiel'?'#c0261c':'inherit'}">${djSt(d)}</b></small><br><button class=sm onclick="djPdf('${d.id}',0)">${ic('doc',14)} PDF</button> <button class=sm onclick="djPdf('${d.id}',2)">${ic('eye',14)} Ouvrir</button> <button class=sm onclick="djPdf('${d.id}',1)">${ic('upload',14)} Partager</button></div>`).join('')}<button class=sm onclick="go('djl',{t:'${t}'})">Toutes les demandes</button></div>`}}
+{const _n=notifs;notifs=function(){const L=_n();try{S.ops.filter(o=>o.pend).forEach(o=>L.push({k:'rj',g:'now',lv:'high',t:'Rapport journalier à compléter : '+o.motif,s:djT(o.type)+' · '+sd(o.date),f:"go('djl',{t:'"+o.type+"'})"}))}catch(e){}return L}}
 applyTheme();chrome();render();
 const due0=notifCount();if(due0&&S.set.remind!==false&&authOk())toast(due0+' notification(s) à traiter');
 </script>

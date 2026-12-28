@@ -6,9 +6,9 @@ const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-ty
 const ERR=(m,s=400)=>J({error:m},s);
 const ROLES=['admin','cadre','responsable','prestataire'];
 const ALLOW={admin:null,cadre:null,
- responsable:['ops','groups','pl','pr','prg','prc','gn','gs','ge','team','plans','contacts','tasks','fourn','biens','bz'],
+ responsable:['ops','groups','pl','pr','prg','prc','gn','gs','ge','dj','team','plans','contacts','tasks','fourn','biens','bz'],
  prestataire:['ops','groups','pl','pr','prg','prc','team','biens']};
-const COLS=['ops','groups','pl','bo','biens','contacts','tasks','fourn','plans','cais','dv','pay','edl','arc','pr','prg','prc','gn','gs','ge','team','bz'];
+const COLS=['ops','groups','pl','bo','biens','contacts','tasks','fourn','plans','cais','dv','pay','edl','arc','pr','prg','prc','gn','gs','ge','team','bz','dj'];
 let ready=false;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
