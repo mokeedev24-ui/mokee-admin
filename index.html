@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="81"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="82"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2874,7 +2874,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 81${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 82${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
@@ -3592,8 +3592,8 @@ function djOk(id){const o=S.ops.find(x=>x.id===id);if(!o)return;o.pend=false;log
 function djPdf(id,sh){const d=S.dj.find(x=>x.id===id);if(!d)return;return djPdfD(d,sh)}
 function djPdfD(d,sh){const tot=djTot(d),dc=!!d.st,hd=['N°','Besoin','Prix'],w=[28,dc?220:290,95];if(dc){hd.push('Décaissé');w.push(95)}
 const rows=d.items.map((i,k)=>{const r=[String(k+1),i.n,money(n(i.p))];if(dc)r.push(i.s==='non'?'Non décaissé':money(n(i.d))+(i.s==='part'?' (partiel)':''));return r});const tr=['','TOTAL',money(tot)];if(dc)tr.push(money(djDec(d)));rows.push(tr);
-const bl=[{kv:[['Rubrique',djT(d.type)],['Titre',d.titre],['Date',fd(d.date)]].concat(d.dem?[['Demandeur',d.dem]]:[],d.don?[['Donneur d’argent',d.don]]:[])}];d.subs.forEach(s=>bl.push({p:s,b:true}));bl.push({gap:6},{t:{head:hd,w,rows,nc:dc?[0,2,3]:[0,2],nf:1,tr:1}});
-const kv=[];if(d.avance)kv.push(['Déjà remis',money(n(d.avance))],['Reste à remettre',money(Math.max(0,tot-n(d.avance)))]);if(d.st)kv.push(['Statut',djSt(d)]);if(d.st==='partiel')kv.push(['Reste à décaisser',money(n(d.rest))],['Raison',d.raison||'-']);if(kv.length)bl.push({gap:4},{kv});bl.push({sig:[['Signature du demandeur',d.dem||'',d.sgd||''],['Signature du donneur',d.sgn||d.don||'',d.sgg||'']],rt:1});
+const bl=[{gap:10},{kv:[['Rubrique',djT(d.type)],['Titre',d.titre],['Date',fd(d.date)]]}];bl.push({gap:12});d.subs.forEach(s=>bl.push({p:s,b:true,z:11},{gap:8}));bl.push({gap:10},{t:{head:hd,w,rows,nc:dc?[0,2,3]:[0,2],nf:1,tr:1}});
+const kv=[];if(d.avance)kv.push(['Déjà remis',money(n(d.avance))],['Reste à remettre',money(Math.max(0,tot-n(d.avance)))]);if(d.st)kv.push(['Statut',djSt(d)]);if(d.st==='partiel')kv.push(['Reste à décaisser',money(n(d.rest))],['Raison',d.raison||'-']);if(kv.length)bl.push({gap:12},{kv});bl.push({gap:14},{sig:[['Signature du demandeur',d.dem||'',d.sgd||''],['Signature du donneur',d.sgn||d.don||'',d.sgg||'']],rt:1});
 const nm='Mokee-Admin_Demande_'+d.type+'_'+d.date;listPdf(sh,'DEMANDE JOURNALIÈRE',nm,()=>withEnt(d.ent,()=>docPDF('DEMANDE JOURNALIÈRE',bl,fd(d.date))),'Bonjour,\nVoici la demande journalière « '+d.titre+' » du '+fd(d.date)+' ('+money(tot)+').\nLe PDF est joint.')}
 /* rapport en attente : rouge + confirmation */
 {const _c=card0;card0=function(o){let h=_c(o);if(!o.pend)return h;return h.replace('<div class=c>','<div class=c style="border:1px solid #f0b4af;border-left:6px solid #c0261c;background:#fff5f4"><b class=blink style="color:#c0261c">Rapport à compléter</b> <small>(précisez le reste et les dépenses après le reste, puis confirmez)</small><br>').replace(/<button class=sm onclick="editOp\('([^']+)'\)">/,'<button class="sm" onclick="djOk(\'$1\')"><b>Confirmer le rapport</b></button> <button class=sm onclick="editOp(\'$1\')">')}}
