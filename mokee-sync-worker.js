@@ -74,7 +74,7 @@ async function daily(env,force){await init(env);const now=new Date();const subs=
  return sent+await spDaily(env,force,now,sent)}
 
 function spAl(items,cfg,td){const A=[];const rap=Number(cfg.rap)||30,rec=Number(cfg.rec)||7,day=864e5,T=Date.parse(td+'T00:00:00Z');const it=items.filter(x=>!x.del);const cs=it.filter(x=>x.k==='c'),vs=it.filter(x=>x.k==='v');
- for(const c of cs){const pv=vs.filter(v=>v.c===c.id);const paid=pv.reduce((s,v)=>s+(Number(v.a)||0),0);if((Number(c.a)||0)-paid<=0)continue;const last=pv.reduce((s,v)=>Math.max(s,Date.parse(v.d+'T00:00:00Z')||0),Date.parse(c.d+'T00:00:00Z')||0);if(T-last>=rap*day)A.push(1)}
+ for(const c of cs){if(c.cl)continue;const pv=vs.filter(v=>v.c===c.id);const paid=pv.reduce((s,v)=>s+(Number(v.a)||0),0);if((Number(c.a)||0)-paid<=0)continue;const last=pv.reduce((s,v)=>Math.max(s,Date.parse(v.d+'T00:00:00Z')||0),Date.parse(c.d+'T00:00:00Z')||0);if(T-last>=rap*day)A.push(1)}
  const ex=it.filter(x=>x.k==='d'||x.k==='m');if(ex.length){const last=ex.reduce((s,x)=>Math.max(s,Date.parse(x.d+'T00:00:00Z')||0),0);if(T-last>=rec*day)A.push(1)}
  if(it.some(x=>x.k==='r'&&x.st==='attente'))A.push(1);return A.length}
 async function spDaily(env,force,now,sent0){let sent=0;const subs=(await env.DB.prepare('SELECT endpoint,sid,tz,last FROM spp LIMIT 400').all()).results||[];const cache={};
