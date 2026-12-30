@@ -26,7 +26,13 @@ async function init(env){if(ready)return;
  env.DB.prepare('CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY,cid TEXT,uid TEXT,tz TEXT,last TEXT,created INTEGER)'),
  env.DB.prepare('CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,ts INTEGER,act TEXT,cid TEXT,cname TEXT,info TEXT)'),
  env.DB.prepare('CREATE TABLE IF NOT EXISTS announces(id TEXT PRIMARY KEY,ts INTEGER,title TEXT,body TEXT,exp INTEGER)'),
- env.DB.prepare('CREATE TABLE IF NOT EXISTS shares(tok TEXT PRIMARY KEY,cid TEXT,did TEXT,data TEXT,sg TEXT,sgn TEXT,sgt INTEGER,created INTEGER)')]);
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS shares(tok TEXT PRIMARY KEY,cid TEXT,did TEXT,data TEXT,sg TEXT,sgn TEXT,sgt INTEGER,created INTEGER)'),
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS sp(id TEXT PRIMARY KEY,name TEXT,cu TEXT,cfg TEXT,owner TEXT,created INTEGER)'),
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS spm(tok TEXT PRIMARY KEY,sid TEXT,name TEXT,title TEXT,role TEXT,created INTEGER)'),
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS spi(code TEXT PRIMARY KEY,sid TEXT,title TEXT,created INTEGER,exp INTEGER,used INTEGER DEFAULT 0)'),
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS spr(sid TEXT,id TEXT,u INTEGER,m INTEGER,data TEXT,PRIMARY KEY(sid,id))'),
+ env.DB.prepare('CREATE INDEX IF NOT EXISTS spr_u ON spr(sid,u)'),
+ env.DB.prepare('CREATE TABLE IF NOT EXISTS spp(endpoint TEXT PRIMARY KEY,sid TEXT,tz TEXT,last TEXT,created INTEGER)')]);
  for(const q of ["ALTER TABLE companies ADD COLUMN status TEXT DEFAULT 'active'","ALTER TABLE companies ADD COLUMN prof TEXT","ALTER TABLE companies ADD COLUMN reason TEXT","ALTER TABLE companies ADD COLUMN decided INTEGER","ALTER TABLE companies ADD COLUMN plan TEXT","ALTER TABLE companies ADD COLUMN exp INTEGER","ALTER TABLE companies ADD COLUMN act INTEGER","ALTER TABLE users ADD COLUMN last INTEGER"]){try{await env.DB.prepare(q).run()}catch(e){}}
  try{const m=await env.DB.prepare("SELECT v FROM kv WHERE k='mig_trial'").first();if(!m){await env.DB.prepare("UPDATE companies SET plan='essai',exp=? WHERE COALESCE(status,'active')='active' AND plan IS NULL AND exp IS NULL").bind(Date.now()+30*864e5).run();await env.DB.prepare("INSERT INTO kv(k,v) VALUES('mig_trial','1')").run()}}catch(e){}
  ready=true}
@@ -64,6 +70,18 @@ async function daily(env,force){await init(env);const now=new Date();const subs=
   if(!cache[s.cid])cache[s.cid]=(await env.DB.prepare("SELECT col,data FROM records WHERE cid=? AND del=0 AND col IN ('pl','ops','tasks')").bind(s.cid).all()).results||[];
   if(!pending({id:s.uid,role:s.role},cache[s.cid]))continue;
   try{const r=await sendPush(env,s.endpoint);sent++;if(r.status===404||r.status===410)await env.DB.prepare('DELETE FROM push WHERE endpoint=?').bind(s.endpoint).run();else await env.DB.prepare('UPDATE push SET last=? WHERE endpoint=?').bind(L.day,s.endpoint).run()}catch(e){}}
+ return sent+await spDaily(env,force,now,sent)}
+
+function spAl(items,cfg,td){const A=[];const rap=Number(cfg.rap)||30,rec=Number(cfg.rec)||7,day=864e5,T=Date.parse(td+'T00:00:00Z');const it=items.filter(x=>!x.del);const cs=it.filter(x=>x.k==='c'),vs=it.filter(x=>x.k==='v');
+ for(const c of cs){const pv=vs.filter(v=>v.c===c.id);const paid=pv.reduce((s,v)=>s+(Number(v.a)||0),0);if((Number(c.a)||0)-paid<=0)continue;const last=pv.reduce((s,v)=>Math.max(s,Date.parse(v.d+'T00:00:00Z')||0),Date.parse(c.d+'T00:00:00Z')||0);if(T-last>=rap*day)A.push(1)}
+ const ex=it.filter(x=>x.k==='d'||x.k==='m');if(ex.length){const last=ex.reduce((s,x)=>Math.max(s,Date.parse(x.d+'T00:00:00Z')||0),0);if(T-last>=rec*day)A.push(1)}
+ if(it.some(x=>x.k==='r'&&x.st==='attente'))A.push(1);return A.length}
+async function spDaily(env,force,now,sent0){let sent=0;const subs=(await env.DB.prepare('SELECT endpoint,sid,tz,last FROM spp LIMIT 400').all()).results||[];const cache={};
+ for(const s of subs){if(sent0+sent>=45)break;const L=lday(s.tz||'UTC',now);if(!force&&(L.hour!==7||s.last===L.day))continue;
+  if(cache[s.sid]===undefined){const sp=await env.DB.prepare('SELECT cfg FROM sp WHERE id=?').bind(s.sid).first();let cfg={};try{cfg=JSON.parse((sp&&sp.cfg)||'{}')}catch(e){}
+   const rows=(await env.DB.prepare('SELECT data FROM spr WHERE sid=?').bind(s.sid).all()).results||[];const items=rows.map(r=>{try{return JSON.parse(r.data)}catch(e){return null}}).filter(Boolean);cache[s.sid]=sp?spAl(items,cfg,L.day):0}
+  if(!cache[s.sid])continue;
+  try{const r=await sendPush(env,s.endpoint);sent++;if(r.status===404||r.status===410)await env.DB.prepare('DELETE FROM spp WHERE endpoint=?').bind(s.endpoint).run();else await env.DB.prepare('UPDATE spp SET last=? WHERE endpoint=?').bind(L.day,s.endpoint).run()}catch(e){}}
  return sent}
 async function logA(env,act,cid,cname,info){try{await env.DB.prepare('INSERT INTO audit(id,ts,act,cid,cname,info) VALUES(?,?,?,?,?,?)').bind(uid(),Date.now(),act,cid||'',cname||'',String(info||'').slice(0,300)).run()}catch(e){}}
 async function mail(env,to,subject,text){if(!env.RESEND_KEY||!to)return false;try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.RESEND_KEY},body:JSON.stringify({from:env.MAIL_FROM||'Mokee-Admin <onboarding@resend.dev>',to:[to],subject,text})});return r.ok}catch(e){return false}}
@@ -135,6 +153,36 @@ if(req.method==='GET'&&p==='/pricing')return J(await getTar(env));
    await env.DB.prepare('UPDATE shares SET sg=?,sgn=?,sgt=? WHERE tok=? AND sgt IS NULL').bind(sg,nm,Date.now(),tok).run();r.sg=sg;r.sgn=nm;r.sgt=Date.now()}
   if(!r.sgt)return J({ok:true,signed:false,meta:{ent:doc.ent||'',titre:doc.titre||'',date:doc.date||'',don:doc.don||''}});
   return J({ok:true,signed:true,doc,sg:r.sg,sgn:r.sgn,sgt:r.sgt})}
+
+ /* ---- espaces de suivi partagés : accès par jeton de membre (sans compte pour les invités) ---- */
+ if(p.startsWith('/sp/')&&req.method==='POST'){
+  const mem=async()=>{const t=String(b.tok||'');if(!/^[0-9a-f]{32}$/.test(t))return null;const m=await env.DB.prepare('SELECT * FROM spm WHERE tok=?').bind(t).first();return m||null};
+  const meta=async sid=>{const s=await env.DB.prepare('SELECT id,name,cu,cfg FROM sp WHERE id=?').bind(sid).first();let cfg={};try{cfg=JSON.parse((s&&s.cfg)||'{}')}catch(e){}return s?{id:s.id,name:s.name,cu:s.cu,cfg}:null};
+  const mems=async sid=>((await env.DB.prepare('SELECT tok,name,title,role,created FROM spm WHERE sid=? ORDER BY created').bind(sid).all()).results||[]).map(x=>({mid:x.tok.slice(0,8),name:x.name,title:x.title,role:x.role,created:x.created}));
+  if(p==='/sp/create'){const am=await auth(env,req);if(!am)return ERR('Connectez-vous à votre compte pour créer un espace.',401);const name=String(b.name||'').trim().slice(0,120);if(!name)return ERR('Écrivez le nom de l’espace');
+   const n=((await env.DB.prepare("SELECT COUNT(*) n FROM sp WHERE owner=?").bind(am.id).first())||{n:0}).n;if(n>=30)return ERR('Limite de 30 espaces atteinte.');
+   const sid=rnd(8),tok=rnd(16),cu=['USD','CDF','EUR'].includes(b.cu)?b.cu:'USD';await env.DB.prepare('INSERT INTO sp(id,name,cu,cfg,owner,created) VALUES(?,?,?,?,?,?)').bind(sid,name,cu,'{}',am.id,Date.now()).run();
+   await env.DB.prepare('INSERT INTO spm(tok,sid,name,title,role,created) VALUES(?,?,?,?,?,?)').bind(tok,sid,String(b.me||am.name||'').slice(0,80),'Propriétaire','owner',Date.now()).run();return J({sid,tok,space:await meta(sid)})}
+  if(p==='/sp/join'){const code=String(b.code||'').toLowerCase();if(!/^[0-9a-f]{16}$/.test(code))return ERR('Invitation invalide',404);const k='i:'+code;if(await tooMany(env,k))return ERR('Trop de tentatives.',429);
+   const iv=await env.DB.prepare('SELECT * FROM spi WHERE code=?').bind(code).first();if(!iv){await failed(env,k);return ERR('Invitation introuvable.',404)}if(iv.exp<Date.now())return ERR('Invitation expirée. Demandez un nouveau lien.',410);
+   const name=String(b.name||'').trim().slice(0,80);if(!name)return ERR('Écrivez votre nom');const n=((await env.DB.prepare('SELECT COUNT(*) n FROM spm WHERE sid=?').bind(iv.sid).first())||{n:0}).n;if(n>=12)return ERR('Nombre maximal de personnes atteint.');
+   const tok=rnd(16);await env.DB.prepare('INSERT INTO spm(tok,sid,name,title,role,created) VALUES(?,?,?,?,?,?)').bind(tok,iv.sid,name,iv.title||'Invité','member',Date.now()).run();await env.DB.prepare('UPDATE spi SET used=used+1 WHERE code=?').bind(code).run();
+   return J({sid:iv.sid,tok,name,title:iv.title||'Invité',space:await meta(iv.sid)})}
+  if(p==='/sp/preview'){const code=String(b.code||'').toLowerCase();if(!/^[0-9a-f]{16}$/.test(code))return ERR('Invitation invalide',404);const iv=await env.DB.prepare('SELECT sid,title,exp FROM spi WHERE code=?').bind(code).first();if(!iv)return ERR('Invitation introuvable.',404);if(iv.exp<Date.now())return ERR('Invitation expirée.',410);const s=await meta(iv.sid);return J({name:s.name,title:iv.title})}
+  const m=await mem();if(!m)return ERR('Accès refusé ou retiré.',403);
+  if(p==='/sp/invite'){if(m.role!=='owner')return ERR('Réservé au propriétaire.',403);const title=String(b.title||'').trim().slice(0,80)||'Invité';const code=rnd(8);await env.DB.prepare('INSERT INTO spi(code,sid,title,created,exp) VALUES(?,?,?,?,?)').bind(code,m.sid,title,Date.now(),Date.now()+14*DAY).run();return J({code})}
+  if(p==='/sp/revoke'){if(m.role!=='owner')return ERR('Réservé au propriétaire.',403);const mid=String(b.mid||'');const t=(await env.DB.prepare("SELECT tok,role FROM spm WHERE sid=? AND substr(tok,1,8)=?").bind(m.sid,mid).first());if(!t||t.role==='owner')return ERR('Introuvable');await env.DB.prepare('DELETE FROM spm WHERE tok=?').bind(t.tok).run();return J({ok:true,members:await mems(m.sid)})}
+  if(p==='/sp/leave'){if(m.role==='owner')return ERR('Le propriétaire ne peut pas quitter son espace.');await env.DB.prepare('DELETE FROM spm WHERE tok=?').bind(m.tok).run();return J({ok:true})}
+  if(p==='/sp/delete'){if(m.role!=='owner')return ERR('Réservé au propriétaire.',403);for(const q of ['spm','spr','spi','spp'])await env.DB.prepare('DELETE FROM '+q+' WHERE sid=?').bind(m.sid).run();await env.DB.prepare('DELETE FROM sp WHERE id=?').bind(m.sid).run();return J({ok:true})}
+  if(p==='/sp/push'){const ep=String(b.endpoint||'');if(!/^https:\/\//.test(ep)||ep.length>1000)return ERR('Abonnement invalide');await env.DB.prepare('INSERT OR REPLACE INTO spp(endpoint,sid,tz,last,created) VALUES(?,?,?,?,?)').bind(ep,m.sid,String(b.tz||'UTC').slice(0,60),'',Date.now()).run();return J({ok:true})}
+  if(p==='/sp/sync'){const now=Date.now();const items=Array.isArray(b.items)?b.items.slice(0,500):[];let n=((await env.DB.prepare('SELECT COUNT(*) n FROM spr WHERE sid=?').bind(m.sid).first())||{n:0}).n;
+   if(m.role==='owner'&&b.meta&&typeof b.meta==='object'){const nm=String(b.meta.name||'').trim().slice(0,120),cfg=JSON.stringify(b.meta.cfg&&typeof b.meta.cfg==='object'?b.meta.cfg:{}).slice(0,2000);if(nm)await env.DB.prepare('UPDATE sp SET name=?,cfg=? WHERE id=?').bind(nm,cfg,m.sid).run()}
+   let i=0;for(const it of items){if(!it||typeof it!=='object'||!/^[0-9a-z]{4,24}$/.test(String(it.id||'')))continue;const s=JSON.stringify(it);if(s.length>90000)continue;const mm=Math.floor(Number(it.m)||now);
+    const o=await env.DB.prepare('SELECT m FROM spr WHERE sid=? AND id=?').bind(m.sid,it.id).first();if(o&&o.m>mm)continue;if(!o&&n>=30000)continue;if(!o)n++;
+    await env.DB.prepare('INSERT OR REPLACE INTO spr(sid,id,u,m,data) VALUES(?,?,?,?,?)').bind(m.sid,it.id,now+(i++),mm,s).run()}
+   const since=Math.max(0,Number(b.since)||0);const rows=(await env.DB.prepare('SELECT data FROM spr WHERE sid=? AND u>=? ORDER BY u LIMIT 2000').bind(m.sid,since).all()).results||[];
+   return J({t:Date.now(),items:rows.map(r=>{try{return JSON.parse(r.data)}catch(e){return null}}).filter(Boolean),space:await meta(m.sid),members:await mems(m.sid),me:{name:m.name,title:m.title,role:m.role}})}
+  return ERR('Introuvable',404)}
  const me=await auth(env,req);if(!me)return ERR('Session expirée. Reconnectez-vous.',401);
  if(p==='/share/create'&&req.method==='POST'){if(!canWrite(me,'dj'))return ERR('Non autorisé',403);const d=b.doc&&typeof b.doc==='object'?b.doc:null,did=String(b.did||'');if(!d||!did||did.length>64)return ERR('Demande invalide');const s=JSON.stringify(d);if(s.length>400000)return ERR('Demande trop volumineuse');
   const o=await env.DB.prepare('SELECT tok FROM shares WHERE cid=? AND did=?').bind(me.cid,did).first();if(o){await env.DB.prepare('UPDATE shares SET data=? WHERE tok=? AND sgt IS NULL').bind(s,o.tok).run();return J({tok:o.tok})}
