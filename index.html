@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="93"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="96"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mokee-Admin"><meta name="format-detection" content="telephone=no">
 <title>MOKEE Administratif</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de gestion administrative et financière hors ligne : chantiers, maintenance, urgences, plaintes, devis, caisse, loyers, planning et états des lieux. On y saisit les opérations, on suit les dépenses et on génère des rapports PDF. Interface bleu marine et blanc, en français, pour téléphone et ordinateur.">
 <style>
@@ -2874,7 +2874,7 @@ async function myExport(){try{const j=await cApi('/export');dlJson('sauvegarde-'
 /* ===== V58 : Profil : accès Administration Mokee, déconnexion, version ===== */
 {const _p=VIEWS.profil;VIEWS.profil=function(){let h=_p();let b='';
 if(isOwn())b+=`<div class=c style="border-color:var(--pr)"><b>Administration Mokee</b><p class=small style="margin:4px 0 8px">${PL.n?(PL.n===1?'1 entreprise attend votre validation.':PL.n+' entreprises attendent votre validation.'):'Gérez les entreprises, abonnements, annonces et statistiques.'}</p><button class="b ok" onclick="location.hash='#plateforme'">Ouvrir l’administration${PL.n?' ('+PL.n+')':''}</button></div>`;
-b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 93${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
+b+=`<div class=c><button class=b onclick="logout()">Se déconnecter</button><p class=small style="margin:8px 0 0;color:var(--mu)">Version 96${cOn()&&CL.user&&CL.user.role==='admin'?' · propriétaire : '+(CL.user.owner?'oui':'non'):''}</p></div>`;
 const k=h.lastIndexOf('</div>');return k<0?h+b:h.slice(0,k)+b+h.slice(k)}}
 /* ===== V59 : tarifs payants, couleurs, mode automatique, colonne droite, administration élargie, profil replié ===== */
 /* ---- 1. Mode ordinateur automatique : plus de bascule ---- */
