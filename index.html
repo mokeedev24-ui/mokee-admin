@@ -3990,9 +3990,9 @@ let SPM1=0;var spPar;
 async function spMigrate(){if(SPM1||!acct()||typeof cOn!=='function'||!cOn())return;SPM1=1;
  try{const r=await cApi('/sp/mine',{});(r.list||[]).forEach(x=>{let e=spGet(x.sid);if(!e){e={sid:x.sid,name:x.name,cu:x.cu,kind:x.kind,par:x.par,tok:'',me:{name:x.me,title:'Propriétaire',role:'owner',lvl:'admin'},it:{},t:0,ps:0,cfg:x.cfg||{},mem:[]};SPD.l.push(e)}e.name=x.name;e.kind=x.kind;if(x.par)e.par=x.par;if(!e.par&&x.tok&&!e.tok)e.tok=x.tok});
   let org=SPD.l.find(s=>s.kind==='org'&&s.me.role==='owner'&&spTok(s));const roots=SPD.l.filter(s=>!s.par&&!s.kind&&s.me.role==='owner'&&s.tok);
-  if(roots.length){if(!org){const c=await cApi('/sp/create',{name:'BIMO',kind:'org',me:'Administrateur'});org={sid:c.sid,name:c.space.name,cu:c.space.cu,kind:'org',tok:c.tok,me:{name:'Administrateur',title:'Propriétaire',role:'owner',lvl:'admin'},it:{},t:0,ps:0,cfg:{},mem:[]};SPD.l.push(org)}
+  if(roots.length){if(!org){const c=await cApi('/sp/create',{name:'B IMMO',kind:'org',me:'Administrateur'});org={sid:c.sid,name:c.space.name,cu:c.space.cu,kind:'org',tok:c.tok,me:{name:'Administrateur',title:'Propriétaire',role:'owner',lvl:'admin'},it:{},t:0,ps:0,cfg:{},mem:[]};SPD.l.push(org)}
    for(const s of roots){try{await spApi('/sp/attach',{tok:org.tok,stok:s.tok});s.par=org.sid;s.tok=''}catch(e){}}}
-  spSv();await spSyncAll();render()}catch(e){SPM1=0}}
+  SPD.l.filter(x=>x.kind==='org'&&x.me.role==='owner'&&x.name==='BIMO').forEach(x=>{x.name='B IMMO';spSoon(x)});spSv();await spSyncAll();render()}catch(e){SPM1=0}}
 /* creation */
 async function spCreateOrg(){const nm=($('#sp_on')||{}).value.trim();if(!nm)return toast('Écrivez le nom de votre espace.',3000);
  try{const r=await cApi('/sp/create',{name:nm,kind:'org',me:'Administrateur'});const o={sid:r.sid,name:r.space.name,cu:r.space.cu,kind:'org',tok:r.tok,me:{name:'Administrateur',title:'Propriétaire',role:'owner',lvl:'admin'},it:{},t:0,ps:0,cfg:{},mem:[]};SPD.l.push(o);spSv();spGo('eso',{oid:o.sid,otab:'s'});spSync(o,true)}catch(e){toast(e.message||'Création impossible',4500)}}
