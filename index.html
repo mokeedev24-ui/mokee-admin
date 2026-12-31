@@ -380,7 +380,7 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{
 
 /* Menu latéral */
 const MENU=[
-['Principal',[['Accueil','home',"go('home')"],['Tableau de bord','chart',"go('dsel')"],['Notifications','bell',"go('notif')",1]]],
+['Principal',[['Accueil','home',"go('home')"],['Mes espaces','users',"spGo('esl')"],['Tableau de bord','chart',"go('dsel')"],['Notifications','bell',"go('notif')",1]]],
 ['Opérations',[['Chantier','site',"go('mod',{t:'chantier'})"],['Maintenance','wrench',"go('mod',{t:'maintenance'})"],['Urgence','alert',"go('mod',{t:'urgence'})"],['Plainte','complaint',"go('pl')"],['Réalisation prestataire','users',"go('prh')"],['Suivis de générateur','wrench',"go('gnh')"],['Équipe de l’entreprise','users',"go('eq')"]]],
 ['Gestion',[['Planning des tâches','cal',"go('crud',{k:'tasks'})"],['Biens immobiliers','bld',"go('crud',{k:'biens'})"],['Contacts et techniciens','users',"go('crud',{k:'contacts'})"],['Recherche et historique','search',"go('hist')"]]],
 ['Analyse',[['Rapports PDF','doc',"go('rap')"],['Statistiques','bars',"go('stat')"]]],
@@ -3244,7 +3244,7 @@ ANN.filter(a=>!hid.includes(a.id)).forEach(a=>{b+=`<div class=annc><b>${esc(a.ti
 {const _h=VIEWS.home;VIEWS.home=function(){if(!bizCo())return _h();V.dom=catIdOf();return VIEWS.domx().replace(/<button class=bk onclick="go\('dom'\)">[^<]*<\/button>/,'')}}
 {const _x=VIEWS.domx;VIEWS.domx=function(){let h=_x();if(bizCo()&&V.p==='home'){const i=h.indexOf('</h1>');const b=annBlk();if(b&&i>=0)h=h.slice(0,i+5)+b+h.slice(i+5)}return h}}
 {const OKB=['home','dom','domx','bzm','profil','set','aide','notif','eq','trash'];const _g=go;go=function(p,x){if(bizCo()&&!OKB.includes(p))p='home';return _g.call(this,p,x)}}
-{const AL=['Accueil','Notifications','Profil','Paramètres','Se déconnecter','Guide d’utilisation','Télécharger l’application'];const _c=chrome;chrome=function(){_c();if(!bizCo()||cRestr())return;const dr=$('#dr');if(!dr)return;[...dr.querySelectorAll('button')].forEach(b=>{if(b.classList.contains('pfd'))return;const s=b.querySelector('span');if(s&&!AL.includes(s.textContent.trim()))b.remove()});[...dr.querySelectorAll('.ds')].forEach(h=>{const n=h.nextElementSibling;if(!n||n.classList.contains('ds'))h.remove()})}}
+{const AL=['Accueil','Mes espaces','Notifications','Profil','Paramètres','Se déconnecter','Guide d’utilisation','Télécharger l’application'];const _c=chrome;chrome=function(){_c();if(!bizCo()||cRestr())return;const dr=$('#dr');if(!dr)return;[...dr.querySelectorAll('button')].forEach(b=>{if(b.classList.contains('pfd'))return;const s=b.querySelector('span');if(s&&!AL.includes(s.textContent.trim()))b.remove()});[...dr.querySelectorAll('.ds')].forEach(h=>{const n=h.nextElementSibling;if(!n||n.classList.contains('ds'))h.remove()})}}
 try{PG_RESP.push('dom','domx','bzm')}catch(e){}
 /* le propriétaire voit la catégorie et l'absence de RCCM */
 {const _p=platView;platView=function(){let h=_p();if(!PL.list)return h;PL.list.forEach(c=>{const p=c.prof||{};const k='<div class=small style="margin-top:6px">'+esc(p.forme||'');const i=h.indexOf(k);});
@@ -3800,7 +3800,7 @@ function spSerBy(by){const pr=V.pr||'30',td=today(),days=Object.keys(by).sort();
  return {lines,bars,by}}
 /* vues */
 const spBack=(t,g)=>`<button class=bk onclick="${g}">← ${t}</button>`;
-const spGuestBar=()=>!acct()?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0"><b style="color:var(--pr)">Espace de suivi</b><button class=sm onclick="spFull()">${ic('home',14)} Application complète</button></div>`:'';
+const spGuestBar=()=>!acct()?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0"><b style="color:var(--pr)">Espace de suivi</b><span><button class=sm onclick="spGo('esl')">Mes espaces</button> <button class=sm onclick="spFull()">${ic('home',14)} Application complète</button></span></div>`:'';
 function spFull(){location.hash='';V={...V,p:'home',full:1};document.body.classList.remove('spg');render()}
 VIEWS.esl=function(){const g=!acct(),L=SPD.l.filter(s=>!s.revoked);
  const lst=L.map(sp=>{const al=sp.tok?spAl(sp).length:0;return `<div class="c click" onclick="spGo('esp',{sid:'${sp.sid}',tab:'t',cid:null});spSync(spGet('${sp.sid}'))"><b>${esc(sp.name)}</b> <small>· ${esc(sp.me.title||'')}</small><br><small>${!sp.tok?'Verrouillé · mot de passe requis':'Total sorti : '+spM(sp,spS(spOut(sp)))}${al?` · <span style="color:#c0261c"><b>${al} rappel${al>1?'s':''}</b></span>`:''}</small></div>`}).join('');
